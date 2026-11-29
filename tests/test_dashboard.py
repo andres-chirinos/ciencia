@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import csv
 import json
 import re
@@ -333,15 +334,42 @@ def test_astro_pages_and_assets_served(dashboard_client: TestClient) -> None:
             assert "linear-gradient" not in r_asset.text
             assert "box-shadow" not in r_asset.text
 
-    # OJS interactive cells present on chart pages
-    assert 'data-ojs-cell="true"' in dashboard_client.get("/").text
-    assert 'data-ojs-cell="true"' in dashboard_client.get("/instituciones").text
-    assert 'data-ojs-cell="true"' in dashboard_client.get("/colaboracion").text
+    # Panorama must have 5 KPIs (no connector count), pagination controls, and dashed-line legend
+    panorama_html = dashboard_client.get("/").text
+    assert 'data-ojs-cell="true"' in panorama_html
+    assert len(re.findall(r'class="kpi-item"', panorama_html)) == 5
+    assert 'id="kpi-sources"' not in panorama_html
+    assert "Conectores OKF" not in panorama_html
+    assert 'id="works-prev"' in panorama_html
+    assert 'id="works-next"' in panorama_html
+    assert 'id="works-page-info"' in panorama_html
+    assert 'id="works-page-size"' in panorama_html
+    ojs_blocks = [
+        base64.b64decode(b64).decode("utf-8")
+        for b64 in re.findall(r'data-ojs-code="([^"]+)"', panorama_html)
+    ]
+    decoded_ojs = "\n".join(ojs_blocks)
+    assert "Acceso abierto (OA)" in decoded_ojs
+    assert "legend-line-dashed" in decoded_ojs
+    assert "ojs-chart-host" in decoded_ojs
+    assert "plotWidth" in decoded_ojs
 
-    # Buscador must include Google and Google Académico buttons and unchecked offline mode by default
+    assert 'data-ojs-cell="true"' in dashboard_client.get("/instituciones").text
+    collab_html = dashboard_client.get("/colaboracion").text
+    assert 'data-ojs-cell="true"' in collab_html
+    assert 'id="collab-q"' in collab_html
+    assert 'id="collab-region"' in collab_html
+
+    # Buscador must include Google, Google Académico, interactive institution/partner selectors, and profile panel
     buscador_html = dashboard_client.get("/buscador").text
     assert 'id="fed-google"' in buscador_html
     assert 'id="fed-scholar"' in buscador_html
+    assert 'id="fed-inst"' in buscador_html
+    assert 'id="fed-partner"' in buscador_html
+    assert 'id="fed-profile"' in buscador_html
+    assert 'id="fed-sentinel"' in buscador_html
+    assert 'id="fed-load-status"' in buscador_html
+    assert 'id="fed-load-more"' in buscador_html
     assert "Google Académico" in buscador_html
     assert 'id="fed-offline" type="checkbox">' in buscador_html or 'id="fed-offline" type="checkbox"/>' in buscador_html
 
@@ -367,6 +395,7 @@ def test_astro_pages_and_assets_served(dashboard_client: TestClient) -> None:
     assert "https://doi.org/" in js_bundle
     assert "Google Académico" in js_bundle
     assert "openalex.org/works/W" not in js_bundle
+    assert "IntersectionObserver" in js_bundle
 
     r_viz = dashboard_client.get("/viz.html")
     assert r_viz.status_code == 200
@@ -441,6 +470,22 @@ def test_analytics_endpoints_and_filters(dashboard_client: TestClient) -> None:
     assert works_data["total"] == 1
     assert works_data["works"][0]["is_open_access"] is True
 
+    r_page1 = dashboard_client.get("/api/works?page=1&page_size=1")
+    assert r_page1.status_code == 200
+    p1 = r_page1.json()
+    assert p1["total"] == 2
+    assert p1["page"] == 1
+    assert p1["page_size"] == 1
+    assert p1["total_pages"] == 2
+    assert len(p1["works"]) == 1
+
+    r_page2 = dashboard_client.get("/api/works?page=2&page_size=1")
+    assert r_page2.status_code == 200
+    p2 = r_page2.json()
+    assert p2["page"] == 2
+    assert len(p2["works"]) == 1
+    assert p2["works"][0]["work_id"] != p1["works"][0]["work_id"]
+
 
 def test_federated_search_endpoint_offline(dashboard_client: TestClient) -> None:
     r_search = dashboard_client.get(
@@ -458,6 +503,22 @@ def test_federated_search_endpoint_offline(dashboard_client: TestClient) -> None
     if payload["works"]:
         assert "bibtex" in payload["works"][0]
         assert "okf_markdown" in payload["works"][0]
+
+    r_p1 = dashboard_client.get("/api/search?q=bolivia&sources=openalex&offline=true&page=1&page_size=2")
+    assert r_p1.status_code == 200
+    p1 = r_p1.json()
+    assert p1["page"] == 1
+    assert p1["page_size"] == 2
+    assert "has_more" in p1
+    assert len(p1["works"]) <= 2
+
+    r_p2 = dashboard_client.get("/api/search?q=bolivia&sources=openalex&offline=true&page=2&page_size=2")
+    assert r_p2.status_code == 200
+    p2 = r_p2.json()
+    assert p2["page"] == 2
+    assert p2["page_size"] == 2
+    if p1["works"] and p2["works"]:
+        assert p1["works"][0]["title"] != p2["works"][0]["title"]
 
 
 def test_okf_catalog_endpoint(dashboard_client: TestClient) -> None:
@@ -502,3 +563,7 @@ def test_real_repo_bundle_and_dist() -> None:
     assert dist_summary.status_code == 200
     assert "openalex.org/works/W" not in dist_summary.text
     assert dist_summary.json()["kpis"]["total_works"] == summary.json()["kpis"]["total_works"]
+
+    collabs = client.get("/api/collaborations?limit=50").json()["collaborations"]
+    assert len(collabs) > 0
+    assert all(c["region"] != "Internacional" for c in collabs)

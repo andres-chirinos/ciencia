@@ -2,7 +2,19 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OjsCell from '../components/OjsCell.astro';
 
-const countriesCode = `const rows = (summary.collaborations || []).slice(0, 15);
+const countriesCode = `const q = String(state.q || "").trim().toLowerCase();
+const regionFilter = String(state.region || "");
+let rows = (summary.collaborations || []).slice();
+if (regionFilter) rows = rows.filter((r) => String(r.region || "") === regionFilter);
+if (q) {
+  rows = rows.filter((r) =>
+    String(r.country_name || "").toLowerCase().includes(q) ||
+    String(r.country_code || "").toLowerCase().includes(q) ||
+    String(r.region || "").toLowerCase().includes(q)
+  );
+}
+rows = rows.slice(0, 15);
+const plotWidth = Math.max(280, Math.floor(width || container.clientWidth || 480));
 if (!rows.length) {
   const p = document.createElement("p");
   p.className = "empty-note";
@@ -10,6 +22,7 @@ if (!rows.length) {
   return p;
 }
 return Plot.plot({
+  width: plotWidth,
   height: 340,
   marginLeft: 140,
   marginRight: 40,
@@ -30,7 +43,18 @@ return Plot.plot({
   ]
 });`;
 
-const regionsCode = `const rows = summary.collaborations || [];
+const regionsCode = `const q = String(state.q || "").trim().toLowerCase();
+const regionFilter = String(state.region || "");
+let rows = (summary.collaborations || []).slice();
+if (regionFilter) rows = rows.filter((r) => String(r.region || "") === regionFilter);
+if (q) {
+  rows = rows.filter((r) =>
+    String(r.country_name || "").toLowerCase().includes(q) ||
+    String(r.country_code || "").toLowerCase().includes(q) ||
+    String(r.region || "").toLowerCase().includes(q)
+  );
+}
+const plotWidth = Math.max(280, Math.floor(width || container.clientWidth || 480));
 if (!rows.length) {
   const p = document.createElement("p");
   p.className = "empty-note";
@@ -43,6 +67,7 @@ const rolled = Array.from(
 ).sort((a, b) => b.works - a.works);
 
 return Plot.plot({
+  width: plotWidth,
   height: 340,
   marginLeft: 185,
   marginRight: 40,
@@ -68,6 +93,16 @@ return Plot.plot({
     <h1>Colaboración</h1>
     <p class="page-lead">Redes de coautoría científica internacional con instituciones bolivianas por país socio, región e impacto bibliométrico.</p>
   </header>
+
+  <div class="toolbar">
+    <label class="field-label" for="collab-q">Buscar</label>
+    <input id="collab-q" type="search" class="input" placeholder="País, código ISO o región…" />
+
+    <label class="field-label" for="collab-region">Región</label>
+    <select id="collab-region" class="select">
+      <option value="">Todas</option>
+    </select>
+  </div>
 
   <div class="grid-2">
     <OjsCell id="collab-countries" title="Colaboración" code={countriesCode} />
@@ -101,23 +136,22 @@ return Plot.plot({
 </BaseLayout>
 
 <script>
-  import { esc, fmtNum, fmtPct, loadSummaryData } from '../lib/ojs';
+  import { esc, fmtNum, fmtPct, loadSummaryData, updateOjsCell } from '../lib/ojs';
 
-  async function initCollab() {
-    const { mode, data } = await loadSummaryData();
-    let rows = data.collaborations || [];
-    if (mode === 'api') {
-      try {
-        const res = await fetch('/api/collaborations?limit=50');
-        if (res.ok) {
-          const payload = await res.json();
-          if (Array.isArray(payload.collaborations) && payload.collaborations.length) {
-            rows = payload.collaborations;
-          }
-        }
-      } catch {
-        // Usar snapshot
-      }
+  let allCollabs: Array<Record<string, any>> = [];
+
+  function renderCollabTable() {
+    const q = (document.getElementById('collab-q') as HTMLInputElement | null)?.value.trim().toLowerCase() || '';
+    const region = (document.getElementById('collab-region') as HTMLSelectElement | null)?.value || '';
+
+    let rows = allCollabs.slice();
+    if (region) rows = rows.filter((r) => String(r.region || '') === region);
+    if (q) {
+      rows = rows.filter((r) =>
+        String(r.country_name || '').toLowerCase().includes(q) ||
+        String(r.country_code || '').toLowerCase().includes(q) ||
+        String(r.region || '').toLowerCase().includes(q)
+      );
     }
 
     const countEl = document.getElementById('collab-count');
@@ -126,21 +160,60 @@ return Plot.plot({
     const tbody = document.getElementById('collab-tbody');
     if (!tbody) return;
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="empty-note">Sin datos.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-note">Sin datos para el filtro aplicado.</td></tr>';
       return;
     }
 
-    tbody.innerHTML = rows.map((c) => `
-      <tr>
-        <td>${esc(c.country_name)}</td>
-        <td class="mono-meta">${esc(c.country_code)}</td>
-        <td class="mono-meta">${esc(c.region)}</td>
-        <td class="num mono-meta">${fmtNum(c.shared_works_count)}</td>
-        <td class="num mono-meta">${fmtNum(c.cited_by_count)}</td>
-        <td class="num mono-meta">${Number(c.avg_citations || 0).toFixed(1)}</td>
-        <td class="num mono-meta">${fmtPct(c.oa_rate || 0)}</td>
-      </tr>
-    `).join('');
+    tbody.innerHTML = rows.map((c) => {
+      const searchHref = `/buscador?partner=${encodeURIComponent(String(c.country_code || ''))}&q=${encodeURIComponent(`${c.country_name || c.country_code} Bolivia`)}&bo=1`;
+      return `
+        <tr>
+          <td><a href="${esc(searchHref)}" title="Ver perfil de colaboración y buscar publicaciones">${esc(c.country_name)}</a></td>
+          <td class="mono-meta">${esc(c.country_code)}</td>
+          <td class="mono-meta">${esc(c.region)}</td>
+          <td class="num mono-meta">${fmtNum(c.shared_works_count)}</td>
+          <td class="num mono-meta">${fmtNum(c.cited_by_count)}</td>
+          <td class="num mono-meta">${Number(c.avg_citations || 0).toFixed(1)}</td>
+          <td class="num mono-meta">${fmtPct(c.oa_rate || 0)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function initCollab() {
+    const { mode, data } = await loadSummaryData();
+    allCollabs = data.collaborations || [];
+    if (mode === 'api') {
+      try {
+        const res = await fetch('/api/collaborations?limit=50');
+        if (res.ok) {
+          const payload = await res.json();
+          if (Array.isArray(payload.collaborations) && payload.collaborations.length) {
+            allCollabs = payload.collaborations;
+          }
+        }
+      } catch {
+        // Usar snapshot
+      }
+    }
+
+    const regionSel = document.getElementById('collab-region') as HTMLSelectElement | null;
+    if (regionSel) {
+      const regions = Array.from(new Set(allCollabs.map((r) => r.region).filter(Boolean))).sort();
+      regionSel.innerHTML = '<option value="">Todas</option>' + regions.map((reg) => `<option value="${esc(reg)}">${esc(reg)}</option>`).join('');
+    }
+
+    const sync = () => {
+      const q = (document.getElementById('collab-q') as HTMLInputElement | null)?.value || '';
+      const region = (document.getElementById('collab-region') as HTMLSelectElement | null)?.value || '';
+      updateOjsCell('collab-countries', { q, region });
+      updateOjsCell('collab-regions', { q, region });
+      renderCollabTable();
+    };
+
+    document.getElementById('collab-q')?.addEventListener('input', sync);
+    document.getElementById('collab-region')?.addEventListener('change', sync);
+    renderCollabTable();
   }
 
   document.addEventListener('DOMContentLoaded', initCollab);

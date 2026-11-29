@@ -5,6 +5,7 @@ import OjsCell from '../components/OjsCell.astro';
 const annualCode = `const fromYear = Number(state.yearFrom ?? 2010);
 const toYear = Number(state.yearTo ?? 2026);
 const metric = state.metric || "counts";
+const plotWidth = Math.max(320, Math.floor(width || container.clientWidth || 960));
 const rows = (summary.annual_trends || [])
   .filter((d) => Number(d.year) >= fromYear && Number(d.year) <= toYear)
   .map((d) => ({
@@ -22,10 +23,25 @@ if (!rows.length) {
   return p;
 }
 
+const wrap = document.createElement("div");
+const legend = document.createElement("div");
+legend.className = "ojs-legend";
+
 if (metric === "oa_rate") {
-  return Plot.plot({
-    height: 280,
-    marginLeft: 48,
+  legend.innerHTML = \`
+    <span class="legend-item">
+      <span class="legend-line legend-line-solid" aria-hidden="true"></span>
+      <span>Tasa de acceso abierto (% anual sobre el total)</span>
+    </span>
+  \`;
+  const chartHost = document.createElement("div");
+  chartHost.className = "ojs-chart-host";
+  const chart = Plot.plot({
+    width: plotWidth,
+    height: 300,
+    marginLeft: 54,
+    marginRight: 20,
+    marginTop: 18,
     marginBottom: 34,
     style: { background: "transparent", color: "var(--color-text)", fontFamily: "var(--font-sans)" },
     x: { label: null, tickFormat: (d) => String(d) },
@@ -36,11 +52,31 @@ if (metric === "oa_rate") {
       Plot.dot(rows, { x: "year", y: "oa_rate", fill: "var(--color-primary)", r: 3.5, tip: true, title: (d) => \`\${d.year}: \${d.oa_rate.toFixed(1)}% OA (\${d.oa} de \${d.works})\` })
     ]
   });
+  chartHost.appendChild(chart);
+  wrap.appendChild(legend);
+  wrap.appendChild(chartHost);
+  return wrap;
 }
 
-return Plot.plot({
-  height: 280,
-  marginLeft: 56,
+legend.innerHTML = \`
+  <span class="legend-item">
+    <span class="legend-line legend-line-solid" aria-hidden="true"></span>
+    <span>Publicaciones totales</span>
+  </span>
+  <span class="legend-item">
+    <span class="legend-line legend-line-dashed" aria-hidden="true"></span>
+    <span>Acceso abierto (OA) — publicaciones disponibles libremente</span>
+  </span>
+\`;
+
+const chartHost = document.createElement("div");
+chartHost.className = "ojs-chart-host";
+const chart = Plot.plot({
+  width: plotWidth,
+  height: 300,
+  marginLeft: 58,
+  marginRight: 20,
+  marginTop: 18,
   marginBottom: 34,
   style: { background: "transparent", color: "var(--color-text)", fontFamily: "var(--font-sans)" },
   x: { label: null, tickFormat: (d) => String(d) },
@@ -48,12 +84,18 @@ return Plot.plot({
   marks: [
     Plot.areaY(rows, { x: "year", y: "works", fill: "var(--color-primary)", fillOpacity: 0.14 }),
     Plot.lineY(rows, { x: "year", y: "works", stroke: "var(--color-primary)", strokeWidth: 2 }),
-    Plot.lineY(rows, { x: "year", y: "oa", stroke: "var(--color-accent)", strokeWidth: 2, strokeDasharray: "4,3" }),
-    Plot.dot(rows, { x: "year", y: "works", fill: "var(--color-primary)", r: 3, tip: true, title: (d) => \`\${d.year}: \${d.works} obras · \${d.oa} OA (\${d.oa_rate.toFixed(1)}%)\` })
+    Plot.lineY(rows, { x: "year", y: "oa", stroke: "var(--color-accent)", strokeWidth: 2, strokeDasharray: "5,3" }),
+    Plot.dot(rows, { x: "year", y: "works", fill: "var(--color-primary)", r: 3, tip: true, title: (d) => \`\${d.year}: \${d.works} totales · \${d.oa} OA (\${d.oa_rate.toFixed(1)}%)\` }),
+    Plot.dot(rows, { x: "year", y: "oa", fill: "var(--color-accent)", r: 2.5, tip: true, title: (d) => \`\${d.year}: \${d.oa} acceso abierto (\${d.oa_rate.toFixed(1)}%)\` })
   ]
-});`;
+});
+chartHost.appendChild(chart);
+wrap.appendChild(legend);
+wrap.appendChild(chartHost);
+return wrap;`;
 
 const topicsCode = `const rows = (summary.topics || []).slice(0, 10);
+const plotWidth = Math.max(280, Math.floor(width || container.clientWidth || 480));
 if (!rows.length) {
   const p = document.createElement("p");
   p.className = "empty-note";
@@ -61,6 +103,7 @@ if (!rows.length) {
   return p;
 }
 return Plot.plot({
+  width: plotWidth,
   height: 300,
   marginLeft: 215,
   marginRight: 40,
@@ -81,6 +124,7 @@ return Plot.plot({
 });`;
 
 const coverageCode = `const rows = summary.sources_coverage || [];
+const plotWidth = Math.max(280, Math.floor(width || container.clientWidth || 480));
 if (!rows.length) {
   const p = document.createElement("p");
   p.className = "empty-note";
@@ -88,6 +132,7 @@ if (!rows.length) {
   return p;
 }
 return Plot.plot({
+  width: plotWidth,
   height: 300,
   marginLeft: 130,
   marginRight: 40,
@@ -140,11 +185,6 @@ return Plot.plot({
       <span class="kpi-value" id="kpi-countries">—</span>
       <span class="kpi-sub">Coautoría externa</span>
     </div>
-    <div class="kpi-item">
-      <span class="kpi-label">Fuentes</span>
-      <span class="kpi-value" id="kpi-sources">7</span>
-      <span class="kpi-sub">Conectores OKF</span>
-    </div>
   </section>
 
   <OjsCell id="annual" title="Producción anual" code={annualCode}>
@@ -179,20 +219,55 @@ return Plot.plot({
     <ul id="local-works" class="work-list">
       <li class="empty-note">Cargando publicaciones…</li>
     </ul>
+    <div class="pagination-bar" aria-label="Paginación de obras">
+      <span id="works-page-info" class="mono-meta">—</span>
+      <div class="ojs-controls">
+        <select id="works-page-size" class="select" aria-label="Obras por página">
+          <option value="10" selected>10 / pág</option>
+          <option value="20">20 / pág</option>
+          <option value="50">50 / pág</option>
+        </select>
+        <button id="works-prev" type="button" class="btn-mono">Anterior</button>
+        <button id="works-next" type="button" class="btn-mono">Siguiente</button>
+      </div>
+    </div>
   </section>
 </BaseLayout>
 
 <script>
   import { buildWorkLinks, esc, fmtNum, fmtPct, loadSummaryData, splitSemi, updateOjsCell } from '../lib/ojs';
 
-  function renderWorks(works: Array<Record<string, any>>) {
+  function renderWorksPage(
+    works: Array<Record<string, any>>,
+    page: number,
+    pageSize: number,
+    total: number,
+    totalPages: number
+  ) {
     const list = document.getElementById('local-works');
+    const infoEl = document.getElementById('works-page-info');
+    const prevBtn = document.getElementById('works-prev') as HTMLButtonElement | null;
+    const nextBtn = document.getElementById('works-next') as HTMLButtonElement | null;
+
+    if (prevBtn) prevBtn.disabled = page <= 1;
+    if (nextBtn) nextBtn.disabled = page >= totalPages;
+
+    if (infoEl) {
+      if (!total || !works.length) {
+        infoEl.textContent = '0 publicaciones';
+      } else {
+        const start = (page - 1) * pageSize + 1;
+        const end = start + works.length - 1;
+        infoEl.textContent = `Mostrando ${fmtNum(start)}–${fmtNum(end)} de ${fmtNum(total)} · Página ${page} de ${totalPages}`;
+      }
+    }
+
     if (!list) return;
     if (!works.length) {
       list.innerHTML = '<li class="empty-note">Sin resultados para el filtro aplicado.</li>';
       return;
     }
-    list.innerHTML = works.slice(0, 12).map((w) => {
+    list.innerHTML = works.map((w) => {
       const authors = splitSemi(w.authors).slice(0, 4).join(', ') || 'Equipo investigador';
       const inst = w.primary_institution || splitSemi(w.institutions)[0] || '';
       const links = buildWorkLinks(w);
@@ -260,38 +335,76 @@ return Plot.plot({
     }
 
     const baseWorks = data.recent_works || [];
-    renderWorks(baseWorks);
-
     const qInput = document.getElementById('local-q') as HTMLInputElement | null;
     const oaCheck = document.getElementById('local-oa') as HTMLInputElement | null;
+    const sizeSel = document.getElementById('works-page-size') as HTMLSelectElement | null;
+    const prevBtn = document.getElementById('works-prev') as HTMLButtonElement | null;
+    const nextBtn = document.getElementById('works-next') as HTMLButtonElement | null;
 
-    const filterWorks = async () => {
+    let currentPage = 1;
+    let totalPages = 1;
+
+    const loadWorksPage = async () => {
       const q = (qInput?.value || '').trim();
       const oaOnly = Boolean(oaCheck?.checked);
+      const pageSize = Number(sizeSel?.value || 10);
+
       if (mode === 'api') {
         try {
-          const params = new URLSearchParams({ q, oa_only: String(oaOnly), limit: '12' });
+          const params = new URLSearchParams({
+            q,
+            oa_only: String(oaOnly),
+            page: String(currentPage),
+            page_size: String(pageSize)
+          });
           const res = await fetch(`/api/works?${params.toString()}`);
           if (res.ok) {
             const payload = await res.json();
-            renderWorks(payload.works || []);
+            currentPage = Number(payload.page || 1);
+            totalPages = Number(payload.total_pages || 1);
+            renderWorksPage(payload.works || [], currentPage, pageSize, Number(payload.total || 0), totalPages);
             return;
           }
         } catch {
           // Fallback a filtro local
         }
       }
+
       const qLow = q.toLowerCase();
       const filtered = baseWorks.filter((w) => {
         if (oaOnly && !w.is_open_access) return false;
         if (!qLow) return true;
         return `${w.title || ''} ${w.primary_institution || ''} ${w.primary_topic || ''}`.toLowerCase().includes(qLow);
       });
-      renderWorks(filtered);
+      const total = filtered.length;
+      totalPages = Math.max(1, Math.ceil(total / pageSize));
+      currentPage = Math.min(Math.max(1, currentPage), totalPages);
+      const startIdx = (currentPage - 1) * pageSize;
+      renderWorksPage(filtered.slice(startIdx, startIdx + pageSize), currentPage, pageSize, total, totalPages);
     };
 
-    qInput?.addEventListener('input', filterWorks);
-    oaCheck?.addEventListener('change', filterWorks);
+    const resetAndLoad = () => {
+      currentPage = 1;
+      loadWorksPage();
+    };
+
+    qInput?.addEventListener('input', resetAndLoad);
+    oaCheck?.addEventListener('change', resetAndLoad);
+    sizeSel?.addEventListener('change', resetAndLoad);
+    prevBtn?.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage -= 1;
+        loadWorksPage();
+      }
+    });
+    nextBtn?.addEventListener('click', () => {
+      if (currentPage < totalPages) {
+        currentPage += 1;
+        loadWorksPage();
+      }
+    });
+
+    await loadWorksPage();
   }
 
   document.addEventListener('DOMContentLoaded', initPanorama);

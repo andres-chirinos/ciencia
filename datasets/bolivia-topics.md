@@ -54,7 +54,7 @@ lineage:
   transformations:
     - step: harvest_bolivia
       tool: scripts/harvest_bolivia.py
-      hash: sha256:0fc9aa02e49a9996965c3639c4960247daa427ab4f77128ea1203178aa365650
+      hash: sha256:d2da4d3114461e3222cb6d9cbe41389a7e60801ddb92d2523fdd15ffa5c188ae
   version: 1.0.0
   updated_at: "2026-11-29T17:28:29Z"
 ---

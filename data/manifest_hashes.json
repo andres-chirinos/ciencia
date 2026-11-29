@@ -3,7 +3,7 @@
   "data_mode": "live_openalex",
   "script": {
     "path": "scripts/harvest_bolivia.py",
-    "sha256": "0fc9aa02e49a9996965c3639c4960247daa427ab4f77128ea1203178aa365650"
+    "sha256": "d2da4d3114461e3222cb6d9cbe41389a7e60801ddb92d2523fdd15ffa5c188ae"
   },
   "files": {
     "bolivia_annual.csv": {
@@ -18,8 +18,8 @@
     },
     "bolivia_collaborations.csv": {
       "path": "data/bolivia_collaborations.csv",
-      "bytes": 1895,
-      "sha256": "f2465f9784519fdb28d6c3996e5951c9168b422d01e62dca67a000bc3a5ed576"
+      "bytes": 1904,
+      "sha256": "803c61fa2a89d6971f3e468244afa3dbd17aea8def9cf5cc08ca13f065420c7e"
     },
     "bolivia_collaborations.parquet": {
       "path": "data/bolivia_collaborations.parquet",

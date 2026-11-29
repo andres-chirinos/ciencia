@@ -260,6 +260,40 @@ BOLIVIA_INSTITUTIONS_SEED: list[dict[str, Any]] = [
     },
 ]
 
+# ISO-3166 alpha-2 country code -> Spanish macro-region mapping (prevents "Internacional" fallback).
+COUNTRY_REGION_MAP: dict[str, str] = {
+    # América Latina y Caribe
+    "AR": "América Latina y Caribe", "BO": "América Latina y Caribe", "BR": "América Latina y Caribe",
+    "CL": "América Latina y Caribe", "CO": "América Latina y Caribe", "CR": "América Latina y Caribe",
+    "CU": "América Latina y Caribe", "DO": "América Latina y Caribe", "EC": "América Latina y Caribe",
+    "GT": "América Latina y Caribe", "HN": "América Latina y Caribe", "HT": "América Latina y Caribe",
+    "JM": "América Latina y Caribe", "MX": "América Latina y Caribe", "NI": "América Latina y Caribe",
+    "PA": "América Latina y Caribe", "PE": "América Latina y Caribe", "PR": "América Latina y Caribe",
+    "PY": "América Latina y Caribe", "SV": "América Latina y Caribe", "TT": "América Latina y Caribe",
+    "UY": "América Latina y Caribe", "VE": "América Latina y Caribe",
+    # América del Norte
+    "CA": "América del Norte", "US": "América del Norte",
+    # Europa
+    "AT": "Europa", "BE": "Europa", "BG": "Europa", "CH": "Europa", "CZ": "Europa",
+    "DE": "Europa", "DK": "Europa", "EE": "Europa", "ES": "Europa", "FI": "Europa",
+    "FR": "Europa", "GB": "Europa", "GE": "Europa", "GR": "Europa", "HR": "Europa",
+    "HU": "Europa", "IE": "Europa", "IS": "Europa", "IT": "Europa", "LT": "Europa",
+    "LU": "Europa", "LV": "Europa", "NL": "Europa", "NO": "Europa", "PL": "Europa",
+    "PT": "Europa", "RO": "Europa", "RS": "Europa", "RU": "Europa", "SE": "Europa",
+    "SI": "Europa", "SK": "Europa", "UA": "Europa",
+    # Asia-Pacífico
+    "AU": "Oceanía", "NZ": "Oceanía",
+    "CN": "Asia-Pacífico", "HK": "Asia-Pacífico", "ID": "Asia-Pacífico", "IL": "Asia-Pacífico",
+    "IN": "Asia-Pacífico", "IR": "Asia-Pacífico", "JP": "Asia-Pacífico", "KR": "Asia-Pacífico",
+    "MY": "Asia-Pacífico", "PH": "Asia-Pacífico", "PK": "Asia-Pacífico", "SA": "Asia-Pacífico",
+    "SG": "Asia-Pacífico", "TH": "Asia-Pacífico", "TR": "Asia-Pacífico", "TW": "Asia-Pacífico",
+    "VN": "Asia-Pacífico",
+    # África
+    "DZ": "África", "EG": "África", "ET": "África", "GH": "África", "KE": "África",
+    "MA": "África", "NG": "África", "SN": "África", "TN": "África", "TZ": "África",
+    "UG": "África", "ZA": "África",
+}
+
 # Top international collaboration partners with realistic regional & citation profiles.
 COLLABORATION_PARTNERS_SEED: list[dict[str, Any]] = [
     {"country_code": "US", "country_name": "Estados Unidos", "region": "América del Norte", "works_count": 3840, "oa_rate": 66.5, "avg_cit": 24.6, "top_discipline": "Medicina y Salud Pública"},
@@ -1065,7 +1099,7 @@ def _transform_live_harvest(raw: dict[str, Any]) -> tuple[
         collab_rows.append({
             "country_code": cc,
             "country_name": str(g.get("key_display_name") or pinfo.get("country_name") or cc),
-            "region": str(pinfo.get("region", "Internacional")),
+            "region": str(COUNTRY_REGION_MAP.get(cc) or pinfo.get("region") or "Otros"),
             "shared_works_count": cnt,
             "oa_shared_works_count": oa_cnt,
             "oa_rate": round(oa_cnt / max(1, cnt) * 100.0, 2),

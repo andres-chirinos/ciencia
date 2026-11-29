@@ -177,9 +177,11 @@ async function executeCell(cell: HTMLElement, summary: SummaryPayload): Promise<
     }
 
     const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-    const runner = new AsyncFunction('Plot', 'd3', 'summary', 'state', 'container', runCode);
+    const runner = new AsyncFunction('Plot', 'd3', 'summary', 'state', 'container', 'width', runCode);
     const cellState = cellStates.get(id) || {};
-    const result = await runner(Plot, d3, summary, cellState, outputEl);
+    const rectWidth = outputEl.getBoundingClientRect().width;
+    const width = Math.max(280, Math.floor(rectWidth || outputEl.clientWidth || 960));
+    const result = await runner(Plot, d3, summary, cellState, outputEl, width);
 
     outputEl.innerHTML = '';
     if (result instanceof HTMLElement || result instanceof SVGElement) {
@@ -194,6 +196,8 @@ async function executeCell(cell: HTMLElement, summary: SummaryPayload): Promise<
   }
 }
 
+let resizeBound = false;
+
 export async function initOjsCells(): Promise<void> {
   const cells = document.querySelectorAll<HTMLElement>('[data-ojs-cell="true"]');
   if (!cells.length) return;
@@ -202,6 +206,20 @@ export async function initOjsCells(): Promise<void> {
     if (cell.dataset.initialized === 'true') continue;
     cell.dataset.initialized = 'true';
     await executeCell(cell, data);
+  }
+  if (!resizeBound && typeof window !== 'undefined') {
+    resizeBound = true;
+    let resizeTimer: number | undefined;
+    window.addEventListener('resize', () => {
+      if (resizeTimer !== undefined) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(async () => {
+        const { data: latest } = await loadSummaryData();
+        const activeCells = document.querySelectorAll<HTMLElement>('[data-ojs-cell="true"]');
+        for (const c of activeCells) {
+          await executeCell(c, latest);
+        }
+      }, 160);
+    });
   }
 }
 

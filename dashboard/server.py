@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import mimetypes
 import sys
 from datetime import UTC, datetime
@@ -321,29 +322,45 @@ def create_app(
         year_from: int | None = Query(default=None, ge=1900, le=2100),
         year_to: int | None = Query(default=None, ge=1900, le=2100),
         oa_only: bool = Query(default=False),
-        limit: int = Query(default=25, ge=1, le=200),
+        limit: int = Query(default=25, ge=1, le=500),
+        page: int = Query(default=1, ge=1),
+        page_size: int | None = Query(default=None, ge=1, le=100),
     ) -> dict[str, Any]:
         if year_from is not None and year_to is not None and year_from > year_to:
             raise HTTPException(status_code=400, detail="year_from cannot be greater than year_to")
         try:
-            rows = get_analytics().search_local_works(
+            all_rows = get_analytics().search_local_works(
                 query=q,
                 institution=institution,
                 topic=topic,
                 year_from=year_from,
                 year_to=year_to,
                 open_access_only=oa_only,
-                limit=limit,
+                limit=500,
             )
         except FileNotFoundError as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
-        return {"works": rows, "total": len(rows)}
+        total = len(all_rows)
+        effective_size = page_size if page_size is not None else limit
+        total_pages = max(1, math.ceil(total / effective_size))
+        current_page = min(page, total_pages)
+        start_idx = (current_page - 1) * effective_size
+        page_rows = all_rows[start_idx : start_idx + effective_size]
+        return {
+            "works": page_rows,
+            "total": total,
+            "page": current_page,
+            "page_size": effective_size,
+            "total_pages": total_pages,
+        }
 
     @app.get("/api/search")
     def api_search(
         q: str = Query(default=""),
         sources: str = Query(default=",".join(ALLOWED_SOURCES)),
-        limit: int = Query(default=10, ge=1, le=50),
+        limit: int = Query(default=10, ge=1, le=100),
+        page: int = Query(default=1, ge=1),
+        page_size: int | None = Query(default=None, ge=1, le=50),
         country: str = Query(default=""),
         year_from: int | None = Query(default=None, ge=1900, le=2100),
         year_to: int | None = Query(default=None, ge=1900, le=2100),
@@ -366,17 +383,37 @@ def create_app(
                 detail=f"Unknown sources: {invalid_sources}. Allowed: {list(ALLOWED_SOURCES)}",
             )
 
+        effective_size = page_size if page_size is not None else limit
+        use_paging = page > 1 or page_size is not None
+        if use_paging:
+            needed = page * effective_size + 1
+            pool_limit = min(200, ((needed + 39) // 40) * 40)
+        else:
+            pool_limit = limit
+
         resp = get_searcher().search(
             query=query_clean,
             sources=requested_sources,
-            limit=limit,
+            limit=pool_limit,
             country=country.strip() or None,
             year_from=year_from,
             year_to=year_to,
             open_access=oa_only,
             offline=offline,
         )
-        return _enrich_search_payload(resp)
+        payload = _enrich_search_payload(resp)
+        all_works = payload.get("works", [])
+        start_idx = (page - 1) * effective_size
+        page_works = all_works[start_idx : start_idx + effective_size]
+        payload["works"] = page_works
+        if page > 1:
+            payload["researchers"] = []
+        payload["page"] = page
+        payload["page_size"] = effective_size
+        payload["has_more"] = (start_idx + len(page_works)) < len(all_works) or (
+            len(all_works) >= pool_limit and pool_limit < 200
+        )
+        return payload
 
     @app.get("/api/okf/catalog")
     def api_okf_catalog() -> dict[str, Any]:

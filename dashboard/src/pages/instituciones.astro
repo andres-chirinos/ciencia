@@ -31,7 +31,9 @@ if (!topRows.length) {
   return p;
 }
 
+const plotWidth = Math.max(320, Math.floor(width || container.clientWidth || 960));
 return Plot.plot({
+  width: plotWidth,
   height: Math.max(200, topRows.length * 26 + 44),
   marginLeft: 205,
   marginRight: 44,
@@ -140,10 +142,11 @@ return Plot.plot({
       const rorUrl = safeHttpUrl(r.ror_id);
       const rorCode = r.ror_id ? String(r.ror_id).replace(/^https?:\/\/ror\.org\//, '') : '—';
       const label = r.short_name ? `${r.short_name} — ${r.name}` : r.name;
+      const profileHref = `/buscador?institution=${encodeURIComponent(String(r.name || ''))}&q=${encodeURIComponent(String(r.name || ''))}&bo=1`;
       return `
         <tr>
           <td class="mono-meta">${i + 1}</td>
-          <td>${esc(label)}</td>
+          <td><a href="${esc(profileHref)}" title="Ver perfil y publicaciones en el buscador">${esc(label)}</a></td>
           <td class="mono-meta">${esc(r.department || 'Bolivia')}</td>
           <td class="num mono-meta">${fmtNum(r.works_count)}</td>
           <td class="num mono-meta">${fmtNum(r.cited_by_count)}</td>
