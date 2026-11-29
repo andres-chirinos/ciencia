@@ -1,0 +1,7 @@
+node_modules/
+dashboard/dist/
+dashboard/.astro/
+__pycache__/
+.pytest_cache/
+*.pyc
+.datamesh/cache/

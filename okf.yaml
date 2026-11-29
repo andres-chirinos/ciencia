@@ -1,0 +1,20 @@
+okf_version: "0.4"
+name: "bolivia-open-science"
+title: "Observatorio de Ciencia Abierta — Bolivia (Biblio-OKF)"
+description: "Federated bibliographic knowledge bundle, 7-source open science connectors, and Bolivia national scientific production analytics."
+license: "CC-BY-4.0"
+storage_path: ".datamesh"
+query_engine: "duckdb"
+timeout: 30
+log_level: "info"
+catalogs:
+  - "llms.txt"
+trust:
+  policy: "permissive"
+  allowed_actors:
+    - "agent:biblio-okf/0.1"
+    - "process:bolivia-science-harvester"
+    - "agent:okf-cli"
+adapters:
+  duckdb:
+    data_dir: "data"
