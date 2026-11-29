@@ -1,0 +1,30 @@
+openapi: 3.1.0
+info:
+  title: Biblio-OKF ORCID Connector API
+  version: 0.1.0
+  description: OpenAPI 3.1 specification for ORCID public researcher and institutional affiliation search.
+servers:
+  - url: https://pub.orcid.org/v3.0
+    description: ORCID Public API v3.0
+paths:
+  /expanded-search/:
+    get:
+      summary: Search researcher profiles in ORCID
+      operationId: searchOrcidResearchers
+      x-okf-concept: wd:Q51044
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+          x-okf-concept: okf:search_query
+        - name: rows
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: ORCID expanded-search JSON response

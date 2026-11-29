@@ -1,0 +1,60 @@
+binary: python3
+subcommand: scripts/run_federated.py
+arguments:
+  - name: query
+    flag: --query
+    type: string
+    required: true
+    concept: okf:search_query
+    description: Consulta bibliográfica federada
+  - name: sources
+    flag: --sources
+    type: string
+    required: false
+    default: openalex,arxiv,crossref,semantic_scholar,europepmc,scielo,orcid
+    description: Fuentes separadas por coma
+  - name: limit
+    flag: --limit
+    type: integer
+    required: false
+    default: 10
+    description: Límite de resultados por fuente
+  - name: country
+    flag: --country
+    type: string
+    required: false
+    concept: wd:Q750
+    description: Código ISO alpha-2 de país (ej. BO)
+  - name: year_from
+    flag: --year-from
+    type: integer
+    required: false
+    description: Año mínimo de publicación
+  - name: year_to
+    flag: --year-to
+    type: integer
+    required: false
+    description: Año máximo de publicación
+  - name: open_access
+    flag: --open-access
+    type: boolean
+    required: false
+    default: false
+    concept: wd:Q232932
+    description: Solo obras en acceso abierto
+  - name: offline
+    flag: --offline
+    type: boolean
+    required: false
+    default: false
+    description: Usar caché local y respaldo curado sin red
+  - name: format
+    flag: --format
+    type: string
+    required: false
+    default: json
+    description: Formato de salida (json, okf, bibtex)
+output:
+  format: json
+  concept: okf:SearchResponse
+  description: Respuesta federada deduplicada SearchResponse

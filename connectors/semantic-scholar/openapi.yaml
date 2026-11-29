@@ -1,0 +1,51 @@
+openapi: 3.1.0
+info:
+  title: Biblio-OKF Semantic Scholar Connector API
+  version: 0.1.0
+  description: OpenAPI 3.1 specification for Semantic Scholar Academic Graph paper search and lookup.
+servers:
+  - url: https://api.semanticscholar.org
+    description: Semantic Scholar Academic Graph API
+paths:
+  /graph/v1/paper/search:
+    get:
+      summary: Search Semantic Scholar papers
+      operationId: searchSemanticScholarPapers
+      x-okf-concept: wd:Q591041
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+          x-okf-concept: okf:search_query
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+        - name: fields
+          in: query
+          required: false
+          schema:
+            type: string
+          x-okf-concept: okf:field_projection
+      responses:
+        "200":
+          description: Semantic Scholar paper search JSON
+  /graph/v1/paper/{paperId}:
+    get:
+      summary: Get paper details including TLDR and openAccessPdf
+      operationId: getSemanticScholarPaper
+      x-okf-concept: wd:Q591041
+      parameters:
+        - name: paperId
+          in: path
+          required: true
+          schema:
+            type: string
+          x-okf-concept: okf:work_identifier
+      responses:
+        "200":
+          description: Single paper metadata JSON

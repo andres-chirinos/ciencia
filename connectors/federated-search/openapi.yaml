@@ -1,0 +1,56 @@
+openapi: 3.1.0
+info:
+  title: Biblio-OKF Federated Bibliographic Search API
+  version: 0.1.0
+  description: OpenAPI 3.1 specification for parallel multi-database bibliographic search and deterministic deduplication across 7 open science providers.
+servers:
+  - url: http://127.0.0.1:8080
+    description: Local Biblio-OKF Dashboard & Federated REST API
+paths:
+  /api/search:
+    get:
+      summary: Execute federated search across 7 bibliographic sources
+      operationId: federatedBiblioSearch
+      x-okf-concept: wd:Q591041
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+          x-okf-concept: okf:search_query
+        - name: sources
+          in: query
+          required: false
+          schema:
+            type: string
+            default: openalex,arxiv,crossref,semantic_scholar,europepmc,scielo,orcid
+          x-okf-concept: okf:connector_sources
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+        - name: country
+          in: query
+          required: false
+          schema:
+            type: string
+          x-okf-concept: wd:Q750
+        - name: oa_only
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+          x-okf-concept: wd:Q232932
+        - name: offline
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Deduplicated SearchResponse JSON

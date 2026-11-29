@@ -1,0 +1,45 @@
+openapi: 3.1.0
+info:
+  title: Biblio-OKF Crossref Connector API
+  version: 0.1.0
+  description: OpenAPI 3.1 specification for Crossref DOI and bibliographic metadata queries.
+servers:
+  - url: https://api.crossref.org
+    description: Crossref Public REST API
+paths:
+  /works:
+    get:
+      summary: Search Crossref works
+      operationId: searchCrossrefWorks
+      x-okf-concept: wd:Q591041
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+          x-okf-concept: okf:search_query
+        - name: rows
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Crossref works message JSON
+  /works/{doi}:
+    get:
+      summary: Resolve metadata for a DOI
+      operationId: getCrossrefWorkByDoi
+      x-okf-concept: wd:Q591041
+      parameters:
+        - name: doi
+          in: path
+          required: true
+          schema:
+            type: string
+          x-okf-concept: okf:doi
+      responses:
+        "200":
+          description: Crossref single work JSON

@@ -1,0 +1,163 @@
+name: bolivia-science-works
+title: Publicaciones Científicas de Bolivia (2010-2026)
+description: Corpus tabular de publicaciones académicas con afiliación boliviana en OpenAlex, SciELO, arXiv, Crossref y Europe PMC.
+version: 1.0.0
+licenses:
+  - name: CC-BY-4.0
+    title: Creative Commons Attribution 4.0 International
+    path: https://creativecommons.org/licenses/by/4.0/
+resources:
+  - name: bolivia_works_parquet
+    path: ../../data/bolivia_works.parquet
+    format: parquet
+    mediatype: application/vnd.apache.parquet
+    encoding: utf-8
+    schema:
+      fields:
+        - name: id
+          type: string
+          description: Identificador canónico de la obra
+          constraints:
+            required: true
+            unique: true
+        - name: openalex_id
+          type: string
+          description: URI de la obra en OpenAlex
+        - name: doi
+          type: string
+          description: Digital Object Identifier normalizado
+        - name: arxiv_id
+          type: string
+          description: Identificador arXiv cuando aplica
+        - name: pmid
+          type: string
+          description: PubMed ID cuando aplica
+        - name: title
+          type: string
+          description: Título de la publicación
+          constraints:
+            required: true
+        - name: abstract
+          type: string
+          description: Resumen reconstruido de la publicación
+        - name: authors
+          type: string
+          description: Lista de autores separada por punto y coma
+        - name: institutions
+          type: string
+          description: Instituciones afiliadas separadas por punto y coma
+        - name: primary_institution
+          type: string
+          description: Institución boliviana principal
+        - name: department
+          type: string
+          description: Departamento de Bolivia de la institución principal
+        - name: countries
+          type: string
+          description: Códigos ISO-2 de países coautores
+        - name: year
+          type: integer
+          description: Año de publicación (2010-2026)
+        - name: publication_date
+          type: string
+          description: Fecha ISO YYYY-MM-DD
+        - name: venue
+          type: string
+          description: Revista científica o repositorio
+        - name: primary_topic
+          type: string
+          description: Disciplina o área temática principal
+        - name: topics
+          type: string
+          description: Subtemas separados por punto y coma
+        - name: is_open_access
+          type: boolean
+          description: Indicador de acceso abierto
+        - name: oa_status
+          type: string
+          description: Ruta de acceso abierto (gold, green, hybrid, bronze, closed)
+        - name: oa_url
+          type: string
+          description: Enlace al texto completo en acceso abierto
+        - name: url
+          type: string
+          description: Enlace canónico de la publicación
+        - name: cited_by_count
+          type: integer
+          description: Total de citas recibidas
+        - name: language
+          type: string
+          description: Idioma principal ISO-639-1
+        - name: work_type
+          type: string
+          description: Tipo documental (article, preprint, review)
+        - name: source
+          type: string
+          description: Fuente primaria del registro
+        - name: sources
+          type: string
+          description: Todas las fuentes que indexan el registro
+  - name: bolivia_works_csv
+    path: ../../data/bolivia_works.csv
+    format: csv
+    mediatype: text/csv
+    encoding: utf-8
+    schema:
+      fields:
+        - name: id
+          type: string
+          constraints:
+            required: true
+            unique: true
+        - name: openalex_id
+          type: string
+        - name: doi
+          type: string
+        - name: arxiv_id
+          type: string
+        - name: pmid
+          type: string
+        - name: title
+          type: string
+          constraints:
+            required: true
+        - name: abstract
+          type: string
+        - name: authors
+          type: string
+        - name: institutions
+          type: string
+        - name: primary_institution
+          type: string
+        - name: department
+          type: string
+        - name: countries
+          type: string
+        - name: year
+          type: integer
+        - name: publication_date
+          type: string
+        - name: venue
+          type: string
+        - name: primary_topic
+          type: string
+        - name: topics
+          type: string
+        - name: is_open_access
+          type: boolean
+        - name: oa_status
+          type: string
+        - name: oa_url
+          type: string
+        - name: url
+          type: string
+        - name: cited_by_count
+          type: integer
+        - name: language
+          type: string
+        - name: work_type
+          type: string
+        - name: source
+          type: string
+        - name: sources
+          type: string

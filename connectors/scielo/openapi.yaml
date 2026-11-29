@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info:
+  title: Biblio-OKF SciELO Connector API
+  version: 0.1.0
+  description: OpenAPI 3.1 specification for SciELO regional open-access literature (with OpenAlex SciELO fallback).
+servers:
+  - url: https://search.scielo.org
+    description: SciELO Search Portal
+  - url: https://articlemeta.scielo.org/api/v1
+    description: SciELO ArticleMeta API
+paths:
+  /:
+    get:
+      summary: Search SciELO regional open-access publications
+      operationId: searchScieloWorks
+      x-okf-concept: wd:Q591041
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+          x-okf-concept: okf:search_query
+        - name: count
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+        - name: output
+          in: query
+          required: false
+          schema:
+            type: string
+            default: json
+      responses:
+        "200":
+          description: SciELO article search response

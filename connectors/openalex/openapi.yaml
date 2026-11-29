@@ -1,0 +1,55 @@
+openapi: 3.1.0
+info:
+  title: Biblio-OKF OpenAlex Connector API
+  version: 0.1.0
+  description: OpenAPI 3.1 specification for querying OpenAlex scholarly works with inverted-index abstract reconstruction and Bolivia (BO) institution filtering.
+servers:
+  - url: https://api.openalex.org
+    description: OpenAlex Public REST API
+paths:
+  /works:
+    get:
+      summary: Search OpenAlex scholarly works
+      operationId: searchOpenAlexWorks
+      x-okf-concept: wd:Q591041
+      parameters:
+        - name: search
+          in: query
+          required: true
+          schema:
+            type: string
+          x-okf-concept: okf:search_query
+        - name: filter
+          in: query
+          required: false
+          schema:
+            type: string
+          x-okf-concept: wd:Q750
+        - name: per-page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: OpenAlex works search result payload
+          content:
+            application/json:
+              schema:
+                type: object
+  /works/{id}:
+    get:
+      summary: Fetch a single OpenAlex work by ID or DOI
+      operationId: getOpenAlexWork
+      x-okf-concept: wd:Q591041
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          x-okf-concept: okf:work_identifier
+      responses:
+        "200":
+          description: Single OpenAlex work object

@@ -1,0 +1,83 @@
+name: bolivia-collaborations
+title: Colaboraciones Científicas Internacionales de Bolivia
+description: Coautorías internacionales de Bolivia por país socio, región, acceso abierto e impacto por citaciones.
+version: 1.0.0
+licenses:
+  - name: CC-BY-4.0
+    title: Creative Commons Attribution 4.0 International
+    path: https://creativecommons.org/licenses/by/4.0/
+resources:
+  - name: bolivia_collaborations_parquet
+    path: ../../data/bolivia_collaborations.parquet
+    format: parquet
+    mediatype: application/vnd.apache.parquet
+    encoding: utf-8
+    schema:
+      fields:
+        - name: country_code
+          type: string
+          description: Código ISO-2 del país socio
+          constraints:
+            required: true
+            unique: true
+        - name: country_name
+          type: string
+          description: Nombre del país socio en español
+          constraints:
+            required: true
+        - name: region
+          type: string
+          description: Macro-región geográfica
+        - name: shared_works_count
+          type: integer
+          description: Publicaciones en coautoría con Bolivia
+        - name: oa_shared_works_count
+          type: integer
+          description: Publicaciones compartidas en acceso abierto
+        - name: oa_rate
+          type: number
+          description: Porcentaje de acceso abierto (0-100)
+        - name: cited_by_count
+          type: integer
+          description: Total de citas de las obras compartidas
+        - name: avg_citations
+          type: number
+          description: Promedio de citas por publicación compartida
+        - name: share_of_intl_pct
+          type: number
+          description: Participación sobre el total de colaboración internacional (%)
+        - name: top_shared_discipline
+          type: string
+          description: Disciplina predominante en la colaboración bilateral
+  - name: bolivia_collaborations_csv
+    path: ../../data/bolivia_collaborations.csv
+    format: csv
+    mediatype: text/csv
+    encoding: utf-8
+    schema:
+      fields:
+        - name: country_code
+          type: string
+          constraints:
+            required: true
+            unique: true
+        - name: country_name
+          type: string
+          constraints:
+            required: true
+        - name: region
+          type: string
+        - name: shared_works_count
+          type: integer
+        - name: oa_shared_works_count
+          type: integer
+        - name: oa_rate
+          type: number
+        - name: cited_by_count
+          type: integer
+        - name: avg_citations
+          type: number
+        - name: share_of_intl_pct
+          type: number
+        - name: top_shared_discipline
+          type: string
