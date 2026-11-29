@@ -136,7 +136,7 @@ return Plot.plot({
 </BaseLayout>
 
 <script>
-  import { esc, fmtNum, fmtPct, loadSummaryData, updateOjsCell } from '../lib/ojs';
+  import { appUrl, esc, fmtNum, fmtPct, loadSummaryData, updateOjsCell } from '../lib/ojs';
 
   let allCollabs: Array<Record<string, any>> = [];
 
@@ -165,7 +165,7 @@ return Plot.plot({
     }
 
     tbody.innerHTML = rows.map((c) => {
-      const searchHref = `/buscador?partner=${encodeURIComponent(String(c.country_code || ''))}&q=${encodeURIComponent(`${c.country_name || c.country_code} Bolivia`)}&bo=1`;
+      const searchHref = appUrl(`/buscador?partner=${encodeURIComponent(String(c.country_code || ''))}&q=${encodeURIComponent(`${c.country_name || c.country_code} Bolivia`)}&bo=1`);
       return `
         <tr>
           <td><a href="${esc(searchHref)}" title="Ver perfil de colaboración y buscar publicaciones">${esc(c.country_name)}</a></td>

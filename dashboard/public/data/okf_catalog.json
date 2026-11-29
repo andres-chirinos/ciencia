@@ -1,0 +1,228 @@
+{
+  "viz_available": true,
+  "llms_txt": "# Observatorio de Ciencia Abierta — Bolivia (Biblio-OKF)\n> Catálogo federado OKF v0.4.1 de producción científica boliviana y conectores bibliográficos abiertos.\n\nBundle soberano con 7 conectores bibliográficos ejecutables (`okf-cli` + OpenAPI 3.1), datasets analíticos de Bolivia (`country_code:BO`) en Parquet/CSV con esquemas Frictionless, cómputos atestados DuckDB y servidor MCP JSON-RPC 2.0 (`2025-03-26`).\n\n## Core Index & Provenance\n- [Bundle Root Index](index.md): Índice principal de descubrimiento progresivo del Observatorio de Ciencia Abierta — Bolivia.\n- [Provenance Ledger](log.md): Registro histórico append-only OKF §9 de cosecha, contratos y verificación.\n\n## Semantic Concepts (SKOS / Wikidata)\n- [Bolivia](concepts/bolivia.md): Estado Plurinacional de Bolivia (`wd:Q750`), alcance geográfico nacional (`BO`). (Domain: Geopolítica. Resources: bolivia)\n- [Publicación Científica](concepts/scientific-publication.md): Artículo académico, preprint o trabajo científico indexado (`wd:Q591041`). (Domain: Bibliometría. Resources: scientific-publication)\n- [Acceso Abierto](concepts/open-access.md): Disponibilidad libre e inmediata de literatura científica (`wd:Q232932`). (Domain: Ciencia Abierta. Resources: open-access)\n- [Institución de Investigación](concepts/research-institution.md): Universidades, institutos y centros de investigación (`wd:Q31855`). (Domain: Educación Superior. Resources: research-institution)\n\n## Executable Bibliographic Connectors (dcat:DataService)\n- [OpenAlex Connector](connectors/openalex.md): Búsqueda y resolución de obras científicas en OpenAlex con reconstrucción de resúmenes y afiliaciones BO. (Domain: Bibliometría. Resources: scripts/run_openalex.py, connectors/openalex/openapi.yaml)\n- [arXiv Connector](connectors/arxiv.md): Consulta segura Atom XML de preprints científicos en arXiv.org. (Domain: Preprints. Resources: scripts/run_arxiv.py, connectors/arxiv/openapi.yaml)\n- [Crossref Connector](connectors/crossref.md): Resolución de DOIs, metadatos de publicación y licencias vía Crossref REST API. (Domain: Metadatos DOI. Resources: scripts/run_crossref.py, connectors/crossref/openapi.yaml)\n- [Semantic Scholar Connector](connectors/semantic-scholar.md): Grafo académico Semantic Scholar con TLDR, citas y PDFs de acceso abierto. (Domain: Grafo Científico. Resources: scripts/run_semantic_scholar.py, connectors/semantic-scholar/openapi.yaml)\n- [Europe PMC Connector](connectors/europepmc.md): Literatura biomédica y ciencias de la vida con identificadores PMID/PMCID/DOI. (Domain: Biomedicina. Resources: scripts/run_europepmc.py, connectors/europepmc/openapi.yaml)\n- [SciELO Connector](connectors/scielo.md): Producción científica latinoamericana y boliviana (SciELO Bolivia / Red SciELO). (Domain: Ciencia Regional. Resources: scripts/run_scielo.py, connectors/scielo/openapi.yaml)\n- [ORCID Connector](connectors/orcid.md): Directorio abierto de investigadores, afiliaciones institucionales y registros ORCID. (Domain: Investigadores. Resources: scripts/run_orcid.py, connectors/orcid/openapi.yaml)\n- [Federated Search Connector](connectors/federated-search.md): Orquestador paralelo multi-fuente con deduplicación determinista por DOI, arXiv ID y título+año. (Domain: Búsqueda Federada. Resources: scripts/run_federated.py, connectors/federated-search/openapi.yaml)\n\n## Bolivia Science Datasets (dcat:Dataset)\n- [Bolivia Science Works](datasets/bolivia-science-works.md): Corpus de publicaciones científicas con afiliación boliviana (2010–2026). (Domain: Producción Científica. Resources: bolivia_works)\n- [Bolivia Research Institutions](datasets/bolivia-institutions.md): Indicadores bibliométricos de universidades y centros de investigación de Bolivia con ROR IDs. (Domain: Instituciones. Resources: bolivia_institutions)\n- [Bolivia International Collaborations](datasets/bolivia-collaborations.md): Red de coautoría científica internacional entre Bolivia y países socios. (Domain: Colaboración Científica. Resources: bolivia_collaborations)\n- [Bolivia Scientific Topics](datasets/bolivia-topics.md): Distribución temática de la investigación boliviana por áreas disciplinarias. (Domain: Áreas Temáticas. Resources: bolivia_topics)\n\n## Attested Computations & Metrics\n- [Annual Production BO](computations/annual-production-bo.md): Serie anual atestada en DuckDB de publicaciones y tasa de acceso abierto en Bolivia. (Domain: Métricas Nacionales. Resources: annual-production-bo)\n- [Institution Ranking BO](computations/institution-ranking-bo.md): Ranking atestado de productividad, impacto y acceso abierto de instituciones bolivianas. (Domain: Métricas Institucionales. Resources: institution-ranking-bo)\n- [International Collaboration BO](computations/international-collab-bo.md): Ranking atestado de países socios en coautoría científica con Bolivia. (Domain: Colaboración. Resources: international-collab-bo)\n- [Bolivia Science KPIs](metrics/bolivia-science-kpis.md): Definición métrica agregada vinculada a los tres cómputos atestados DuckDB. (Domain: Indicadores. Resources: bolivia-science-kpis)\n",
+  "mcp_config": {
+    "mcpServers": {
+      "biblio-okf-python": {
+        "command": "python3",
+        "args": [
+          "-m",
+          "biblio_okf.mcp_server",
+          "--transport",
+          "stdio"
+        ],
+        "cwd": "/home/andreschirinos/Proyectos/openalex",
+        "env": {
+          "PYTHONPATH": "src"
+        }
+      },
+      "biblio-okf-native-http": {
+        "url": "http://127.0.0.1:8080/mcp",
+        "transport": "streamable-http",
+        "note": "Start with: /home/andreschirinos/Proyectos/open-knowledge-format/bin/okf serve -port 8080 -bundle ."
+      },
+      "biblio-okf-python-http": {
+        "url": "http://127.0.0.1:8081/mcp",
+        "transport": "streamable-http",
+        "note": "Start with: PYTHONPATH=src python3 -m biblio_okf.mcp_server --transport http --host 127.0.0.1 --port 8081"
+      }
+    }
+  },
+  "connectors": [
+    {
+      "slug": "arxiv",
+      "path": "connectors/arxiv.md",
+      "type": "dcat:DataService",
+      "title": "Conector arXiv (Preprints Atom XML)",
+      "description": "Conector ejecutable con parser XML protegido contra XXE para buscar preprints científicos en arXiv.org (PDF, categorías y DOIs asociados).",
+      "license": "CC-BY-4.0",
+      "skos": [
+        "https://www.wikidata.org/wiki/Q118398",
+        "https://www.wikidata.org/wiki/Q591041"
+      ],
+      "contracts": [
+        "okf-cli",
+        "openapi"
+      ]
+    },
+    {
+      "slug": "crossref",
+      "path": "connectors/crossref.md",
+      "type": "dcat:DataService",
+      "title": "Conector Crossref (DOIs y Metadatos Editoriales)",
+      "description": "Conector ejecutable para consultar obras y resolver DOIs en Crossref REST API con extracción de licencias, revistas y conteo de referencias.",
+      "license": "CC-BY-4.0",
+      "skos": [
+        "https://www.wikidata.org/wiki/Q5188229",
+        "https://www.wikidata.org/wiki/Q591041"
+      ],
+      "contracts": [
+        "okf-cli",
+        "openapi"
+      ]
+    },
+    {
+      "slug": "europepmc",
+      "path": "connectors/europepmc.md",
+      "type": "dcat:DataService",
+      "title": "Conector Europe PMC (Biomedicina y Ciencias de la Vida)",
+      "description": "Conector ejecutable para consultar literatura biomédica en Europe PMC (PMID, PMCID, DOI, revistas y estado de acceso abierto).",
+      "license": "CC-BY-4.0",
+      "skos": [
+        "https://www.wikidata.org/wiki/Q5412157",
+        "https://www.wikidata.org/wiki/Q591041"
+      ],
+      "contracts": [
+        "okf-cli",
+        "openapi"
+      ]
+    },
+    {
+      "slug": "federated-search",
+      "path": "connectors/federated-search.md",
+      "type": "dcat:DataService",
+      "title": "Conector de Búsqueda Bibliográfica Federada (7 Fuentes)",
+      "description": "Orquestador paralelo multi-fuente que consulta simultáneamente OpenAlex, arXiv, Crossref, Semantic Scholar, Europe PMC, SciELO y ORCID con deduplicación determinista y fusión de metadatos.",
+      "license": "CC-BY-4.0",
+      "skos": [
+        "https://www.wikidata.org/wiki/Q591041",
+        "https://www.wikidata.org/wiki/Q232932"
+      ],
+      "contracts": [
+        "okf-cli",
+        "openapi"
+      ]
+    },
+    {
+      "slug": "openalex",
+      "path": "connectors/openalex.md",
+      "type": "dcat:DataService",
+      "title": "Conector OpenAlex (Obras Científicas y Afiliaciones)",
+      "description": "Conector ejecutable para buscar publicaciones académicas, reconstruir resúmenes desde abstract_inverted_index y filtrar por país (BO) y acceso abierto en OpenAlex.",
+      "license": "CC-BY-4.0",
+      "skos": [
+        "https://www.wikidata.org/wiki/Q107507571",
+        "https://www.wikidata.org/wiki/Q591041"
+      ],
+      "contracts": [
+        "okf-cli",
+        "openapi"
+      ]
+    },
+    {
+      "slug": "orcid",
+      "path": "connectors/orcid.md",
+      "type": "dcat:DataService",
+      "title": "Conector ORCID (Investigadores y Afiliaciones)",
+      "description": "Conector ejecutable para consultar perfiles de personas investigadoras, identificadores ORCID iD y afiliaciones institucionales (ej. country:BO).",
+      "license": "CC-BY-4.0",
+      "skos": [
+        "https://www.wikidata.org/wiki/Q51044",
+        "https://www.wikidata.org/wiki/Q31855"
+      ],
+      "contracts": [
+        "okf-cli",
+        "openapi"
+      ]
+    },
+    {
+      "slug": "scielo",
+      "path": "connectors/scielo.md",
+      "type": "dcat:DataService",
+      "title": "Conector SciELO (Ciencia Abierta Latinoamericana y Bolivia)",
+      "description": "Conector ejecutable para consultar artículos científicos en la red SciELO y SciELO Bolivia con respaldo automático vía filtro SciELO en OpenAlex.",
+      "license": "CC-BY-4.0",
+      "skos": [
+        "https://www.wikidata.org/wiki/Q7433757",
+        "https://www.wikidata.org/wiki/Q591041"
+      ],
+      "contracts": [
+        "okf-cli",
+        "openapi"
+      ]
+    },
+    {
+      "slug": "semantic-scholar",
+      "path": "connectors/semantic-scholar.md",
+      "type": "dcat:DataService",
+      "title": "Conector Semantic Scholar (Grafo Académico y TLDR)",
+      "description": "Conector ejecutable para el grafo académico Semantic Scholar (búsqueda de artículos, resúmenes TLDR, PDFs de acceso abierto y citas).",
+      "license": "CC-BY-4.0",
+      "skos": [
+        "https://www.wikidata.org/wiki/Q22908627",
+        "https://www.wikidata.org/wiki/Q591041"
+      ],
+      "contracts": [
+        "okf-cli",
+        "openapi"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "slug": "bolivia-collaborations",
+      "path": "datasets/bolivia-collaborations.md",
+      "type": "dcat:Dataset",
+      "title": "Colaboraciones Científicas Internacionales de Bolivia",
+      "description": "Estadísticas de coautoría científica internacional entre instituciones de Bolivia y países socios (EE.UU., Brasil, España, Argentina, Francia, Alemania, Perú, Reino Unido, Chile, México, Suiza, Bélgica, Colombia, Suecia y otros), con impacto por citación y distribución regional.",
+      "license": "CC-BY-4.0",
+      "skos": [
+        "https://www.wikidata.org/wiki/Q336",
+        "https://www.wikidata.org/wiki/Q750",
+        "https://www.wikidata.org/wiki/Q6256"
+      ],
+      "contracts": [
+        "datapackage"
+      ]
+    },
+    {
+      "slug": "bolivia-institutions",
+      "path": "datasets/bolivia-institutions.md",
+      "type": "dcat:Dataset",
+      "title": "Instituciones Académicas y Científicas de Bolivia",
+      "description": "Indicadores bibliométricos por institución boliviana (universidades públicas, privadas, institutos de investigación y museos), con identificador ROR, departamento, volumen de producción, tasa de acceso abierto, citaciones e índice h estimado.",
+      "license": "CC-BY-4.0",
+      "skos": [
+        "https://www.wikidata.org/wiki/Q3918",
+        "https://www.wikidata.org/wiki/Q31855",
+        "https://www.wikidata.org/wiki/Q750"
+      ],
+      "contracts": [
+        "datapackage"
+      ]
+    },
+    {
+      "slug": "bolivia-science-works",
+      "path": "datasets/bolivia-science-works.md",
+      "type": "dcat:Dataset",
+      "title": "Publicaciones Científicas de Bolivia (2010–2026)",
+      "description": "Corpus bibliográfico tabular de publicaciones científicas con afiliación en instituciones de Bolivia (OpenAlex, SciELO, arXiv, Crossref y Europe PMC), incluyendo metadatos de acceso abierto, citaciones, disciplinas y coautoría internacional.",
+      "license": "CC-BY-4.0",
+      "skos": [
+        "https://www.wikidata.org/wiki/Q591041",
+        "https://www.wikidata.org/wiki/Q13442814",
+        "https://www.wikidata.org/wiki/Q750",
+        "https://www.wikidata.org/wiki/Q232932"
+      ],
+      "contracts": [
+        "datapackage"
+      ]
+    },
+    {
+      "slug": "bolivia-topics",
+      "path": "datasets/bolivia-topics.md",
+      "type": "dcat:Dataset",
+      "title": "Disciplinas y Áreas Temáticas de la Ciencia en Bolivia",
+      "description": "Distribución temática de la producción científica boliviana (Medicina y Salud Pública, Ciencias Agrícolas y Biológicas, Ciencias de la Tierra y Ambiente/Litio, Ingeniería y Computación, Ciencias Sociales y Economía, Física y Astronomía, Química y áreas afines), incluyendo participación porcentual, acceso abierto y crecimiento 2015–2025.",
+      "license": "CC-BY-4.0",
+      "skos": [
+        "https://www.wikidata.org/wiki/Q11862829",
+        "https://www.wikidata.org/wiki/Q336",
+        "https://www.wikidata.org/wiki/Q750"
+      ],
+      "contracts": [
+        "datapackage"
+      ]
+    }
+  ]
+}

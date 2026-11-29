@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev --host 127.0.0.1 --port 4321",
     "build": "astro build",
+    "build:pages": "ASTRO_SITE=https://andres-chirinos.github.io ASTRO_BASE=/ciencia/ astro build",
     "build:okf": "astro build && rm -rf node_modules",
     "preview": "astro preview --host 127.0.0.1 --port 4321"
   },

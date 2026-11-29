@@ -1,0 +1,36 @@
+# Observatorio de Ciencia Abierta — Bolivia (Biblio-OKF)
+> Catálogo federado OKF v0.4.1 de producción científica boliviana y conectores bibliográficos abiertos.
+
+Bundle soberano con 7 conectores bibliográficos ejecutables (`okf-cli` + OpenAPI 3.1), datasets analíticos de Bolivia (`country_code:BO`) en Parquet/CSV con esquemas Frictionless, cómputos atestados DuckDB y servidor MCP JSON-RPC 2.0 (`2025-03-26`).
+
+## Core Index & Provenance
+- [Bundle Root Index](index.md): Índice principal de descubrimiento progresivo del Observatorio de Ciencia Abierta — Bolivia.
+- [Provenance Ledger](log.md): Registro histórico append-only OKF §9 de cosecha, contratos y verificación.
+
+## Semantic Concepts (SKOS / Wikidata)
+- [Bolivia](concepts/bolivia.md): Estado Plurinacional de Bolivia (`wd:Q750`), alcance geográfico nacional (`BO`). (Domain: Geopolítica. Resources: bolivia)
+- [Publicación Científica](concepts/scientific-publication.md): Artículo académico, preprint o trabajo científico indexado (`wd:Q591041`). (Domain: Bibliometría. Resources: scientific-publication)
+- [Acceso Abierto](concepts/open-access.md): Disponibilidad libre e inmediata de literatura científica (`wd:Q232932`). (Domain: Ciencia Abierta. Resources: open-access)
+- [Institución de Investigación](concepts/research-institution.md): Universidades, institutos y centros de investigación (`wd:Q31855`). (Domain: Educación Superior. Resources: research-institution)
+
+## Executable Bibliographic Connectors (dcat:DataService)
+- [OpenAlex Connector](connectors/openalex.md): Búsqueda y resolución de obras científicas en OpenAlex con reconstrucción de resúmenes y afiliaciones BO. (Domain: Bibliometría. Resources: scripts/run_openalex.py, connectors/openalex/openapi.yaml)
+- [arXiv Connector](connectors/arxiv.md): Consulta segura Atom XML de preprints científicos en arXiv.org. (Domain: Preprints. Resources: scripts/run_arxiv.py, connectors/arxiv/openapi.yaml)
+- [Crossref Connector](connectors/crossref.md): Resolución de DOIs, metadatos de publicación y licencias vía Crossref REST API. (Domain: Metadatos DOI. Resources: scripts/run_crossref.py, connectors/crossref/openapi.yaml)
+- [Semantic Scholar Connector](connectors/semantic-scholar.md): Grafo académico Semantic Scholar con TLDR, citas y PDFs de acceso abierto. (Domain: Grafo Científico. Resources: scripts/run_semantic_scholar.py, connectors/semantic-scholar/openapi.yaml)
+- [Europe PMC Connector](connectors/europepmc.md): Literatura biomédica y ciencias de la vida con identificadores PMID/PMCID/DOI. (Domain: Biomedicina. Resources: scripts/run_europepmc.py, connectors/europepmc/openapi.yaml)
+- [SciELO Connector](connectors/scielo.md): Producción científica latinoamericana y boliviana (SciELO Bolivia / Red SciELO). (Domain: Ciencia Regional. Resources: scripts/run_scielo.py, connectors/scielo/openapi.yaml)
+- [ORCID Connector](connectors/orcid.md): Directorio abierto de investigadores, afiliaciones institucionales y registros ORCID. (Domain: Investigadores. Resources: scripts/run_orcid.py, connectors/orcid/openapi.yaml)
+- [Federated Search Connector](connectors/federated-search.md): Orquestador paralelo multi-fuente con deduplicación determinista por DOI, arXiv ID y título+año. (Domain: Búsqueda Federada. Resources: scripts/run_federated.py, connectors/federated-search/openapi.yaml)
+
+## Bolivia Science Datasets (dcat:Dataset)
+- [Bolivia Science Works](datasets/bolivia-science-works.md): Corpus de publicaciones científicas con afiliación boliviana (2010–2026). (Domain: Producción Científica. Resources: bolivia_works)
+- [Bolivia Research Institutions](datasets/bolivia-institutions.md): Indicadores bibliométricos de universidades y centros de investigación de Bolivia con ROR IDs. (Domain: Instituciones. Resources: bolivia_institutions)
+- [Bolivia International Collaborations](datasets/bolivia-collaborations.md): Red de coautoría científica internacional entre Bolivia y países socios. (Domain: Colaboración Científica. Resources: bolivia_collaborations)
+- [Bolivia Scientific Topics](datasets/bolivia-topics.md): Distribución temática de la investigación boliviana por áreas disciplinarias. (Domain: Áreas Temáticas. Resources: bolivia_topics)
+
+## Attested Computations & Metrics
+- [Annual Production BO](computations/annual-production-bo.md): Serie anual atestada en DuckDB de publicaciones y tasa de acceso abierto en Bolivia. (Domain: Métricas Nacionales. Resources: annual-production-bo)
+- [Institution Ranking BO](computations/institution-ranking-bo.md): Ranking atestado de productividad, impacto y acceso abierto de instituciones bolivianas. (Domain: Métricas Institucionales. Resources: institution-ranking-bo)
+- [International Collaboration BO](computations/international-collab-bo.md): Ranking atestado de países socios en coautoría científica con Bolivia. (Domain: Colaboración. Resources: international-collab-bo)
+- [Bolivia Science KPIs](metrics/bolivia-science-kpis.md): Definición métrica agregada vinculada a los tres cómputos atestados DuckDB. (Domain: Indicadores. Resources: bolivia-science-kpis)

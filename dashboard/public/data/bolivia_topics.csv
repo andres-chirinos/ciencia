@@ -1,0 +1,16 @@
+topic_id,topic_name,field_name,works_count,oa_works_count,oa_rate,cited_by_count,avg_citations,share_pct,growth_2015_2025_pct
+33,Social Sciences,Social Sciences,7708,5087,66.0,104058,13.5,26.05,95.0
+11,Agricultural and Biological Sciences,Agricultural and Biological Sciences,5320,3511,66.0,71820,13.5,17.98,95.0
+27,Medicine,Medicine,4156,2743,66.0,56106,13.5,14.05,95.0
+23,Environmental Science,Environmental Science,2735,1805,66.0,36922,13.5,9.24,95.0
+12,Arts and Humanities,Arts and Humanities,2467,1628,65.99,33304,13.5,8.34,95.0
+14,"Business, Management and Accounting","Business, Management and Accounting",1521,1004,66.01,20534,13.5,5.14,95.0
+22,Engineering,Engineering,1188,784,65.99,16038,13.5,4.02,95.0
+20,"Economics, Econometrics and Finance","Economics, Econometrics and Finance",940,620,65.96,12690,13.5,3.18,95.0
+32,Psychology,Psychology,839,554,66.03,11326,13.5,2.84,95.0
+19,Earth and Planetary Sciences,Earth and Planetary Sciences,675,446,66.07,9112,13.5,2.28,95.0
+17,Computer Science,Computer Science,466,308,66.09,6291,13.5,1.57,95.0
+35,Dentistry,Dentistry,427,282,66.04,5764,13.5,1.44,95.0
+13,"Biochemistry, Genetics and Molecular Biology","Biochemistry, Genetics and Molecular Biology",405,267,65.93,5468,13.5,1.37,95.0
+31,Physics and Astronomy,Physics and Astronomy,396,261,65.91,5346,13.5,1.34,95.0
+24,Immunology and Microbiology,Immunology and Microbiology,345,228,66.09,4658,13.5,1.17,95.0

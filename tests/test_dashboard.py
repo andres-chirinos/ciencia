@@ -567,3 +567,44 @@ def test_real_repo_bundle_and_dist() -> None:
     collabs = client.get("/api/collaborations?limit=50").json()["collaborations"]
     assert len(collabs) > 0
     assert all(c["region"] != "Internacional" for c in collabs)
+
+    root_html = client.get("/").text
+    assert '<meta name="app-base" content="/"' in root_html
+
+
+def test_github_pages_sync_and_workflows(tmp_path: Path) -> None:
+    """Verify static GitHub Pages asset sync and valid workflow definitions."""
+    import yaml
+
+    from scripts.sync_pages_assets import sync_pages_assets
+
+    out_pub = tmp_path / "public"
+    report = sync_pages_assets(repo_root=REPO_ROOT, public_dir=out_pub)
+    assert report["connectors_count"] == 8
+    assert report["datasets_count"] == 4
+    assert (out_pub / ".nojekyll").is_file()
+    assert (out_pub / "viz.html").is_file()
+    assert (out_pub / "llms.txt").is_file()
+    assert (out_pub / "data" / "dashboard_summary.json").is_file()
+    assert (out_pub / "data" / "okf_catalog.json").is_file()
+    assert (out_pub / ".well-known" / "okf.json").is_file()
+
+    okf_cat = json.loads((out_pub / "data" / "okf_catalog.json").read_text(encoding="utf-8"))
+    assert len(okf_cat["connectors"]) == 8
+    assert len(okf_cat["datasets"]) == 4
+    assert all("tags" not in c for c in okf_cat["connectors"])
+
+    assert (REPO_ROOT / "dashboard" / "public" / ".nojekyll").is_file()
+    assert (REPO_ROOT / "dashboard" / "public" / "data" / "okf_catalog.json").is_file()
+
+    well_known = json.loads((out_pub / ".well-known" / "okf.json").read_text(encoding="utf-8"))
+    assert well_known["catalog"]["site_url"] == "https://andres-chirinos.github.io/ciencia/"
+    assert well_known["catalog"]["llms_txt"] == "https://andres-chirinos.github.io/ciencia/llms.txt"
+
+    deploy_raw = (REPO_ROOT / ".github" / "workflows" / "deploy-pages.yml").read_text(encoding="utf-8")
+    assert "https://andres-chirinos.github.io" in deploy_raw
+    assert "/ciencia/" in deploy_raw
+    deploy_wf = yaml.safe_load(deploy_raw)
+    assert "jobs" in deploy_wf and "build" in deploy_wf["jobs"] and "deploy" in deploy_wf["jobs"]
+    ci_wf = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    assert "jobs" in ci_wf and "test-and-build" in ci_wf["jobs"]

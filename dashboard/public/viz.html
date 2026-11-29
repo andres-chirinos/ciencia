@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 Google LLC
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OKF Bundle Viewer</title>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.28.1/dist/cytoscape.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+<style>
+/*
+ * Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  color: #0f172a;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+.title strong { font-size: 16px; margin-right: 8px; }
+.muted { color: #64748b; font-size: 12px; }
+.controls { display: flex; gap: 8px; }
+.controls input, .controls select, .controls button {
+  font-size: 13px;
+  padding: 5px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #fff;
+}
+.controls input { width: 220px; }
+.controls button { cursor: pointer; background: #f1f5f9; }
+.controls button:hover { background: #e2e8f0; }
+
+main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+#graph {
+  flex: 1 1 60%;
+  background: #fff;
+  border-right: 1px solid #e2e8f0;
+  min-width: 0;
+  position: relative;
+}
+#detail {
+  flex: 0 0 40%;
+  overflow-y: auto;
+  padding: 18px 22px;
+  background: #fff;
+}
+#detail-empty {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.detail-header { margin-bottom: 12px; }
+.detail-header h1 {
+  font-size: 18px;
+  margin: 4px 0 2px;
+  font-weight: 600;
+}
+.type-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+dl.frontmatter {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  row-gap: 4px;
+  column-gap: 12px;
+  margin: 8px 0 12px;
+  font-size: 13px;
+}
+dl.frontmatter dt {
+  color: #64748b;
+  font-weight: 500;
+}
+dl.frontmatter dd { margin: 0; }
+dl.frontmatter a { color: #2563eb; word-break: break-all; }
+
+.tag {
+  display: inline-block;
+  padding: 1px 6px;
+  margin: 0 4px 2px 0;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.badge.status-stable { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.badge.status-draft { background: #fefce8; color: #a16207; border-color: #fde68a; }
+.badge.status-deprecated { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; text-decoration: line-through; }
+.badge.trust-unverified { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
+.badge.trust-machine-confirmed { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.badge.trust-human-reviewed { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+.badge.auth-self-signed { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
+.badge.auth-trusted-signer { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
+.badge.auth-invalid { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+.badge.stale { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.badge.fresh { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+
+.sources-list { padding-left: 18px; margin: 0; }
+.sources-list li { margin: 1px 0; }
+
+hr { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
+
+#detail-body { font-size: 13px; line-height: 1.55; }
+#detail-body h1 {
+  font-size: 16px; margin: 18px 0 6px;
+  padding-bottom: 4px; border-bottom: 1px solid #e2e8f0;
+}
+#detail-body h2 { font-size: 14px; margin: 14px 0 4px; }
+#detail-body h3 { font-size: 13px; margin: 12px 0 4px; }
+#detail-body p { margin: 6px 0; }
+#detail-body code {
+  background: #f1f5f9;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+}
+#detail-body pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 12px;
+}
+#detail-body pre code { background: transparent; color: inherit; padding: 0; }
+#detail-body ul, #detail-body ol { padding-left: 22px; margin: 6px 0; }
+#detail-body li { margin: 2px 0; }
+#detail-body table { border-collapse: collapse; margin: 8px 0; }
+#detail-body th, #detail-body td {
+  border: 1px solid #e2e8f0; padding: 4px 8px; font-size: 12px;
+}
+#detail-body a.internal { color: #2563eb; cursor: pointer; }
+#detail-body a.external { color: #2563eb; }
+
+#detail-backlinks { margin-top: 18px; }
+#detail-backlinks h2 { font-size: 13px; color: #64748b; margin-bottom: 6px; }
+#detail-backlinks ul { padding-left: 18px; }
+#detail-backlinks a { color: #2563eb; cursor: pointer; }
+
+</style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <strong id="bundle-name"></strong>
+    <span class="muted">OKF bundle</span>
+  </div>
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search title / id / tag">
+    <select id="filter-type">
+      <option value="">All types</option>
+    </select>
+    <select id="layout">
+      <option value="cose">cose (force)</option>
+      <option value="concentric">concentric</option>
+      <option value="breadthfirst">breadth-first</option>
+      <option value="circle">circle</option>
+      <option value="grid">grid</option>
+    </select>
+    <button id="reset">Reset view</button>
+  </div>
+</header>
+
+<main>
+  <section id="graph"></section>
+  <section id="detail">
+    <div id="detail-empty" class="muted">Click a node to see its details.</div>
+    <article id="detail-content" hidden>
+      <header class="detail-header">
+        <span class="type-chip" id="detail-type"></span>
+        <h1 id="detail-title"></h1>
+        <div class="muted" id="detail-id"></div>
+      </header>
+      <div class="badges" id="detail-badges"></div>
+      <dl class="frontmatter">
+        <dt>Description</dt><dd id="detail-description"></dd>
+        <dt>Resource</dt><dd id="detail-resource"></dd>
+        <dt>Tags</dt><dd id="detail-tags"></dd>
+        <dt>Generated</dt><dd id="detail-generated"></dd>
+        <dt>Verified</dt><dd id="detail-verified"></dd>
+        <dt>Sources</dt><dd id="detail-sources"></dd>
+      </dl>
+      <hr>
+      <div id="detail-body"></div>
+      <section id="detail-backlinks" hidden>
+        <h2>Cited by</h2>
+        <ul id="backlinks-list"></ul>
+      </section>
+    </article>
+  </section>
+</main>
+
+<script>
+window.BUNDLE_NAME = "Ciencia Abierta Bolivia (OKF)";
+window.BUNDLE = {
+  "nodes": [
+    {"data": {"id": "computations/annual-production-bo", "label": "Producción Científica Anual de Bolivia (2010–2026)", "type": "Attested Computation", "description": "Cómputo SQL canónico en DuckDB sobre la tabla annual que reporta publicaciones totales, acceso abierto, tasa OA (%) y citas promedio por año para Bolivia (BO).", "resource": "", "tags": ["bolivia", "annual-trends", "open-access", "duckdb", "attested"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": [{"id": "bolivia-annual-table", "resource": "data/bolivia_annual.parquet", "title": "Serie Anual Producción Científica Bolivia"}], "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"../concepts/open-access.md": "concepts/open-access", "../concepts/scientific-publication.md": "concepts/scientific-publication"}, "stale": false, "color": "#94a3b8", "size": 32}},
+    {"data": {"id": "computations/institution-ranking-bo", "label": "Ranking de Instituciones de Investigación de Bolivia", "type": "Attested Computation", "description": "Cómputo SQL canónico en DuckDB sobre la tabla institutions para clasificar universidades y centros bolivianos con ROR ID por producción, tasa de acceso abierto e impacto.", "resource": "", "tags": ["bolivia", "institutions", "ranking", "ror", "duckdb", "attested"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": [{"id": "bolivia-institutions-table", "resource": "data/bolivia_institutions.parquet", "title": "Instituciones Bolivianas de Investigación"}], "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"../concepts/bolivia.md": "concepts/bolivia", "../concepts/research-institution.md": "concepts/research-institution"}, "stale": false, "color": "#94a3b8", "size": 32}},
+    {"data": {"id": "computations/international-collab-bo", "label": "Colaboración Científica Internacional de Bolivia", "type": "Attested Computation", "description": "Cómputo SQL canónico en DuckDB sobre la tabla collaborations que mide publicaciones compartidas, tasa de acceso abierto y citación promedio por país socio.", "resource": "", "tags": ["bolivia", "collaboration", "international", "duckdb", "attested"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": [{"id": "bolivia-collaborations-table", "resource": "data/bolivia_collaborations.parquet", "title": "Colaboración Internacional Bolivia"}], "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"../concepts/bolivia.md": "concepts/bolivia"}, "stale": false, "color": "#94a3b8", "size": 32}},
+    {"data": {"id": "concepts/bolivia", "label": "Bolivia", "type": "skos:Concept", "description": "Estado Plurinacional de Bolivia (código ISO 3166-1 alpha-2 BO), ámbito geográfico soberano de la producción científica analizada.", "resource": "", "tags": ["bolivia", "geography", "country", "latam"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": null, "trust_tier": "unverified", "authenticity_status": "unsigned", "stale": false, "color": "#94a3b8", "size": 32}},
+    {"data": {"id": "concepts/open-access", "label": "Open Access", "type": "skos:Concept", "description": "Práctica y modelo de publicación científica que garantiza acceso libre, inmediato y sin barreras económicas ni legales al conocimiento académico.", "resource": "", "tags": ["open-access", "open-science", "oa"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": null, "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"bolivia.md": "concepts/bolivia"}, "stale": false, "color": "#94a3b8", "size": 32}},
+    {"data": {"id": "concepts/research-institution", "label": "Research Institution", "type": "skos:Concept", "description": "Universidad pública o privada, instituto de investigación, laboratorio nacional o centro científico acreditado mediante ROR ID.", "resource": "", "tags": ["institution", "university", "ror", "research"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": null, "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"bolivia.md": "concepts/bolivia"}, "stale": false, "color": "#94a3b8", "size": 32}},
+    {"data": {"id": "concepts/scientific-publication", "label": "Scientific Publication", "type": "skos:Concept", "description": "Obra académica, artículo científico, ponencia o preprint indexado en bases bibliográficas abiertas.", "resource": "", "tags": ["publication", "scholarly-article", "bibliometrics"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": null, "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"bolivia.md": "concepts/bolivia", "open-access.md": "concepts/open-access", "research-institution.md": "concepts/research-institution"}, "stale": false, "color": "#94a3b8", "size": 34}},
+    {"data": {"id": "connectors/arxiv", "label": "Conector arXiv (Preprints Atom XML)", "type": "dcat:DataService", "description": "Conector ejecutable con parser XML protegido contra XXE para buscar preprints científicos en arXiv.org (PDF, categorías y DOIs asociados).", "resource": "", "tags": ["arxiv", "preprints", "open-access", "connector"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": ["https://export.arxiv.org/api/query"], "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"../concepts/scientific-publication.md": "concepts/scientific-publication"}, "stale": false, "color": "#f59e0b", "size": 31}},
+    {"data": {"id": "connectors/crossref", "label": "Conector Crossref (DOIs y Metadatos Editoriales)", "type": "dcat:DataService", "description": "Conector ejecutable para consultar obras y resolver DOIs en Crossref REST API con extracción de licencias, revistas y conteo de referencias.", "resource": "", "tags": ["crossref", "doi", "metadata", "connector"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": ["https://api.crossref.org/works"], "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"../concepts/scientific-publication.md": "concepts/scientific-publication"}, "stale": false, "color": "#f59e0b", "size": 31}},
+    {"data": {"id": "connectors/europepmc", "label": "Conector Europe PMC (Biomedicina y Ciencias de la Vida)", "type": "dcat:DataService", "description": "Conector ejecutable para consultar literatura biomédica en Europe PMC (PMID, PMCID, DOI, revistas y estado de acceso abierto).", "resource": "", "tags": ["europepmc", "biomedicine", "pubmed", "connector"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": ["https://www.ebi.ac.uk/europepmc/webservices/rest/search"], "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"../concepts/scientific-publication.md": "concepts/scientific-publication"}, "stale": false, "color": "#f59e0b", "size": 31}},
+    {"data": {"id": "connectors/federated-search", "label": "Conector de Búsqueda Bibliográfica Federada (7 Fuentes)", "type": "dcat:DataService", "description": "Orquestador paralelo multi-fuente que consulta simultáneamente OpenAlex, arXiv, Crossref, Semantic Scholar, Europe PMC, SciELO y ORCID con deduplicación determinista y fusión de metadatos.", "resource": "", "tags": ["federated-search", "deduplication", "open-science", "connector"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": ["https://api.openalex.org/works", "https://export.arxiv.org/api/query", "https://api.crossref.org/works", "https://api.semanticscholar.org/graph/v1/paper/search", "https://www.ebi.ac.uk/europepmc/webservices/rest/search", "https://search.scielo.org/", "https://pub.orcid.org/v3.0/expanded-search/"], "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"../concepts/scientific-publication.md": "concepts/scientific-publication", "arxiv.md": "connectors/arxiv", "crossref.md": "connectors/crossref", "europepmc.md": "connectors/europepmc", "openalex.md": "connectors/openalex", "orcid.md": "connectors/orcid", "scielo.md": "connectors/scielo", "semantic-scholar.md": "connectors/semantic-scholar"}, "stale": false, "color": "#f59e0b", "size": 33}},
+    {"data": {"id": "connectors/openalex", "label": "Conector OpenAlex (Obras Científicas y Afiliaciones)", "type": "dcat:DataService", "description": "Conector ejecutable para buscar publicaciones académicas, reconstruir resúmenes desde abstract_inverted_index y filtrar por país (BO) y acceso abierto en OpenAlex.", "resource": "", "tags": ["openalex", "bibliometrics", "open-science", "connector"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": ["https://api.openalex.org/works"], "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"../concepts/scientific-publication.md": "concepts/scientific-publication"}, "stale": false, "color": "#f59e0b", "size": 31}},
+    {"data": {"id": "connectors/orcid", "label": "Conector ORCID (Investigadores y Afiliaciones)", "type": "dcat:DataService", "description": "Conector ejecutable para consultar perfiles de personas investigadoras, identificadores ORCID iD y afiliaciones institucionales (ej. country:BO).", "resource": "", "tags": ["orcid", "researchers", "affiliations", "connector"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": ["https://pub.orcid.org/v3.0/expanded-search/"], "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"../concepts/bolivia.md": "concepts/bolivia", "../concepts/research-institution.md": "concepts/research-institution"}, "stale": false, "color": "#f59e0b", "size": 31}},
+    {"data": {"id": "connectors/scielo", "label": "Conector SciELO (Ciencia Abierta Latinoamericana y Bolivia)", "type": "dcat:DataService", "description": "Conector ejecutable para consultar artículos científicos en la red SciELO y SciELO Bolivia con respaldo automático vía filtro SciELO en OpenAlex.", "resource": "", "tags": ["scielo", "latam", "bolivia", "open-access", "connector"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": ["https://search.scielo.org/", "https://articlemeta.scielo.org/api/v1/"], "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"../concepts/bolivia.md": "concepts/bolivia", "../concepts/open-access.md": "concepts/open-access", "../concepts/scientific-publication.md": "concepts/scientific-publication"}, "stale": false, "color": "#f59e0b", "size": 32}},
+    {"data": {"id": "connectors/semantic-scholar", "label": "Conector Semantic Scholar (Grafo Académico y TLDR)", "type": "dcat:DataService", "description": "Conector ejecutable para el grafo académico Semantic Scholar (búsqueda de artículos, resúmenes TLDR, PDFs de acceso abierto y citas).", "resource": "", "tags": ["semantic-scholar", "citations", "tldr", "connector"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": ["https://api.semanticscholar.org/graph/v1/paper/search"], "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"../concepts/scientific-publication.md": "concepts/scientific-publication"}, "stale": false, "color": "#f59e0b", "size": 31}},
+    {"data": {"id": "datasets/bolivia-collaborations", "label": "Colaboraciones Científicas Internacionales de Bolivia", "type": "dcat:Dataset", "description": "Estadísticas de coautoría científica internacional entre instituciones de Bolivia y países socios (EE.UU., Brasil, España, Argentina, Francia, Alemania, Perú, Reino Unido, Chile, México, Suiza, Bélgica, Colombia, Suecia y otros), con impacto por citación y distribución regional.", "resource": "", "tags": ["bolivia", "international-collaboration", "coauthorship", "openalex", "science-diplomacy"], "status": "stable", "generated": {"at": "2026-11-29T16:13:03Z", "by": "process:bolivia-science-harvester"}, "verified": null, "stale_after": "", "sources": null, "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"/computations/international-collab-bo.md": "computations/international-collab-bo", "/concepts/bolivia.md": "concepts/bolivia", "/concepts/scientific-publication.md": "concepts/scientific-publication", "bolivia-topics.md": "datasets/bolivia-topics"}, "stale": false, "color": "#3b82f6", "size": 35}},
+    {"data": {"id": "datasets/bolivia-institutions", "label": "Instituciones Académicas y Científicas de Bolivia", "type": "dcat:Dataset", "description": "Indicadores bibliométricos por institución boliviana (universidades públicas, privadas, institutos de investigación y museos), con identificador ROR, departamento, volumen de producción, tasa de acceso abierto, citaciones e índice h estimado.", "resource": "", "tags": ["bolivia", "institutions", "ror", "universities", "bibliometrics"], "status": "stable", "generated": {"at": "2026-11-29T16:13:03Z", "by": "process:bolivia-science-harvester"}, "verified": null, "stale_after": "", "sources": null, "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"/computations/institution-ranking-bo.md": "computations/institution-ranking-bo", "/concepts/bolivia.md": "concepts/bolivia", "/concepts/research-institution.md": "concepts/research-institution", "bolivia-collaborations.md": "datasets/bolivia-collaborations", "bolivia-topics.md": "datasets/bolivia-topics"}, "stale": false, "color": "#3b82f6", "size": 35}},
+    {"data": {"id": "datasets/bolivia-science-works", "label": "Publicaciones Científicas de Bolivia (2010–2026)", "type": "dcat:Dataset", "description": "Corpus bibliográfico tabular de publicaciones científicas con afiliación en instituciones de Bolivia (OpenAlex, SciELO, arXiv, Crossref y Europe PMC), incluyendo metadatos de acceso abierto, citaciones, disciplinas y coautoría internacional.", "resource": "", "tags": ["bolivia", "openalex", "scielo", "arxiv", "open-access", "bibliometrics"], "status": "stable", "generated": {"at": "2026-11-29T16:13:03Z", "by": "process:bolivia-science-harvester"}, "verified": null, "stale_after": "", "sources": null, "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"/computations/annual-production-bo.md": "computations/annual-production-bo", "/concepts/bolivia.md": "concepts/bolivia", "/concepts/open-access.md": "concepts/open-access", "/concepts/scientific-publication.md": "concepts/scientific-publication", "bolivia-collaborations.md": "datasets/bolivia-collaborations", "bolivia-institutions.md": "datasets/bolivia-institutions", "bolivia-topics.md": "datasets/bolivia-topics"}, "stale": false, "color": "#3b82f6", "size": 36}},
+    {"data": {"id": "datasets/bolivia-topics", "label": "Disciplinas y Áreas Temáticas de la Ciencia en Bolivia", "type": "dcat:Dataset", "description": "Distribución temática de la producción científica boliviana (Medicina y Salud Pública, Ciencias Agrícolas y Biológicas, Ciencias de la Tierra y Ambiente/Litio, Ingeniería y Computación, Ciencias Sociales y Economía, Física y Astronomía, Química y áreas afines), incluyendo participación porcentual, acceso abierto y crecimiento 2015–2025.", "resource": "", "tags": ["bolivia", "disciplines", "topics", "openalex", "open-science"], "status": "stable", "generated": {"at": "2026-11-29T16:13:03Z", "by": "process:bolivia-science-harvester"}, "verified": null, "stale_after": "", "sources": null, "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"/computations/annual-production-bo.md": "computations/annual-production-bo", "/concepts/bolivia.md": "concepts/bolivia", "/concepts/open-access.md": "concepts/open-access", "/concepts/scientific-publication.md": "concepts/scientific-publication"}, "stale": false, "color": "#3b82f6", "size": 34}},
+    {"data": {"id": "metrics/bolivia-science-kpis", "label": "Indicadores Nacionales de Ciencia Abierta — Bolivia (KPIs)", "type": "Metric", "description": "Definición métrica agregada de producción científica, tasa de acceso abierto, desempeño institucional y coautoría internacional de Bolivia respaldada por tres cómputos atestados DuckDB.", "resource": "", "tags": ["bolivia", "kpis", "open-science", "bibliometrics", "metric"], "status": "stable", "generated": {"at": "2026-11-29T16:00:00Z", "by": "agent:biblio-okf/0.1"}, "verified": null, "stale_after": "", "sources": [{"id": "annual-production-comp", "resource": "computations/annual-production-bo.md", "title": "Producción Científica Anual de Bolivia"}, {"id": "institution-ranking-comp", "resource": "computations/institution-ranking-bo.md", "title": "Ranking de Instituciones de Investigación de Bolivia"}, {"id": "international-collab-comp", "resource": "computations/international-collab-bo.md", "title": "Colaboración Científica Internacional de Bolivia"}], "trust_tier": "unverified", "authenticity_status": "unsigned", "internal_links": {"../computations/annual-production-bo.md": "computations/annual-production-bo", "../computations/institution-ranking-bo.md": "computations/institution-ranking-bo", "../computations/international-collab-bo.md": "computations/international-collab-bo", "../concepts/bolivia.md": "concepts/bolivia"}, "stale": false, "color": "#94a3b8", "size": 35}}
+  ],
+  "edges": [
+    {"data": {"id": "computations/annual-production-bo__concepts/scientific-publication", "source": "computations/annual-production-bo", "target": "concepts/scientific-publication"}},
+    {"data": {"id": "computations/annual-production-bo__concepts/open-access", "source": "computations/annual-production-bo", "target": "concepts/open-access"}},
+    {"data": {"id": "computations/institution-ranking-bo__concepts/research-institution", "source": "computations/institution-ranking-bo", "target": "concepts/research-institution"}},
+    {"data": {"id": "computations/institution-ranking-bo__concepts/bolivia", "source": "computations/institution-ranking-bo", "target": "concepts/bolivia"}},
+    {"data": {"id": "computations/international-collab-bo__concepts/bolivia", "source": "computations/international-collab-bo", "target": "concepts/bolivia"}},
+    {"data": {"id": "concepts/open-access__concepts/bolivia", "source": "concepts/open-access", "target": "concepts/bolivia"}},
+    {"data": {"id": "concepts/research-institution__concepts/bolivia", "source": "concepts/research-institution", "target": "concepts/bolivia"}},
+    {"data": {"id": "concepts/scientific-publication__concepts/open-access", "source": "concepts/scientific-publication", "target": "concepts/open-access"}},
+    {"data": {"id": "concepts/scientific-publication__concepts/research-institution", "source": "concepts/scientific-publication", "target": "concepts/research-institution"}},
+    {"data": {"id": "concepts/scientific-publication__concepts/bolivia", "source": "concepts/scientific-publication", "target": "concepts/bolivia"}},
+    {"data": {"id": "connectors/arxiv__concepts/scientific-publication", "source": "connectors/arxiv", "target": "concepts/scientific-publication"}},
+    {"data": {"id": "connectors/crossref__concepts/scientific-publication", "source": "connectors/crossref", "target": "concepts/scientific-publication"}},
+    {"data": {"id": "connectors/europepmc__concepts/scientific-publication", "source": "connectors/europepmc", "target": "concepts/scientific-publication"}},
+    {"data": {"id": "connectors/federated-search__connectors/openalex", "source": "connectors/federated-search", "target": "connectors/openalex"}},
+    {"data": {"id": "connectors/federated-search__connectors/arxiv", "source": "connectors/federated-search", "target": "connectors/arxiv"}},
+    {"data": {"id": "connectors/federated-search__connectors/crossref", "source": "connectors/federated-search", "target": "connectors/crossref"}},
+    {"data": {"id": "connectors/federated-search__connectors/semantic-scholar", "source": "connectors/federated-search", "target": "connectors/semantic-scholar"}},
+    {"data": {"id": "connectors/federated-search__connectors/europepmc", "source": "connectors/federated-search", "target": "connectors/europepmc"}},
+    {"data": {"id": "connectors/federated-search__connectors/scielo", "source": "connectors/federated-search", "target": "connectors/scielo"}},
+    {"data": {"id": "connectors/federated-search__connectors/orcid", "source": "connectors/federated-search", "target": "connectors/orcid"}},
+    {"data": {"id": "connectors/federated-search__concepts/scientific-publication", "source": "connectors/federated-search", "target": "concepts/scientific-publication"}},
+    {"data": {"id": "connectors/openalex__concepts/scientific-publication", "source": "connectors/openalex", "target": "concepts/scientific-publication"}},
+    {"data": {"id": "connectors/orcid__concepts/research-institution", "source": "connectors/orcid", "target": "concepts/research-institution"}},
+    {"data": {"id": "connectors/orcid__concepts/bolivia", "source": "connectors/orcid", "target": "concepts/bolivia"}},
+    {"data": {"id": "connectors/scielo__concepts/scientific-publication", "source": "connectors/scielo", "target": "concepts/scientific-publication"}},
+    {"data": {"id": "connectors/scielo__concepts/open-access", "source": "connectors/scielo", "target": "concepts/open-access"}},
+    {"data": {"id": "connectors/scielo__concepts/bolivia", "source": "connectors/scielo", "target": "concepts/bolivia"}},
+    {"data": {"id": "connectors/semantic-scholar__concepts/scientific-publication", "source": "connectors/semantic-scholar", "target": "concepts/scientific-publication"}},
+    {"data": {"id": "datasets/bolivia-collaborations__concepts/bolivia", "source": "datasets/bolivia-collaborations", "target": "concepts/bolivia"}},
+    {"data": {"id": "datasets/bolivia-collaborations__concepts/scientific-publication", "source": "datasets/bolivia-collaborations", "target": "concepts/scientific-publication"}},
+    {"data": {"id": "datasets/bolivia-collaborations__computations/international-collab-bo", "source": "datasets/bolivia-collaborations", "target": "computations/international-collab-bo"}},
+    {"data": {"id": "datasets/bolivia-collaborations__datasets/bolivia-topics", "source": "datasets/bolivia-collaborations", "target": "datasets/bolivia-topics"}},
+    {"data": {"id": "datasets/bolivia-institutions__concepts/bolivia", "source": "datasets/bolivia-institutions", "target": "concepts/bolivia"}},
+    {"data": {"id": "datasets/bolivia-institutions__concepts/research-institution", "source": "datasets/bolivia-institutions", "target": "concepts/research-institution"}},
+    {"data": {"id": "datasets/bolivia-institutions__computations/institution-ranking-bo", "source": "datasets/bolivia-institutions", "target": "computations/institution-ranking-bo"}},
+    {"data": {"id": "datasets/bolivia-institutions__datasets/bolivia-collaborations", "source": "datasets/bolivia-institutions", "target": "datasets/bolivia-collaborations"}},
+    {"data": {"id": "datasets/bolivia-institutions__datasets/bolivia-topics", "source": "datasets/bolivia-institutions", "target": "datasets/bolivia-topics"}},
+    {"data": {"id": "datasets/bolivia-science-works__concepts/bolivia", "source": "datasets/bolivia-science-works", "target": "concepts/bolivia"}},
+    {"data": {"id": "datasets/bolivia-science-works__concepts/scientific-publication", "source": "datasets/bolivia-science-works", "target": "concepts/scientific-publication"}},
+    {"data": {"id": "datasets/bolivia-science-works__concepts/open-access", "source": "datasets/bolivia-science-works", "target": "concepts/open-access"}},
+    {"data": {"id": "datasets/bolivia-science-works__computations/annual-production-bo", "source": "datasets/bolivia-science-works", "target": "computations/annual-production-bo"}},
+    {"data": {"id": "datasets/bolivia-science-works__datasets/bolivia-institutions", "source": "datasets/bolivia-science-works", "target": "datasets/bolivia-institutions"}},
+    {"data": {"id": "datasets/bolivia-science-works__datasets/bolivia-collaborations", "source": "datasets/bolivia-science-works", "target": "datasets/bolivia-collaborations"}},
+    {"data": {"id": "datasets/bolivia-science-works__datasets/bolivia-topics", "source": "datasets/bolivia-science-works", "target": "datasets/bolivia-topics"}},
+    {"data": {"id": "datasets/bolivia-topics__concepts/bolivia", "source": "datasets/bolivia-topics", "target": "concepts/bolivia"}},
+    {"data": {"id": "datasets/bolivia-topics__concepts/scientific-publication", "source": "datasets/bolivia-topics", "target": "concepts/scientific-publication"}},
+    {"data": {"id": "datasets/bolivia-topics__concepts/open-access", "source": "datasets/bolivia-topics", "target": "concepts/open-access"}},
+    {"data": {"id": "datasets/bolivia-topics__computations/annual-production-bo", "source": "datasets/bolivia-topics", "target": "computations/annual-production-bo"}},
+    {"data": {"id": "metrics/bolivia-science-kpis__concepts/bolivia", "source": "metrics/bolivia-science-kpis", "target": "concepts/bolivia"}},
+    {"data": {"id": "metrics/bolivia-science-kpis__computations/annual-production-bo", "source": "metrics/bolivia-science-kpis", "target": "computations/annual-production-bo"}},
+    {"data": {"id": "metrics/bolivia-science-kpis__computations/institution-ranking-bo", "source": "metrics/bolivia-science-kpis", "target": "computations/institution-ranking-bo"}},
+    {"data": {"id": "metrics/bolivia-science-kpis__computations/international-collab-bo", "source": "metrics/bolivia-science-kpis", "target": "computations/international-collab-bo"}}
+  ],
+  "bodies": {
+    "computations/annual-production-bo": "# Computation\n\n```sql\nSELECT\n  year,\n  works_count,\n  oa_works_count,\n  closed_works_count,\n  oa_rate,\n  cited_by_count,\n  avg_citations,\n  intl_collab_works,\n  intl_collab_rate,\n  active_institutions\nFROM annual\nWHERE year \u003e= @year_from\n  AND year \u003c= @year_to\nORDER BY year ASC\n```\n\n## Semántica y Trazabilidad\n\nEvalúa la evolución anual de [Publicación Científica](../concepts/scientific-publication.md) y su proporción en [Acceso Abierto](../concepts/open-access.md) dentro del corpus boliviano (`annual`).",
+    "computations/institution-ranking-bo": "# Computation\n\n```sql\nSELECT\n  rank,\n  institution_id,\n  name,\n  short_name,\n  ror_id,\n  city,\n  department,\n  institution_type,\n  works_count,\n  oa_works_count,\n  oa_rate,\n  cited_by_count,\n  avg_citations,\n  h_index_est,\n  top_discipline\nFROM institutions\nORDER BY works_count DESC\nLIMIT @limit\n```\n\n## Semántica y Trazabilidad\n\nAgrega métricas bibliométricas por [Institución de Investigación](../concepts/research-institution.md) con sede en [Bolivia](../concepts/bolivia.md).",
+    "computations/international-collab-bo": "# Computation\n\n```sql\nSELECT\n  country_code,\n  country_name,\n  region,\n  shared_works_count,\n  oa_shared_works_count,\n  oa_rate,\n  cited_by_count,\n  avg_citations,\n  share_of_intl_pct,\n  top_shared_discipline\nFROM collaborations\nORDER BY shared_works_count DESC\nLIMIT @limit\n```\n\n## Semántica y Trazabilidad\n\nCuantifica la red de coautoría científica internacional de [Bolivia](../concepts/bolivia.md) por país socio y región geográfica.",
+    "concepts/bolivia": "# Bolivia (`country_code: BO`)\n\nEl **Estado Plurinacional de Bolivia** (`wd:Q750`) define el dominio territorial e institucional del Observatorio de Ciencia Abierta.\n\n## Alcance Territorial y Académico\n\n- **Código ISO 3166-1 alpha-2:** `BO` (usado en OpenAlex `authorships.institutions.country_code:BO`, Crossref, Europe PMC, SciELO y ORCID).\n- **Departamentos cubiertos:** La Paz, Cochabamba, Santa Cruz, Oruro, Chuquisaca, Tarija, Potosí, Beni y Pando.\n- **Idiomas principales de publicación:** Español (`es`), Inglés (`en`), Portugués (`pt`).",
+    "concepts/open-access": "# Acceso Abierto (`wd:Q232932`)\n\nIndicador clave de apertura científica (`is_open_access` / `oa_rate_pct`) evaluado en todas las fuentes federadas y series temporales de [Bolivia](bolivia.md).\n\n## Criterios de Clasificación\n\n- **OpenAlex / Unpaywall:** `open_access.is_oa = true` (`gold`, `green`, `hybrid`, `bronze`, `diamond`).\n- **SciELO / Europe PMC / arXiv:** Repositorios y portales de acceso abierto nativo.\n- **Semantic Scholar:** Presencia de `openAccessPdf.url`.",
+    "concepts/research-institution": "# Institución de Investigación (`wd:Q31855`)\n\nEntidad académica o científica (universidades `wd:Q3918`, institutos y museos científicos) identificada mediante **ROR ID** (Research Organization Registry) y OpenAlex Institution ID dentro de [Bolivia](bolivia.md).\n\n## Instituciones Bolivianas de Referencia\n\n- **Públicas:** UMSA (La Paz), UMSS (Cochabamba), UAGRM (Santa Cruz), USFX (Chuquisaca), UTO (Oruro), UAJMS (Tarija), EMI.\n- **Privadas y Centros Especializados:** UCB San Pablo, UPB, INLASA, IBBA-UMSA, Museo Nacional de Historia Natural, Fundación Amigos de la Naturaleza (FAN).",
+    "concepts/scientific-publication": "# Publicación Científica (`wd:Q591041`)\n\nUnidad elemental del grafo bibliográfico normalizada en `biblio_okf.models.Work` bajo el tipo semántico `schema:ScholarlyArticle`.\n\n## Identificadores y Deduplicación\n\n1. **DOI** (Digital Object Identifier, normalizado en minúsculas sin prefijo `https://doi.org/`).\n2. **arXiv ID** (identificador de preprint sin sufijo de versión `vN`).\n3. **OpenAlex ID / PMID / SciELO PID** como anclas secundarias de co-referencia.\n4. **Título normalizado + año** como respaldo determinista cuando no existe DOI ni arXiv ID.\n\n## Conceptos Relacionados\n\n* [Open Access](open-access.md) — Disponibilidad abierta e inmediata del texto completo.\n* [Research Institution](research-institution.md) — Afiliaciones institucionales de las personas autoras.\n* [Bolivia](bolivia.md) — Alcance geográfico `BO` para estudios nacionales.",
+    "connectors/arxiv": "# Conector arXiv\n\nConsulta el feed Atom XML de [arXiv](https://export.arxiv.org/api/query) con protección XXE (`parse_xml_safe`), mapeando preprints hacia [Publicación Científica](../concepts/scientific-publication.md).\n\n## Uso CLI (`okf exec`)\n\n```bash\nokf exec connectors/arxiv.md -param query=\"cosmic rays chacaltaya\" -param limit=5 -param offline=true\n```",
+    "connectors/crossref": "# Conector Crossref\n\nConsulta metadatos oficiales de registro DOI en [Crossref](https://api.crossref.org/works) hacia el modelo [Publicación Científica](../concepts/scientific-publication.md).\n\n## Uso CLI (`okf exec`)\n\n```bash\nokf exec connectors/crossref.md -param query=\"andes climate bolivia\" -param limit=5 -param offline=true\n```",
+    "connectors/europepmc": "# Conector Europe PMC\n\nConsulta la API REST de [Europe PMC](https://www.ebi.ac.uk/europepmc/webservices/rest/search) para literatura biomédica, dengue, Chagas, altura y salud pública hacia [Publicación Científica](../concepts/scientific-publication.md).\n\n## Uso CLI (`okf exec`)\n\n```bash\nokf exec connectors/europepmc.md -param query=\"chagas bolivia\" -param limit=5 -param offline=true\n```",
+    "connectors/federated-search": "# Conector de Búsqueda Federada\n\nEjecuta consultas paralelas sobre los conectores individuales:\n* [OpenAlex](openalex.md)\n* [arXiv](arxiv.md)\n* [Crossref](crossref.md)\n* [Semantic Scholar](semantic-scholar.md)\n* [Europe PMC](europepmc.md)\n* [SciELO](scielo.md)\n* [ORCID](orcid.md)\n\nConsolida los resultados deduplicando por DOI, arXiv ID y título normalizado+año hacia [Publicación Científica](../concepts/scientific-publication.md).\n\n## Uso CLI (`okf exec`)\n\n```bash\nokf exec connectors/federated-search.md -param query=\"biodiversidad bolivia\" -param sources=\"openalex,scielo,europepmc\" -param offline=true\n```",
+    "connectors/openalex": "# Conector OpenAlex\n\nConsulta el catálogo abierto [OpenAlex](https://api.openalex.org/works) normalizando cada registro hacia [Publicación Científica](../concepts/scientific-publication.md) en formatos JSON, OKF Markdown o BibTeX.\n\n## Uso CLI (`okf exec`)\n\n```bash\nokf exec connectors/openalex.md -param query=\"litio bolivia\" -param limit=5 -param offline=true\n```",
+    "connectors/orcid": "# Conector ORCID\n\nConsulta la API pública [ORCID v3.0](https://pub.orcid.org/v3.0/expanded-search/) devolviendo perfiles `Researcher` vinculados con [Institución de Investigación](../concepts/research-institution.md) y [Bolivia](../concepts/bolivia.md).\n\n## Uso CLI (`okf exec`)\n\n```bash\nokf exec connectors/orcid.md -param query=\"UMSA\" -param country=\"BO\" -param limit=5 -param offline=true\n```",
+    "connectors/scielo": "# Conector SciELO\n\nIntegra la red regional [SciELO](https://search.scielo.org/) y SciELO Bolivia (`bol`), vinculando [Publicación Científica](../concepts/scientific-publication.md), [Acceso Abierto](../concepts/open-access.md) y [Bolivia](../concepts/bolivia.md).\n\n## Uso CLI (`okf exec`)\n\n```bash\nokf exec connectors/scielo.md -param query=\"salud publica\" -param country=\"BO\" -param limit=5 -param offline=true\n```",
+    "connectors/semantic-scholar": "# Conector Semantic Scholar\n\nConsulta el grafo académico de [Semantic Scholar](https://api.semanticscholar.org/graph/v1/paper/search) mapeando cada artículo hacia [Publicación Científica](../concepts/scientific-publication.md).\n\n## Uso CLI (`okf exec`)\n\n```bash\nokf exec connectors/semantic-scholar.md -param query=\"lithium salar uyuni\" -param limit=5 -param offline=true\n```",
+    "datasets/bolivia-collaborations": "# Colaboraciones Científicas Internacionales de Bolivia\n\nCuantifica las redes internacionales de coautoría de la ciencia boliviana por país socio y macro-región, permitiendo comparar tasas de acceso abierto y promedio de citas entre colaboraciones de América Latina, Europa, América del Norte y Asia-Pacífico.\n\n## Contrato y Distribuciones\n\n- **Contrato Frictionless:** [bolivia-collaborations/datapackage.yaml](bolivia-collaborations/datapackage.yaml)\n- **Distribuciones físicas:** `data/bolivia_collaborations.parquet` y `data/bolivia_collaborations.csv`\n- **Motor analítico:** Vista DuckDB `collaborations` en `BoliviaScienceAnalytics`.\n\n## Conceptos, Cómputos y Datasets Relacionados\n\n- Conceptos semánticos: [Bolivia](/concepts/bolivia.md), [Publicación Científica](/concepts/scientific-publication.md)\n- Cómputo atestado: [Colaboración Científica Internacional de Bolivia](/computations/international-collab-bo.md)\n- Dataset relacionado: [Disciplinas y Áreas Temáticas en Bolivia](bolivia-topics.md)",
+    "datasets/bolivia-institutions": "# Instituciones Académicas y Científicas de Bolivia\n\nConsolida la producción científica, impacto por citación y adopción de acceso abierto de las principales universidades e institutos de investigación en los nueve departamentos de Bolivia, enlazados mediante identificadores ROR (`https://ror.org/...`).\n\n## Contrato y Distribuciones\n\n- **Contrato Frictionless:** [bolivia-institutions/datapackage.yaml](bolivia-institutions/datapackage.yaml)\n- **Distribuciones físicas:** `data/bolivia_institutions.parquet` y `data/bolivia_institutions.csv`\n- **Motor analítico:** Vista DuckDB `institutions` en `BoliviaScienceAnalytics`.\n\n## Conceptos, Cómputos y Datasets Relacionados\n\n- Conceptos semánticos: [Bolivia](/concepts/bolivia.md), [Institución de Investigación](/concepts/research-institution.md)\n- Cómputo atestado: [Ranking de Instituciones Científicas de Bolivia](/computations/institution-ranking-bo.md)\n- Datasets relacionados: [Colaboraciones Internacionales de Bolivia](bolivia-collaborations.md), [Disciplinas y Áreas Temáticas en Bolivia](bolivia-topics.md)",
+    "datasets/bolivia-science-works": "# Publicaciones Científicas de Bolivia (2010–2026)\n\nEste dataset reúne publicaciones científicas indexadas con al menos una afiliación institucional en Bolivia (`country_code: BO`). Incluye identificadores persistentes (`openalex_id`, `doi`, `arxiv_id`, `pmid`), resúmenes, autores, instituciones bolivianas y socias, departamento, tema principal, estado de acceso abierto y conteo de citas.\n\n## Contrato y Distribuciones\n\n- **Contrato Frictionless:** [bolivia-science-works/datapackage.yaml](bolivia-science-works/datapackage.yaml)\n- **Distribuciones físicas:** `data/bolivia_works.parquet` y `data/bolivia_works.csv`\n- **Motor analítico:** `BoliviaScienceAnalytics` (`src/biblio_okf/bolivia_analytics.py`) vía vista en memoria `works`.\n\n## Conceptos, Cómputos y Datasets Relacionados\n\n- Conceptos semánticos: [Bolivia](/concepts/bolivia.md), [Publicación Científica](/concepts/scientific-publication.md), [Acceso Abierto](/concepts/open-access.md)\n- Cómputo atestado: [Producción Científica Anual de Bolivia](/computations/annual-production-bo.md)\n- Datasets hermanos: [Instituciones Científicas de Bolivia](bolivia-institutions.md), [Colaboraciones Internacionales de Bolivia](bolivia-collaborations.md), [Disciplinas y Áreas Temáticas en Bolivia](bolivia-topics.md)",
+    "datasets/bolivia-topics": "# Disciplinas y Áreas Temáticas de la Ciencia en Bolivia\n\nAgrega la producción científica boliviana por disciplina y campo temático OpenAlex, destacando áreas estratégicas como Salud Pública y Biología de Altura, Ciencias Agrícolas y Biodiversidad, Evapórítica/Litio, Física de Rayos Cósmicos en Chacaltaya e Ingeniería y Computación.\n\n## Contrato y Distribuciones\n\n- **Contrato Frictionless:** [bolivia-topics/datapackage.yaml](bolivia-topics/datapackage.yaml)\n- **Distribuciones físicas:** `data/bolivia_topics.parquet` y `data/bolivia_topics.csv`\n- **Motor analítico:** Vista DuckDB `topics` en `BoliviaScienceAnalytics`.\n\n## Conceptos y Cómputos Relacionados\n\n- Conceptos semánticos: [Bolivia](/concepts/bolivia.md), [Publicación Científica](/concepts/scientific-publication.md), [Acceso Abierto](/concepts/open-access.md)\n- Cómputo atestado: [Producción Científica Anual de Bolivia](/computations/annual-production-bo.md)",
+    "metrics/bolivia-science-kpis": "# Definición\n\nEste documento `Metric` consolida los indicadores ejecutivos del Observatorio de Ciencia Abierta de [Bolivia](../concepts/bolivia.md) mediante tres cómputos SQL atestados y ejecutables en DuckDB:\n\n1. **Evolución Anual y Acceso Abierto (`total_works`, `oa_rate`):** calculado por [Producción Científica Anual de Bolivia](../computations/annual-production-bo.md).\n2. **Productividad e Impacto Institucional (`works_count`, `avg_citations`, `h_index_est`):** calculado por [Ranking de Instituciones de Investigación de Bolivia](../computations/institution-ranking-bo.md).\n3. **Colaboración Internacional (`intl_collab_rate`, `shared_works_count`):** calculado por [Colaboración Científica Internacional de Bolivia](../computations/international-collab-bo.md).\n\n# Regla de Consumo\n\nLos clientes MCP y el dashboard analítico DEBEN consultar estos indicadores a través de `BoliviaScienceAnalytics` o la herramienta MCP `bolivia_science_query` (`preset: summary | annual_trends | institutions | collaborations`) o mediante SQL de solo lectura atestado."
+  },
+  "types": ["Attested Computation", "Metric", "dcat:DataService", "dcat:Dataset", "skos:Concept"],
+  "palette": {"BigQuery Dataset": "#8b5cf6", "BigQuery Table": "#3b82f6", "Reference": "#10b981", "dcat:CatalogRecord": "#8b5cf6", "dcat:DataService": "#f59e0b", "dcat:Dataset": "#3b82f6", "dcat:Distribution": "#10b981"}
+};
+</script>
+<script>
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+(function () {
+  const bundle = window.BUNDLE;
+  const bundleName = window.BUNDLE_NAME;
+  document.title = `${bundleName} — OKF Viewer`;
+  document.getElementById("bundle-name").textContent = bundleName;
+
+  // Populate type filter
+  const typeSelect = document.getElementById("filter-type");
+  for (const t of bundle.types) {
+    const opt = document.createElement("option");
+    opt.value = t;
+    opt.textContent = t;
+    typeSelect.appendChild(opt);
+  }
+
+  // Build reverse-link index for backlinks
+  const backlinks = {};
+  for (const edge of bundle.edges) {
+    const { source, target } = edge.data;
+    (backlinks[target] ||= []).push(source);
+  }
+
+  // Look up node label/type by id
+  const nodeIndex = {};
+  for (const n of bundle.nodes) nodeIndex[n.data.id] = n.data;
+
+  const cy = cytoscape({
+    container: document.getElementById("graph"),
+    elements: [...bundle.nodes, ...bundle.edges],
+    style: [
+      {
+        selector: "node",
+        style: {
+          "background-color": "data(color)",
+          "label": "data(label)",
+          "color": "#0f172a",
+          "font-size": 11,
+          "text-valign": "bottom",
+          "text-margin-y": 4,
+          "text-wrap": "wrap",
+          "text-max-width": 120,
+          "width": "data(size)",
+          "height": "data(size)",
+          "border-width": 1,
+          "border-color": "#0f172a",
+        },
+      },
+      {
+        selector: "node[?stale]",
+        style: {
+          "border-width": 2,
+          "border-color": "#b91c1c",
+          "border-style": "dashed",
+        },
+      },
+      {
+        selector: 'node[status = "deprecated"]',
+        style: {
+          "opacity": 0.55,
+        },
+      },
+      {
+        selector: "node:selected",
+        style: {
+          "border-width": 3,
+          "border-color": "#f59e0b",
+        },
+      },
+      {
+        selector: "edge",
+        style: {
+          "width": 1.5,
+          "line-color": "#cbd5e1",
+          "target-arrow-color": "#cbd5e1",
+          "target-arrow-shape": "triangle",
+          "curve-style": "bezier",
+          "arrow-scale": 0.9,
+        },
+      },
+      {
+        selector: "edge:selected",
+        style: {
+          "line-color": "#f59e0b",
+          "target-arrow-color": "#f59e0b",
+          "width": 2.5,
+        },
+      },
+      {
+        selector: ".dim",
+        style: { "opacity": 0.15 },
+      },
+    ],
+    layout: { name: "cose", animate: false, padding: 30 },
+    wheelSensitivity: 0.2,
+  });
+
+  cy.on("tap", "node", (evt) => showDetail(evt.target.id()));
+  cy.on("tap", (evt) => {
+    if (evt.target === cy) clearSelection();
+  });
+
+  document.getElementById("layout").addEventListener("change", (e) => {
+    cy.layout({ name: e.target.value, animate: false, padding: 30 }).run();
+  });
+
+  document.getElementById("reset").addEventListener("click", () => {
+    cy.fit(null, 30);
+    clearSelection();
+  });
+
+  document.getElementById("search").addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) {
+      cy.elements().removeClass("dim");
+      return;
+    }
+    cy.nodes().forEach((n) => {
+      const d = n.data();
+      const hay =
+        (d.label || "").toLowerCase() + " " +
+        d.id.toLowerCase() + " " +
+        (d.tags || []).join(" ").toLowerCase();
+      n.toggleClass("dim", !hay.includes(q));
+    });
+    cy.edges().forEach((edge) => {
+      const src = edge.source();
+      const tgt = edge.target();
+      edge.toggleClass("dim", src.hasClass("dim") || tgt.hasClass("dim"));
+    });
+  });
+
+  document.getElementById("filter-type").addEventListener("change", (e) => {
+    const t = e.target.value;
+    if (!t) {
+      cy.elements().removeClass("dim");
+      return;
+    }
+    cy.nodes().forEach((n) => {
+      n.toggleClass("dim", n.data("type") !== t);
+    });
+    cy.edges().forEach((edge) => {
+      edge.toggleClass("dim", edge.source().hasClass("dim") || edge.target().hasClass("dim"));
+    });
+  });
+
+  function clearSelection() {
+    cy.elements().unselect();
+    document.getElementById("detail-empty").hidden = false;
+    document.getElementById("detail-content").hidden = true;
+  }
+
+  function showDetail(conceptId) {
+    const data = nodeIndex[conceptId];
+    if (!data) return;
+    cy.elements().unselect();
+    const node = cy.getElementById(conceptId);
+    if (node) node.select();
+
+    document.getElementById("detail-empty").hidden = true;
+    const content = document.getElementById("detail-content");
+    content.hidden = false;
+
+    const chip = document.getElementById("detail-type");
+    chip.textContent = data.type;
+    chip.style.background = data.color;
+
+    document.getElementById("detail-title").textContent = data.label;
+    document.getElementById("detail-id").textContent = conceptId;
+    document.getElementById("detail-description").textContent = data.description || "—";
+
+    const resourceEl = document.getElementById("detail-resource");
+    resourceEl.innerHTML = "";
+    if (data.resource) {
+      const a = document.createElement("a");
+      a.href = data.resource;
+      a.textContent = data.resource;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.className = "external";
+      resourceEl.appendChild(a);
+    } else {
+      resourceEl.textContent = "—";
+    }
+
+    const tagsEl = document.getElementById("detail-tags");
+    tagsEl.innerHTML = "";
+    if (data.tags && data.tags.length) {
+      for (const t of data.tags) {
+        const span = document.createElement("span");
+        span.className = "tag";
+        span.textContent = t;
+        tagsEl.appendChild(span);
+      }
+    } else {
+      tagsEl.textContent = "—";
+    }
+
+    // v0.2 signal badges: status, trust tier, staleness.
+    const badgesEl = document.getElementById("detail-badges");
+    badgesEl.innerHTML = "";
+    const status = data.status || "stable";
+    badgesEl.appendChild(makeBadge(status, "status-" + status));
+    const tier = data.trust_tier || "unverified";
+    badgesEl.appendChild(makeBadge(tier.replace(/-/g, " "), "trust-" + tier));
+    if (data.authenticity_status && data.authenticity_status !== "unsigned") {
+      badgesEl.appendChild(
+        makeBadge(data.authenticity_status.replace(/-/g, " "), "auth-" + data.authenticity_status)
+      );
+    }
+    if (data.stale) {
+      const label = data.stale_after ? `stale (since ${data.stale_after})` : "stale";
+      badgesEl.appendChild(makeBadge(label, "stale"));
+    } else if (data.stale_after) {
+      badgesEl.appendChild(makeBadge(`stale after ${data.stale_after}`, "fresh"));
+    }
+
+    document.getElementById("detail-generated").textContent = formatActorEvent(data.generated);
+
+    const verifiedEl = document.getElementById("detail-verified");
+    const verified = data.verified || [];
+    if (verified.length) {
+      verifiedEl.textContent = verified.map(formatActorEvent).join("; ");
+    } else {
+      verifiedEl.textContent = "—";
+    }
+
+    const sourcesEl = document.getElementById("detail-sources");
+    sourcesEl.innerHTML = "";
+    const sources = data.sources || [];
+    if (sources.length) {
+      const ul = document.createElement("ul");
+      ul.className = "sources-list";
+      for (const s of sources) {
+        const li = document.createElement("li");
+        const label = s.title || s.resource || s.id || "source";
+        if (s.resource && /^https?:\/\//.test(s.resource)) {
+          const a = document.createElement("a");
+          a.href = s.resource;
+          a.textContent = label;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.className = "external";
+          li.appendChild(a);
+        } else {
+          li.textContent = s.resource ? `${label} (${s.resource})` : label;
+        }
+        ul.appendChild(li);
+      }
+      sourcesEl.appendChild(ul);
+    } else {
+      sourcesEl.textContent = "—";
+    }
+
+    const body = bundle.bodies[conceptId] || "";
+    const html = marked.parse(body, { breaks: false, gfm: true });
+    const bodyEl = document.getElementById("detail-body");
+    bodyEl.innerHTML = html;
+    rewriteInternalLinks(bodyEl, data);
+
+    const bl = backlinks[conceptId] || [];
+    const blSection = document.getElementById("detail-backlinks");
+    const blList = document.getElementById("backlinks-list");
+    blList.innerHTML = "";
+    if (bl.length) {
+      blSection.hidden = false;
+      for (const src of bl) {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.textContent = nodeIndex[src]?.label || src;
+        a.dataset.target = src;
+        a.addEventListener("click", () => showDetail(src));
+        li.appendChild(a);
+        const muted = document.createElement("span");
+        muted.className = "muted";
+        muted.textContent = ` (${src})`;
+        li.appendChild(muted);
+        blList.appendChild(li);
+      }
+    } else {
+      blSection.hidden = true;
+    }
+
+    cy.animate({ center: { eles: node }, zoom: Math.max(cy.zoom(), 1.0) }, { duration: 200 });
+  }
+
+  function makeBadge(text, cls) {
+    const span = document.createElement("span");
+    span.className = "badge " + cls;
+    span.textContent = text;
+    return span;
+  }
+
+  function formatActorEvent(event) {
+    if (!event || !event.by) return "—";
+    return event.at ? `${event.by} · ${event.at}` : String(event.by);
+  }
+
+  function rewriteInternalLinks(root, nodeData) {
+    const linkMap = (nodeData && nodeData.internal_links) || {};
+    const currentId = (nodeData && nodeData.id) || "";
+    root.querySelectorAll("a[href]").forEach((a) => {
+      const href = a.getAttribute("href");
+      if (!href) return;
+      let target = linkMap[href];
+      if (!target && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href)) {
+        const cleanPath = href.split("#")[0].split("?")[0];
+        if (cleanPath.toLowerCase().endsWith(".md")) {
+          if (cleanPath.startsWith("/")) {
+            target = cleanPath.slice(1, -3);
+          } else {
+            const parts = currentId.includes("/") ? currentId.split("/").slice(0, -1) : [];
+            for (const seg of cleanPath.slice(0, -3).split("/")) {
+              if (!seg || seg === ".") continue;
+              if (seg === "..") parts.pop();
+              else parts.push(seg);
+            }
+            target = parts.join("/");
+          }
+        }
+      }
+      if (target && nodeIndex[target]) {
+        a.className = "internal";
+        a.setAttribute("href", "javascript:void(0)");
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          showDetail(target);
+        });
+        return;
+      }
+      a.className = "external";
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener");
+    });
+  }
+
+  // Auto-show the first node (a dataset if available, else first concept)
+  const initial =
+    bundle.nodes.find((n) => n.data.type === "BigQuery Dataset") ||
+    bundle.nodes[0];
+  if (initial) showDetail(initial.data.id);
+})();
+
+</script>
+</body>
+</html>

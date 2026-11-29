@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.4.1",
+  "protocol": "OKF/ODKF v0.4",
+  "catalog": {
+    "name": "ciencia_bolivia_okf",
+    "title": "Observatorio de Ciencia Abierta — Bolivia",
+    "type": "okf",
+    "site_url": "https://andres-chirinos.github.io/ciencia/",
+    "llms_txt": "https://andres-chirinos.github.io/ciencia/llms.txt",
+    "summary_json": "https://andres-chirinos.github.io/ciencia/data/dashboard_summary.json",
+    "catalog_json": "https://andres-chirinos.github.io/ciencia/data/okf_catalog.json",
+    "viz_html": "https://andres-chirinos.github.io/ciencia/viz.html"
+  },
+  "auth": {
+    "type": "none",
+    "required": false
+  },
+  "capabilities": {
+    "static_pages": true,
+    "okf_bundle": true,
+    "ojs_explorer": true
+  }
+}

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "dashboard/package-lock.json"
+
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --no-cache-dir -e ".[dev]"
+
+      - name: Run Ruff lint
+        run: ruff check src scripts tests dashboard/server.py
+
+      - name: Sync GitHub Pages static assets
+        run: python3 scripts/sync_pages_assets.py
+
+      - name: Install Astro dependencies and verify root + subpath builds
+        working-directory: dashboard
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: |
+          npm ci --no-audit --no-fund
+          ASTRO_SITE="https://andres-chirinos.github.io" ASTRO_BASE="/ciencia/" npm run build
+          ASTRO_BASE="/" npm run build
+          rm -rf node_modules
+
+      - name: Run full pytest suite
+        env:
+          PYTHONPATH: src
+        run: pytest -v

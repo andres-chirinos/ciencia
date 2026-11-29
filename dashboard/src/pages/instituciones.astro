@@ -108,7 +108,7 @@ return Plot.plot({
 </BaseLayout>
 
 <script>
-  import { esc, fmtNum, fmtPct, loadSummaryData, safeHttpUrl, updateOjsCell } from '../lib/ojs';
+  import { appUrl, esc, fmtNum, fmtPct, loadSummaryData, safeHttpUrl, updateOjsCell } from '../lib/ojs';
 
   let allInstitutions: Array<Record<string, any>> = [];
 
@@ -142,7 +142,7 @@ return Plot.plot({
       const rorUrl = safeHttpUrl(r.ror_id);
       const rorCode = r.ror_id ? String(r.ror_id).replace(/^https?:\/\/ror\.org\//, '') : '—';
       const label = r.short_name ? `${r.short_name} — ${r.name}` : r.name;
-      const profileHref = `/buscador?institution=${encodeURIComponent(String(r.name || ''))}&q=${encodeURIComponent(String(r.name || ''))}&bo=1`;
+      const profileHref = appUrl(`/buscador?institution=${encodeURIComponent(String(r.name || ''))}&q=${encodeURIComponent(String(r.name || ''))}&bo=1`);
       return `
         <tr>
           <td class="mono-meta">${i + 1}</td>

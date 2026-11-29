@@ -145,11 +145,34 @@ Rutas disponibles:
 > Nota OKF v0.4.1: `okf validate .` recorre todos los subdirectorios visibles buscando nodos Markdown. Mantenga `dashboard/dist/` precompilado y sin `dashboard/node_modules/` dentro del bundle (o instale dependencias temporalmente fuera/en un directorio temporal y elimine `node_modules` tras compilar).
 
 ```bash
-cp data/dashboard_summary.json dashboard/public/data/dashboard_summary.json
+python3 scripts/sync_pages_assets.py
 cd dashboard
 npm install --no-audit --no-fund
 ASTRO_TELEMETRY_DISABLED=1 npm run build
 rm -rf node_modules
+```
+
+---
+
+## Despliegue en GitHub Pages (`https://andres-chirinos.github.io/ciencia/`)
+
+El repositorio incluye workflows de GitHub Actions listos para publicar el explorador estático Astro + OJS, el grafo `viz.html`, `llms.txt`, `/.well-known/okf.json` y los datos precalculados en **`https://andres-chirinos.github.io/ciencia/`** sin backend:
+
+- **Workflow de despliegue**: `.github/workflows/deploy-pages.yml` (se ejecuta en cada `push` a `main`, manualmente vía `workflow_dispatch` con opción `refresh_data`, y semanalmente los lunes para refrescar OpenAlex).
+- **Workflow de CI**: `.github/workflows/ci.yml` (lint `ruff`, sincronización estática, build Astro en `/ciencia/` y `/`, y `pytest`).
+- **URL base configurada**: `ASTRO_SITE=https://andres-chirinos.github.io` y `ASTRO_BASE=/ciencia/` (sobrescribible vía variables de repositorio `PAGES_SITE` y `PAGES_BASE` en *Settings → Variables → Actions*).
+
+### Pasos para activar en GitHub
+
+1. Subir la rama `main` al repositorio `andres-chirinos/ciencia` (`git push -u origin main`).
+2. En el repositorio ir a **Settings → Pages → Source** y seleccionar **GitHub Actions**.
+3. Ejecutar o esperar el workflow **Deploy Astro Explorer to GitHub Pages**; una vez publicado, estará disponible en `https://andres-chirinos.github.io/ciencia/`.
+
+Probar compilación para GitHub Pages en local:
+
+```bash
+python3 scripts/sync_pages_assets.py
+cd dashboard && npm run build:pages
 ```
 
 ---

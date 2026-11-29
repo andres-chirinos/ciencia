@@ -104,6 +104,21 @@ function decodeBase64Utf8(b64: string): string {
   }
 }
 
+export function getAppBase(): string {
+  if (typeof document === 'undefined') return '/';
+  const raw = document.querySelector('meta[name="app-base"]')?.getAttribute('content') || '/';
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === '/') return '/';
+  const withLead = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return withLead.endsWith('/') ? withLead : `${withLead}/`;
+}
+
+export function appUrl(path: string): string {
+  const base = getAppBase();
+  const clean = path.replace(/^\//, '');
+  return clean ? `${base}${clean}` : base;
+}
+
 export async function loadSummaryData(): Promise<{ mode: 'api' | 'static'; data: SummaryPayload }> {
   if (summaryCache) return summaryCache;
   if (summaryPromise) return summaryPromise;
@@ -113,12 +128,13 @@ export async function loadSummaryData(): Promise<{ mode: 'api' | 'static'; data:
     let data: SummaryPayload = {};
     try {
       const res = await fetch('/api/summary', { headers: { Accept: 'application/json' } });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (!res.ok || !ct.includes('application/json')) throw new Error(`HTTP ${res.status}`);
       data = await res.json();
     } catch {
       mode = 'static';
       try {
-        const res = await fetch('/data/dashboard_summary.json', { headers: { Accept: 'application/json' } });
+        const res = await fetch(appUrl('/data/dashboard_summary.json'), { headers: { Accept: 'application/json' } });
         if (res.ok) {
           data = await res.json();
         }
