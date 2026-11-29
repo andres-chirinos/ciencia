@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-11-29T17:28:29Z",
+  "data_mode": "live_openalex",
+  "script": {
+    "path": "scripts/harvest_bolivia.py",
+    "sha256": "0fc9aa02e49a9996965c3639c4960247daa427ab4f77128ea1203178aa365650"
+  },
+  "files": {
+    "bolivia_annual.csv": {
+      "path": "data/bolivia_annual.csv",
+      "bytes": 952,
+      "sha256": "35070cd7a51ce388c915137953483fdc23f4ba6f8a253415713bf8bdea8704d2"
+    },
+    "bolivia_annual.parquet": {
+      "path": "data/bolivia_annual.parquet",
+      "bytes": 7423,
+      "sha256": "b32f8ca9755bff88f9a5d795167fa2c3759e40c69a540aa6fba8562e8be85486"
+    },
+    "bolivia_collaborations.csv": {
+      "path": "data/bolivia_collaborations.csv",
+      "bytes": 1895,
+      "sha256": "f2465f9784519fdb28d6c3996e5951c9168b422d01e62dca67a000bc3a5ed576"
+    },
+    "bolivia_collaborations.parquet": {
+      "path": "data/bolivia_collaborations.parquet",
+      "bytes": 8017,
+      "sha256": "41c1bbbd0161bddfb0631292d2d6c37312ccb026d415b339b676352c1685acf3"
+    },
+    "bolivia_institutions.csv": {
+      "path": "data/bolivia_institutions.csv",
+      "bytes": 4658,
+      "sha256": "ae68cc1f5c3e553d682255c00d0e3b53c68626128a3138b270dde963d1b72e2b"
+    },
+    "bolivia_institutions.parquet": {
+      "path": "data/bolivia_institutions.parquet",
+      "bytes": 13102,
+      "sha256": "693def83c37a945611116cd0fb72cc68c7cb08d0825b9c4b0fa6486edd892d89"
+    },
+    "bolivia_topics.csv": {
+      "path": "data/bolivia_topics.csv",
+      "bytes": 1415,
+      "sha256": "c4a06715ef59d4899342774c47708a801c155c7c49f42b4c1dbe5755fd6f0fd3"
+    },
+    "bolivia_topics.parquet": {
+      "path": "data/bolivia_topics.parquet",
+      "bytes": 7763,
+      "sha256": "4573ce94decc16458cd94104a4cf7031d32845b54aae551ccd4a1dfa5757807a"
+    },
+    "bolivia_works.csv": {
+      "path": "data/bolivia_works.csv",
+      "bytes": 196751,
+      "sha256": "958fdebee1dc10f5f4817917b81c952973a64f85bc1858a2ed9c2fc1b4842676"
+    },
+    "bolivia_works.parquet": {
+      "path": "data/bolivia_works.parquet",
+      "bytes": 306448,
+      "sha256": "9970decf17080bf66b6ae069220ce62b3cf8b568e41bc872ce8e0fae52db80aa"
+    },
+    "dashboard_summary.json": {
+      "path": "data/dashboard_summary.json",
+      "bytes": 75860,
+      "sha256": "1f2d0623701c5b15f727140f203ff86fc7cd9e3f524bc7071e8c780cd140a697"
+    }
+  }
+}

@@ -1,0 +1,242 @@
+"""Unit and integration tests for Bolivia Science Harvester, DuckDB Analytics, and OKF datasets."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import pytest
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+import harvest_bolivia
+
+from biblio_okf.bolivia_analytics import BoliviaScienceAnalytics, validate_readonly_sql
+
+
+@pytest.fixture(scope="module")
+def harvested_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Harvest a complete baseline dataset into an isolated temporary directory."""
+    out_dir = tmp_path_factory.mktemp("bolivia_data")
+    result = harvest_bolivia.harvest_bolivia(mode="baseline", out_dir=out_dir)
+    assert result["data_mode"] == "baseline_curated"
+    return out_dir
+
+
+def test_harvest_produces_all_files_and_hashes(harvested_dir: Path) -> None:
+    expected_stems = [
+        "bolivia_works",
+        "bolivia_institutions",
+        "bolivia_collaborations",
+        "bolivia_topics",
+        "bolivia_annual",
+    ]
+    for stem in expected_stems:
+        assert (harvested_dir / f"{stem}.csv").exists()
+        assert (harvested_dir / f"{stem}.parquet").exists()
+
+    summary_path = harvested_dir / "dashboard_summary.json"
+    manifest_path = harvested_dir / "manifest_hashes.json"
+    assert summary_path.exists()
+    assert manifest_path.exists()
+
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert summary["kpis"]["corpus_works_count"] >= 120
+    assert summary["kpis"]["departments_covered"] == 9
+    assert summary["kpis"]["year_range"] == [2010, 2026]
+    assert len(summary["sources_coverage"]) >= 5
+    for w in summary["recent_works"] + summary["top_cited_works"]:
+        assert not w["doi"]
+        assert not w["openalex_id"]
+        assert not w["arxiv_id"]
+        assert not w["oa_url"]
+        assert not w["url"]
+        assert "/works/W" not in str(w["oa_url"])
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    script_sha = hashlib.sha256((REPO_ROOT / "scripts/harvest_bolivia.py").read_bytes()).hexdigest()
+    assert manifest["script"]["sha256"] == script_sha
+
+    for filename, meta in manifest["files"].items():
+        actual_sha = hashlib.sha256((harvested_dir / filename).read_bytes()).hexdigest()
+        assert meta["sha256"] == actual_sha
+
+
+def test_auto_mode_graceful_fallback(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    def _fail_live(timeout_sec: float = 5.0):
+        return None
+
+    monkeypatch.setattr(harvest_bolivia, "_try_live_harvest", _fail_live)
+    res = harvest_bolivia.harvest_bolivia(mode="auto", out_dir=tmp_path)
+    assert res["data_mode"] == "baseline_curated"
+    assert (tmp_path / "bolivia_works.parquet").exists()
+
+
+def test_analytics_summary_and_dimensions(harvested_dir: Path) -> None:
+    with BoliviaScienceAnalytics(data_dir=harvested_dir) as analytics:
+        summary = analytics.get_summary()
+        assert summary["kpis"]["total_works"] > 20000
+        assert 50.0 < summary["kpis"]["oa_rate"] < 85.0
+
+        trends = analytics.get_annual_trends(year_from=2018, year_to=2024)
+        assert [row["year"] for row in trends] == list(range(2018, 2025))
+
+        insts = analytics.get_institutions(limit=5, sort_by="works_count")
+        assert len(insts) == 5
+        assert insts[0]["short_name"] == "UMSA"
+        assert insts[0]["ror_id"].startswith("https://ror.org/")
+
+        insts_oa = analytics.get_institutions(limit=5, sort_by="oa_rate")
+        assert insts_oa[0]["oa_rate"] >= insts_oa[-1]["oa_rate"]
+
+        collabs = analytics.get_collaborations(limit=10)
+        assert len(collabs) == 10
+        assert collabs[0]["country_code"] == "US"
+
+        topics = analytics.get_topics(limit=15)
+        assert len(topics) >= 7
+        topic_names = {t["topic_name"] for t in topics}
+        assert "Medicina y Salud Pública" in topic_names
+        assert "Ciencias de la Tierra y Ambiente/Litio" in topic_names
+
+
+def test_analytics_invalid_sort_rejected(harvested_dir: Path) -> None:
+    with (
+        BoliviaScienceAnalytics(data_dir=harvested_dir) as analytics,
+        pytest.raises(ValueError, match="Invalid sort_by"),
+    ):
+        analytics.get_institutions(sort_by="works_count; DROP TABLE works")
+
+
+def test_search_local_works_filters(harvested_dir: Path) -> None:
+    with BoliviaScienceAnalytics(data_dir=harvested_dir) as analytics:
+        lithium = analytics.search_local_works(query="lithium", limit=20)
+        assert len(lithium) >= 1
+        assert all(
+            "lithium" in (w["title"] + " " + w["abstract"]).lower()
+            for w in lithium
+        )
+
+        umsa_oa = analytics.search_local_works(
+            institution="San Andrés",
+            year_from=2020,
+            year_to=2026,
+            open_access_only=True,
+            limit=30,
+        )
+        assert len(umsa_oa) >= 1
+        assert all(w["is_open_access"] is True and 2020 <= w["year"] <= 2026 for w in umsa_oa)
+
+        med = analytics.search_local_works(topic="Medicina", limit=15)
+        assert len(med) >= 1
+
+
+def test_execute_readonly_sql_allows_select_and_with(harvested_dir: Path) -> None:
+    with BoliviaScienceAnalytics(data_dir=harvested_dir) as analytics:
+        res = analytics.execute_readonly_sql(
+            "SELECT department, COUNT(*) AS inst_n, SUM(works_count) AS total_w "
+            "FROM institutions GROUP BY department ORDER BY total_w DESC",
+            limit=5,
+        )
+        assert res["row_count"] == 5
+        assert res["truncated"] is True
+        assert res["columns"] == ["department", "inst_n", "total_w"]
+        assert res["rows"][0]["department"] == "La Paz"
+
+        cte_res = analytics.execute_readonly_sql(
+            "WITH top_yr AS (SELECT year, works_count FROM annual WHERE year >= 2022) "
+            "SELECT MAX(works_count) AS peak_works FROM top_yr"
+        )
+        assert cte_res["row_count"] == 1
+        assert cte_res["rows"][0]["peak_works"] >= 2800
+
+
+@pytest.mark.parametrize(
+    "bad_sql",
+    [
+        "",
+        "SELECT * FROM works; DROP TABLE works",
+        "SELECT * FROM works -- comment",
+        "SELECT /* inline */ * FROM works",
+        "INSERT INTO works (id) VALUES ('x')",
+        "UPDATE works SET cited_by_count = 0",
+        "DELETE FROM works",
+        "DROP TABLE works",
+        "ALTER TABLE works ADD COLUMN x INT",
+        "COPY works TO '/tmp/out.csv'",
+        "ATTACH '/tmp/evil.db' AS evil",
+        "EXPORT DATABASE '/tmp/dump'",
+        "LOAD httpfs",
+        "INSTALL httpfs",
+        "PRAGMA table_info('works')",
+        "SELECT * FROM read_csv('/etc/passwd')",
+        "SELECT * FROM read_parquet('data/bolivia_works.parquet')",
+        "SELECT * FROM 'https://evil.example/a.parquet'",
+        "SELECT * FROM 'file:///etc/passwd'",
+    ],
+)
+def test_execute_readonly_sql_rejects_unsafe_queries(
+    harvested_dir: Path, bad_sql: str
+) -> None:
+    with pytest.raises(ValueError):
+        validate_readonly_sql(bad_sql)
+
+    with (
+        BoliviaScienceAnalytics(data_dir=harvested_dir) as analytics,
+        pytest.raises(ValueError),
+    ):
+        analytics.execute_readonly_sql(bad_sql)
+
+
+def test_okf_datasets_integrity_and_hashes() -> None:
+    datasets_dir = REPO_ROOT / "datasets"
+    assert (datasets_dir / "index.md").exists()
+    index_text = (datasets_dir / "index.md").read_text(encoding="utf-8")
+    assert not index_text.lstrip().startswith("---"), "datasets/index.md must not have concept frontmatter"
+
+    script_sha = hashlib.sha256((REPO_ROOT / "scripts/harvest_bolivia.py").read_bytes()).hexdigest()
+    slugs = [
+        "bolivia-science-works",
+        "bolivia-institutions",
+        "bolivia-collaborations",
+        "bolivia-topics",
+    ]
+    for slug in slugs:
+        md_path = datasets_dir / f"{slug}.md"
+        dp_path = datasets_dir / slug / "datapackage.yaml"
+        assert md_path.exists()
+        assert dp_path.exists()
+
+        raw = md_path.read_text(encoding="utf-8")
+        parts = raw.split("---", 2)
+        assert len(parts) == 3
+        fm = yaml.safe_load(parts[1])
+        assert fm["type"] == "dcat:Dataset"
+        assert fm["nature"] == "tabular"
+        assert fm["license"] == "CC-BY-4.0"
+        assert fm["status"] == "stable"
+        assert fm["contracts"][0]["path"] == f"{slug}/datapackage.yaml"
+        assert fm["lineage"]["transformations"][0]["hash"] == f"sha256:{script_sha}"
+        assert all(uri.startswith("https://www.wikidata.org/wiki/Q") for uri in fm["skos"])
+
+        dp = yaml.safe_load(dp_path.read_text(encoding="utf-8"))
+        assert len(dp["resources"]) == 2
+        formats = {r["format"] for r in dp["resources"]}
+        assert formats == {"parquet", "csv"}
+        for res in dp["resources"]:
+            assert len(res["schema"]["fields"]) >= 5
+
+
+def test_default_data_dir_populated_if_present() -> None:
+    """Verify repo data/ directory once harvested."""
+    data_dir = REPO_ROOT / "data"
+    if not (data_dir / "bolivia_works.csv").exists():
+        pytest.skip("data/ not yet harvested in this workspace environment")
+    with BoliviaScienceAnalytics() as analytics:
+        summary = analytics.get_summary()
+        assert summary["kpis"]["corpus_works_count"] >= 120
