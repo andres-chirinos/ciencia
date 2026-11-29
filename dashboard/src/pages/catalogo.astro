@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Catálogo" active="catalogo">
+  <header class="page-header">
+    <h1>Catálogo</h1>
+    <p class="page-lead">Nodos semánticos Open Knowledge Format (OKF v0.4.1), contratos ejecutables, grafo interactivo y configuración MCP.</p>
+  </header>
+
+  <section class="section-block">
+    <div class="section-head">
+      <h2>Grafo semántico</h2>
+      <a href="/viz.html" target="_blank" rel="noopener noreferrer" class="mono-meta">Abrir grafo</a>
+    </div>
+    <div id="viz-wrap" class="viz-frame-wrap">
+      <iframe src="/viz.html" title="Grafo OKF" class="viz-frame"></iframe>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="section-head">
+      <h2>Conectores OKF</h2>
+      <span id="conn-count" class="mono-meta">—</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Conector</th>
+            <th>Tipo</th>
+            <th>Licencia</th>
+            <th>SKOS</th>
+            <th>Contratos</th>
+          </tr>
+        </thead>
+        <tbody id="okf-connectors-tbody">
+          <tr><td colspan="5" class="empty-note">Cargando conectores…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="section-head">
+      <h2>Conjuntos OKF</h2>
+      <span id="ds-count" class="mono-meta">—</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Conjunto</th>
+            <th>Tipo</th>
+            <th>Licencia</th>
+            <th>SKOS</th>
+            <th>Contratos</th>
+          </tr>
+        </thead>
+        <tbody id="okf-datasets-tbody">
+          <tr><td colspan="5" class="empty-note">Cargando datasets…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="section-head">
+      <h2>Acceso MCP</h2>
+      <button type="button" class="btn-mono" id="copy-mcp-btn">Copiar</button>
+    </div>
+    <pre style="margin-bottom: 1rem;"><code>okf validate .
+okf audit .
+okf exec connectors/federated-search.md -param query="litio bolivia" -param offline=true
+okf serve -bundle . -port 8080
+PYTHONPATH=src python3 -m biblio_okf.mcp_server --transport stdio</code></pre>
+    <pre id="mcp-json-pre"><code>Cargando mcp_config.example.json…</code></pre>
+  </section>
+</BaseLayout>
+
+<script>
+  import { esc, safeHttpUrl } from '../lib/ojs';
+
+  function renderNodes(tbodyId: string, countId: string, nodes: Array<Record<string, any>>) {
+    const tbody = document.getElementById(tbodyId);
+    const countEl = document.getElementById(countId);
+    if (countEl) countEl.textContent = `${nodes.length} nodos`;
+    if (!tbody) return;
+    if (!nodes.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-note">Disponible en modo servidor API.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = nodes.map((n) => {
+      const skosVal = Array.isArray(n.skos) ? n.skos[0] : n.skos;
+      const skosUrl = safeHttpUrl(skosVal);
+      const contracts = Array.isArray(n.contracts) && n.contracts.length ? n.contracts.join(', ') : '—';
+      return `
+        <tr>
+          <td><strong>${esc(n.title || n.slug)}</strong><br /><span class="mono-meta">${esc(n.path || n.slug)}</span></td>
+          <td class="mono-meta">${esc(n.type)}</td>
+          <td class="mono-meta">${esc(n.license || 'CC-BY-4.0')}</td>
+          <td class="mono-meta">${skosUrl ? `<a href="${esc(skosUrl)}" target="_blank" rel="noopener noreferrer">${esc(skosUrl.split('/').pop())}</a>` : '—'}</td>
+          <td class="mono-meta">${esc(contracts)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function initCatalog() {
+    const mcpPre = document.getElementById('mcp-json-pre');
+    try {
+      const res = await fetch('/api/okf/catalog');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const cat = await res.json();
+      if (cat.viz_available === false) {
+        const vizWrap = document.getElementById('viz-wrap');
+        if (vizWrap) vizWrap.innerHTML = '<p class="empty-note" style="padding:1rem;">viz.html no generado.</p>';
+      }
+      renderNodes('okf-connectors-tbody', 'conn-count', cat.connectors || []);
+      renderNodes('okf-datasets-tbody', 'ds-count', cat.datasets || []);
+      if (mcpPre) {
+        mcpPre.textContent = cat.mcp_config ? JSON.stringify(cat.mcp_config, null, 2) : 'mcp_config.example.json no disponible.';
+      }
+    } catch {
+      renderNodes('okf-connectors-tbody', 'conn-count', []);
+      renderNodes('okf-datasets-tbody', 'ds-count', []);
+      if (mcpPre) mcpPre.textContent = 'Ejecute python3 dashboard/server.py para inspeccionar el catálogo OKF.';
+    }
+
+    const copyBtn = document.getElementById('copy-mcp-btn');
+    copyBtn?.addEventListener('click', async () => {
+      if (!mcpPre) return;
+      try {
+        await navigator.clipboard.writeText(mcpPre.textContent || '');
+        copyBtn.textContent = 'Copiado';
+        setTimeout(() => { copyBtn.textContent = 'Copiar'; }, 1600);
+      } catch {
+        copyBtn.textContent = 'Error';
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initCatalog);
+</script>

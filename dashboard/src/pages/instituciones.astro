@@ -1,0 +1,196 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OjsCell from '../components/OjsCell.astro';
+
+const institutionsCode = `const q = String(state.q || "").trim().toLowerCase();
+const dept = String(state.department || "");
+const sortBy = String(state.sortBy || "works_count");
+
+let rows = (summary.institutions || []).slice();
+if (dept) rows = rows.filter((r) => String(r.department || "") === dept);
+if (q) {
+  rows = rows.filter((r) =>
+    String(r.name || "").toLowerCase().includes(q) ||
+    String(r.short_name || "").toLowerCase().includes(q) ||
+    String(r.department || "").toLowerCase().includes(q)
+  );
+}
+rows.sort((a, b) => Number(b[sortBy] || 0) - Number(a[sortBy] || 0));
+const topRows = rows.slice(0, 15).map((r) => ({
+  label: r.short_name ? \`\${r.short_name} (\${r.department})\` : r.name,
+  name: r.name,
+  works: Number(r.works_count || 0),
+  oa_rate: Number(r.oa_rate || 0),
+  value: Number(r[sortBy] || 0)
+}));
+
+if (!topRows.length) {
+  const p = document.createElement("p");
+  p.className = "empty-note";
+  p.textContent = "Sin instituciones para el filtro aplicado.";
+  return p;
+}
+
+return Plot.plot({
+  height: Math.max(200, topRows.length * 26 + 44),
+  marginLeft: 205,
+  marginRight: 44,
+  style: { background: "transparent", color: "var(--color-text)", fontFamily: "var(--font-sans)" },
+  x: { label: sortBy === "oa_rate" ? "Acceso abierto (%)" : sortBy === "avg_citations" ? "Citas promedio" : "Cantidad", grid: true },
+  y: { label: null },
+  marks: [
+    Plot.barX(topRows, {
+      y: "label",
+      x: "value",
+      sort: { y: "-x" },
+      fill: "var(--color-primary)",
+      tip: true,
+      title: (d) => \`\${d.name} · \${d.works} obras · \${d.oa_rate.toFixed(1)}% OA\`
+    }),
+    Plot.ruleX([0])
+  ]
+});`;
+---
+
+<BaseLayout title="Instituciones" active="instituciones">
+  <header class="page-header">
+    <h1>Instituciones</h1>
+    <p class="page-lead">Universidades e institutos bolivianos con identificadores ROR, volumen de producción, citación y tasa de acceso abierto.</p>
+  </header>
+
+  <div class="toolbar">
+    <label class="field-label" for="inst-q">Buscar</label>
+    <input id="inst-q" type="search" class="input" placeholder="UMSA, UMSS, UAGRM, UCB…" />
+
+    <label class="field-label" for="inst-dept">Departamento</label>
+    <select id="inst-dept" class="select">
+      <option value="">Todos</option>
+    </select>
+
+    <label class="field-label" for="inst-sort">Ordenar</label>
+    <select id="inst-sort" class="select">
+      <option value="works_count">Publicaciones</option>
+      <option value="cited_by_count">Citaciones</option>
+      <option value="avg_citations">Citas promedio</option>
+      <option value="oa_rate">Acceso abierto</option>
+    </select>
+  </div>
+
+  <OjsCell id="institutions" title="Instituciones" code={institutionsCode} />
+
+  <section class="section-block">
+    <div class="section-head">
+      <h2>Tabla analítica</h2>
+      <span id="inst-summary-count" class="mono-meta">—</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Institución</th>
+            <th>Departamento</th>
+            <th class="num">Obras</th>
+            <th class="num">Citas</th>
+            <th class="num">Prom.</th>
+            <th class="num">OA %</th>
+            <th>ROR</th>
+          </tr>
+        </thead>
+        <tbody id="inst-tbody">
+          <tr><td colspan="8" class="empty-note">Cargando instituciones…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { esc, fmtNum, fmtPct, loadSummaryData, safeHttpUrl, updateOjsCell } from '../lib/ojs';
+
+  let allInstitutions: Array<Record<string, any>> = [];
+
+  function renderTable() {
+    const q = (document.getElementById('inst-q') as HTMLInputElement | null)?.value.trim().toLowerCase() || '';
+    const dept = (document.getElementById('inst-dept') as HTMLSelectElement | null)?.value || '';
+    const sortBy = (document.getElementById('inst-sort') as HTMLSelectElement | null)?.value || 'works_count';
+
+    let rows = allInstitutions.slice();
+    if (dept) rows = rows.filter((r) => String(r.department || '') === dept);
+    if (q) {
+      rows = rows.filter((r) =>
+        String(r.name || '').toLowerCase().includes(q) ||
+        String(r.short_name || '').toLowerCase().includes(q) ||
+        String(r.department || '').toLowerCase().includes(q)
+      );
+    }
+    rows.sort((a, b) => Number(b[sortBy] || 0) - Number(a[sortBy] || 0));
+
+    const countEl = document.getElementById('inst-summary-count');
+    if (countEl) countEl.textContent = `${rows.length} instituciones`;
+
+    const tbody = document.getElementById('inst-tbody');
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-note">Sin resultados.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map((r, i) => {
+      const rorUrl = safeHttpUrl(r.ror_id);
+      const rorCode = r.ror_id ? String(r.ror_id).replace(/^https?:\/\/ror\.org\//, '') : '—';
+      const label = r.short_name ? `${r.short_name} — ${r.name}` : r.name;
+      return `
+        <tr>
+          <td class="mono-meta">${i + 1}</td>
+          <td>${esc(label)}</td>
+          <td class="mono-meta">${esc(r.department || 'Bolivia')}</td>
+          <td class="num mono-meta">${fmtNum(r.works_count)}</td>
+          <td class="num mono-meta">${fmtNum(r.cited_by_count)}</td>
+          <td class="num mono-meta">${Number(r.avg_citations || 0).toFixed(1)}</td>
+          <td class="num mono-meta">${fmtPct(r.oa_rate || 0)}</td>
+          <td class="mono-meta">${rorUrl ? `<a href="${esc(rorUrl)}" target="_blank" rel="noopener noreferrer">${esc(rorCode)}</a>` : '—'}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function initInstitutions() {
+    const { mode, data } = await loadSummaryData();
+    allInstitutions = data.institutions || [];
+    if (mode === 'api') {
+      try {
+        const res = await fetch('/api/institutions?limit=100');
+        if (res.ok) {
+          const payload = await res.json();
+          if (Array.isArray(payload.institutions) && payload.institutions.length) {
+            allInstitutions = payload.institutions;
+          }
+        }
+      } catch {
+        // Usar snapshot
+      }
+    }
+
+    const deptSel = document.getElementById('inst-dept') as HTMLSelectElement | null;
+    if (deptSel) {
+      const depts = Array.from(new Set(allInstitutions.map((r) => r.department).filter(Boolean))).sort();
+      deptSel.innerHTML = '<option value="">Todos</option>' + depts.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+    }
+
+    const sync = () => {
+      const q = (document.getElementById('inst-q') as HTMLInputElement | null)?.value || '';
+      const department = (document.getElementById('inst-dept') as HTMLSelectElement | null)?.value || '';
+      const sortBy = (document.getElementById('inst-sort') as HTMLSelectElement | null)?.value || 'works_count';
+      updateOjsCell('institutions', { q, department, sortBy });
+      renderTable();
+    };
+
+    document.getElementById('inst-q')?.addEventListener('input', sync);
+    document.getElementById('inst-dept')?.addEventListener('change', sync);
+    document.getElementById('inst-sort')?.addEventListener('change', sync);
+    renderTable();
+  }
+
+  document.addEventListener('DOMContentLoaded', initInstitutions);
+</script>

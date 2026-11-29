@@ -1,0 +1,24 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  code: string;
+}
+
+const { id, title, code } = Astro.props;
+const b64Code = Buffer.from(code, 'utf-8').toString('base64');
+---
+
+<section class="ojs-block" data-ojs-cell="true" data-ojs-id={id} data-ojs-code={b64Code}>
+  <div class="ojs-head">
+    <h2>{title}</h2>
+    <div class="ojs-controls">
+      <slot name="controls" />
+      <button type="button" class="btn-mono ojs-toggle-code">Código</button>
+    </div>
+  </div>
+  <div class="ojs-output">
+    <p class="empty-note">Cargando gráfico…</p>
+  </div>
+  <pre class="ojs-source" hidden><code>{code}</code></pre>
+</section>

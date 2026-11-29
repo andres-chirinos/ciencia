@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OjsCell from '../components/OjsCell.astro';
+
+const countriesCode = `const rows = (summary.collaborations || []).slice(0, 15);
+if (!rows.length) {
+  const p = document.createElement("p");
+  p.className = "empty-note";
+  p.textContent = "Sin datos de colaboración.";
+  return p;
+}
+return Plot.plot({
+  height: 340,
+  marginLeft: 140,
+  marginRight: 40,
+  style: { background: "transparent", color: "var(--color-text)", fontFamily: "var(--font-sans)" },
+  x: { label: "Coautorías", grid: true },
+  y: { label: null },
+  color: { legend: true },
+  marks: [
+    Plot.barX(rows, {
+      y: "country_name",
+      x: "shared_works_count",
+      fill: "region",
+      sort: { y: "-x" },
+      tip: true,
+      title: (d) => \`\${d.country_name} (\${d.region}): \${d.shared_works_count} coautorías · \${Number(d.avg_citations || 0).toFixed(1)} citas prom.\`
+    }),
+    Plot.ruleX([0])
+  ]
+});`;
+
+const regionsCode = `const rows = summary.collaborations || [];
+if (!rows.length) {
+  const p = document.createElement("p");
+  p.className = "empty-note";
+  p.textContent = "Sin datos regionales.";
+  return p;
+}
+const rolled = Array.from(
+  d3.rollup(rows, (v) => d3.sum(v, (d) => Number(d.shared_works_count || 0)), (d) => d.region || "Otros"),
+  ([region, works]) => ({ region, works })
+).sort((a, b) => b.works - a.works);
+
+return Plot.plot({
+  height: 340,
+  marginLeft: 185,
+  marginRight: 40,
+  style: { background: "transparent", color: "var(--color-text)", fontFamily: "var(--font-sans)" },
+  x: { label: "Coautorías por región", grid: true },
+  y: { label: null },
+  marks: [
+    Plot.barX(rolled, {
+      y: "region",
+      x: "works",
+      sort: { y: "-x" },
+      fill: "var(--color-accent)",
+      tip: true,
+      title: (d) => \`\${d.region}: \${d.works} coautorías\`
+    }),
+    Plot.ruleX([0])
+  ]
+});`;
+---
+
+<BaseLayout title="Colaboración" active="colaboracion">
+  <header class="page-header">
+    <h1>Colaboración</h1>
+    <p class="page-lead">Redes de coautoría científica internacional con instituciones bolivianas por país socio, región e impacto bibliométrico.</p>
+  </header>
+
+  <div class="grid-2">
+    <OjsCell id="collab-countries" title="Colaboración" code={countriesCode} />
+    <OjsCell id="collab-regions" title="Regiones" code={regionsCode} />
+  </div>
+
+  <section class="section-block">
+    <div class="section-head">
+      <h2>Socios externos</h2>
+      <span id="collab-count" class="mono-meta">—</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>País</th>
+            <th>Código</th>
+            <th>Región</th>
+            <th class="num">Coautorías</th>
+            <th class="num">Citas</th>
+            <th class="num">Prom.</th>
+            <th class="num">OA %</th>
+          </tr>
+        </thead>
+        <tbody id="collab-tbody">
+          <tr><td colspan="7" class="empty-note">Cargando colaboradores…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { esc, fmtNum, fmtPct, loadSummaryData } from '../lib/ojs';
+
+  async function initCollab() {
+    const { mode, data } = await loadSummaryData();
+    let rows = data.collaborations || [];
+    if (mode === 'api') {
+      try {
+        const res = await fetch('/api/collaborations?limit=50');
+        if (res.ok) {
+          const payload = await res.json();
+          if (Array.isArray(payload.collaborations) && payload.collaborations.length) {
+            rows = payload.collaborations;
+          }
+        }
+      } catch {
+        // Usar snapshot
+      }
+    }
+
+    const countEl = document.getElementById('collab-count');
+    if (countEl) countEl.textContent = `${rows.length} países`;
+
+    const tbody = document.getElementById('collab-tbody');
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-note">Sin datos.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map((c) => `
+      <tr>
+        <td>${esc(c.country_name)}</td>
+        <td class="mono-meta">${esc(c.country_code)}</td>
+        <td class="mono-meta">${esc(c.region)}</td>
+        <td class="num mono-meta">${fmtNum(c.shared_works_count)}</td>
+        <td class="num mono-meta">${fmtNum(c.cited_by_count)}</td>
+        <td class="num mono-meta">${Number(c.avg_citations || 0).toFixed(1)}</td>
+        <td class="num mono-meta">${fmtPct(c.oa_rate || 0)}</td>
+      </tr>
+    `).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', initCollab);
+</script>

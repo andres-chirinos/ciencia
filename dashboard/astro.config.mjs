@@ -1,0 +1,14 @@
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  output: 'static',
+  base: '/',
+  build: {
+    format: 'directory',
+  },
+  vite: {
+    resolve: {
+      preserveSymlinks: true,
+    },
+  },
+});

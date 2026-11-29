@@ -1,0 +1,22 @@
+{
+  "name": "ciencia-bolivia-dashboard",
+  "version": "0.1.0",
+  "description": "Observatorio minimalista Astro + OJS de Ciencia Abierta en Bolivia",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4321",
+    "build": "astro build",
+    "build:okf": "astro build && rm -rf node_modules",
+    "preview": "astro preview --host 127.0.0.1 --port 4321"
+  },
+  "dependencies": {
+    "@observablehq/plot": "^0.6.17",
+    "astro": "^5.4.2",
+    "d3": "^7.9.0",
+    "js-yaml": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2"
+  }
+}

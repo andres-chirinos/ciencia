@@ -1,0 +1,504 @@
+"""FastAPI TestClient tests for Ciencia Bolivia (Astro 5 + Observable JS + FastAPI API)."""
+
+from __future__ import annotations
+
+import csv
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SRC_DIR = REPO_ROOT / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from dashboard.server import create_app
+
+ASTRO_PAGE_PATHS = ("/", "/instituciones", "/colaboracion", "/buscador", "/catalogo")
+
+
+def _write_csv(path: Path, fieldnames: list[str], rows: list[dict[str, object]]) -> None:
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _strip_tags(fragment: str) -> str:
+    return re.sub(r"<[^>]+>", " ", fragment).strip()
+
+
+@pytest.fixture()
+def dashboard_client(tmp_path: Path) -> TestClient:
+    """Create a FastAPI TestClient backed by a deterministic temporary bundle & data dir."""
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+
+    _write_csv(
+        data_dir / "bolivia_works.csv",
+        [
+            "work_id",
+            "title",
+            "abstract",
+            "authors",
+            "institutions",
+            "primary_institution",
+            "countries",
+            "year",
+            "publication_date",
+            "venue",
+            "primary_topic",
+            "topics",
+            "is_open_access",
+            "oa_url",
+            "doi",
+            "source",
+            "sources",
+            "cited_by_count",
+        ],
+        [
+            {
+                "work_id": "W1",
+                "title": "Extracción sostenible de litio en el Salar de Uyuni",
+                "abstract": "Evaluación hidrogeoquímica en Potosí, Bolivia.",
+                "authors": "M. Quispe; A. Mamani",
+                "institutions": "Universidad Mayor de San Andrés",
+                "primary_institution": "Universidad Mayor de San Andrés",
+                "countries": "BO;FR",
+                "year": 2024,
+                "publication_date": "2024-05-10",
+                "venue": "Journal of Cleaner Production",
+                "primary_topic": "Ciencias de la Tierra y Ambiente/Litio",
+                "topics": "Ciencias de la Tierra y Ambiente/Litio;Química",
+                "is_open_access": True,
+                "oa_url": "https://example.org/litio.pdf",
+                "doi": "10.1016/j.bo.2024.001",
+                "source": "openalex",
+                "sources": "openalex;crossref",
+                "cited_by_count": 28,
+            },
+            {
+                "work_id": "W2",
+                "title": "Vigilancia epidemiológica de Chagas en Cochabamba",
+                "abstract": "Estudio clínico en valles interandinos de Bolivia.",
+                "authors": "C. Rojas",
+                "institutions": "Universidad Mayor de San Simón",
+                "primary_institution": "Universidad Mayor de San Simón",
+                "countries": "BO;ES",
+                "year": 2022,
+                "publication_date": "2022-08-14",
+                "venue": "PLOS Neglected Tropical Diseases",
+                "primary_topic": "Medicina y Salud Pública",
+                "topics": "Medicina y Salud Pública",
+                "is_open_access": False,
+                "oa_url": "",
+                "doi": "10.1371/journal.pone.2022.002",
+                "source": "europepmc",
+                "sources": "europepmc;openalex",
+                "cited_by_count": 15,
+            },
+        ],
+    )
+
+    _write_csv(
+        data_dir / "bolivia_institutions.csv",
+        [
+            "institution_id",
+            "name",
+            "short_name",
+            "ror_id",
+            "city",
+            "department",
+            "country_code",
+            "institution_type",
+            "works_count",
+            "oa_works_count",
+            "oa_rate",
+            "cited_by_count",
+            "avg_citations",
+            "h_index_est",
+            "top_discipline",
+            "rank",
+        ],
+        [
+            {
+                "institution_id": "I1",
+                "name": "Universidad Mayor de San Andrés",
+                "short_name": "UMSA",
+                "ror_id": "https://ror.org/012345678",
+                "city": "La Paz",
+                "department": "La Paz",
+                "country_code": "BO",
+                "institution_type": "education",
+                "works_count": 4200,
+                "oa_works_count": 2850,
+                "oa_rate": 67.86,
+                "cited_by_count": 58000,
+                "avg_citations": 13.81,
+                "h_index_est": 82,
+                "top_discipline": "Medicina y Salud Pública",
+                "rank": 1,
+            },
+            {
+                "institution_id": "I2",
+                "name": "Universidad Mayor de San Simón",
+                "short_name": "UMSS",
+                "ror_id": "https://ror.org/098765432",
+                "city": "Cochabamba",
+                "department": "Cochabamba",
+                "country_code": "BO",
+                "institution_type": "education",
+                "works_count": 2950,
+                "oa_works_count": 2100,
+                "oa_rate": 71.19,
+                "cited_by_count": 37400,
+                "avg_citations": 12.68,
+                "h_index_est": 69,
+                "top_discipline": "Ciencias Agrícolas y Biológicas",
+                "rank": 2,
+            },
+        ],
+    )
+
+    _write_csv(
+        data_dir / "bolivia_collaborations.csv",
+        [
+            "country_code",
+            "country_name",
+            "region",
+            "shared_works_count",
+            "oa_shared_works_count",
+            "oa_rate",
+            "cited_by_count",
+            "avg_citations",
+            "share_of_intl_pct",
+            "top_shared_discipline",
+        ],
+        [
+            {
+                "country_code": "US",
+                "country_name": "Estados Unidos",
+                "region": "América del Norte",
+                "shared_works_count": 3840,
+                "oa_shared_works_count": 2553,
+                "oa_rate": 66.48,
+                "cited_by_count": 94464,
+                "avg_citations": 24.6,
+                "share_of_intl_pct": 18.5,
+                "top_shared_discipline": "Medicina y Salud Pública",
+            },
+            {
+                "country_code": "BR",
+                "country_name": "Brasil",
+                "region": "América Latina y Caribe",
+                "shared_works_count": 3120,
+                "oa_shared_works_count": 2250,
+                "oa_rate": 72.12,
+                "cited_by_count": 51168,
+                "avg_citations": 16.4,
+                "share_of_intl_pct": 15.0,
+                "top_shared_discipline": "Ciencias Agrícolas y Biológicas",
+            },
+        ],
+    )
+
+    _write_csv(
+        data_dir / "bolivia_topics.csv",
+        [
+            "topic_id",
+            "topic_name",
+            "field_name",
+            "works_count",
+            "oa_works_count",
+            "oa_rate",
+            "cited_by_count",
+            "avg_citations",
+            "share_pct",
+            "growth_2015_2025_pct",
+        ],
+        [
+            {
+                "topic_id": "T1001",
+                "topic_name": "Medicina y Salud Pública",
+                "field_name": "Health Sciences",
+                "works_count": 4100,
+                "oa_works_count": 2860,
+                "oa_rate": 69.76,
+                "cited_by_count": 67240,
+                "avg_citations": 16.4,
+                "share_pct": 35.0,
+                "growth_2015_2025_pct": 112.5,
+            }
+        ],
+    )
+
+    _write_csv(
+        data_dir / "bolivia_annual.csv",
+        ["year", "works_count", "oa_works_count", "oa_rate", "cited_by_count", "intl_collab_works"],
+        [
+            {"year": 2020, "works_count": 1200, "oa_works_count": 820, "oa_rate": 68.33, "cited_by_count": 15200, "intl_collab_works": 760},
+            {"year": 2024, "works_count": 1580, "oa_works_count": 1140, "oa_rate": 72.15, "cited_by_count": 9800, "intl_collab_works": 1020},
+        ],
+    )
+
+    summary_snapshot = {
+        "kpis": {
+            "total_works": 2780,
+            "total_oa_works": 1960,
+            "oa_rate": 70.5,
+            "total_citations": 25000,
+            "avg_citations": 8.99,
+            "active_institutions": 2,
+            "partner_countries": 2,
+        },
+        "annual_trends": [
+            {"year": 2020, "works_count": 1200, "oa_works_count": 820, "oa_rate": 68.33, "cited_by_count": 15200},
+            {"year": 2024, "works_count": 1580, "oa_works_count": 1140, "oa_rate": 72.15, "cited_by_count": 9800},
+        ],
+        "institutions": [],
+        "collaborations": [],
+        "topics": [],
+        "recent_works": [],
+        "sources_coverage": [{"source": "openalex", "indexed_works": 2, "primary_works": 1, "share_pct": 100.0}],
+        "provenance": {"data_mode": "baseline_curated", "generated_at": "2026-11-29T16:00:00Z"},
+    }
+    (data_dir / "dashboard_summary.json").write_text(json.dumps(summary_snapshot), encoding="utf-8")
+
+    (tmp_path / "llms.txt").write_text("# Catalog\n- OpenAlex\n", encoding="utf-8")
+    (tmp_path / "viz.html").write_text("<html><body>OKF Graph</body></html>", encoding="utf-8")
+    (tmp_path / "mcp_config.example.json").write_text('{"mcpServers": {}}', encoding="utf-8")
+    conn_dir = tmp_path / "connectors"
+    conn_dir.mkdir()
+    (conn_dir / "index.md").write_text("# Connectors\n", encoding="utf-8")
+    (conn_dir / "openalex.md").write_text(
+        "---\ntype: dcat:DataService\ntitle: Conector OpenAlex\nlicense: CC-BY-4.0\nskos: https://www.wikidata.org/wiki/Q107507571\ntags:\n  - secret-tag\ncontracts:\n  - type: okf-cli\n---\n# OpenAlex\n",
+        encoding="utf-8",
+    )
+    ds_dir = tmp_path / "datasets"
+    ds_dir.mkdir()
+    (ds_dir / "index.md").write_text("# Datasets\n", encoding="utf-8")
+    (ds_dir / "bolivia-science-works.md").write_text(
+        "---\ntype: dcat:Dataset\ntitle: Bolivia Science Works\nlicense: CC-BY-4.0\nskos: https://www.wikidata.org/wiki/Q591041\ntags:\n  - bolivia\n---\n# Works\n",
+        encoding="utf-8",
+    )
+
+    dash_link = tmp_path / "dashboard"
+    dash_link.symlink_to(REPO_ROOT / "dashboard")
+
+    app = create_app(data_dir=data_dir, repo_root=tmp_path)
+    return TestClient(app)
+
+
+def test_astro_pages_and_assets_served(dashboard_client: TestClient) -> None:
+    asset_urls: set[str] = set()
+
+    for route in ASTRO_PAGE_PATHS:
+        resp = dashboard_client.get(route)
+        assert resp.status_code == 200, f"Route {route} failed"
+        html = resp.text
+        assert "Ciencia Bolivia" in html
+
+        # Zero badge/tag/pill UI classes
+        assert re.search(r'\bclass="[^"]*\b(badge|tag|pill)\b', html) is None
+
+        # Every heading, nav link, and KPI label must stay 1-2 words max
+        for tag in ("h1", "h2", "h3"):
+            for match in re.findall(rf"<{tag}[^>]*>(.*?)</{tag}>", html, flags=re.DOTALL):
+                words = _strip_tags(match).split()
+                assert 1 <= len(words) <= 2, f"{route} <{tag}> exceeded 2 words: {words}"
+
+        for match in re.findall(r'class="nav-link[^"]*"[^>]*>(.*?)</a>', html, flags=re.DOTALL):
+            words = _strip_tags(match).split()
+            assert 1 <= len(words) <= 2, f"{route} nav-link exceeded 2 words: {words}"
+
+        for match in re.findall(r'class="kpi-label[^"]*"[^>]*>(.*?)</span>', html, flags=re.DOTALL):
+            words = _strip_tags(match).split()
+            assert 1 <= len(words) <= 2, f"{route} kpi-label exceeded 2 words: {words}"
+
+        for asset in re.findall(r'/_astro/[A-Za-z0-9._-]+', html):
+            asset_urls.add(asset)
+
+    assert len(asset_urls) >= 5
+    for asset in sorted(asset_urls):
+        r_asset = dashboard_client.get(asset)
+        assert r_asset.status_code == 200, f"Missing Astro asset {asset}"
+        assert len(r_asset.text) > 0
+        if asset.endswith(".css"):
+            assert "linear-gradient" not in r_asset.text
+            assert "box-shadow" not in r_asset.text
+
+    # OJS interactive cells present on chart pages
+    assert 'data-ojs-cell="true"' in dashboard_client.get("/").text
+    assert 'data-ojs-cell="true"' in dashboard_client.get("/instituciones").text
+    assert 'data-ojs-cell="true"' in dashboard_client.get("/colaboracion").text
+
+    # Buscador must include Google and Google Académico buttons and unchecked offline mode by default
+    buscador_html = dashboard_client.get("/buscador").text
+    assert 'id="fed-google"' in buscador_html
+    assert 'id="fed-scholar"' in buscador_html
+    assert "Google Académico" in buscador_html
+    assert 'id="fed-offline" type="checkbox">' in buscador_html or 'id="fed-offline" type="checkbox"/>' in buscador_html
+
+    # Built JS assets (entrypoints + imported shared chunks like ojs.*.js) must include
+    # Google, Google Académico, canonical OpenAlex URL, and DOI normalization
+    js_texts: list[str] = []
+    extra_chunks: set[str] = set()
+    for asset in sorted(asset_urls):
+        if asset.endswith(".js"):
+            txt = dashboard_client.get(asset).text
+            js_texts.append(txt)
+            for chunk in re.findall(r'\./([A-Za-z0-9._-]+\.js)', txt):
+                extra_chunks.add(f"/_astro/{chunk}")
+    for chunk_url in sorted(extra_chunks - asset_urls):
+        r_chunk = dashboard_client.get(chunk_url)
+        assert r_chunk.status_code == 200, f"Missing imported chunk {chunk_url}"
+        js_texts.append(r_chunk.text)
+
+    js_bundle = "\n".join(js_texts)
+    assert "https://www.google.com/search?q=" in js_bundle
+    assert "https://scholar.google.com/scholar?q=" in js_bundle
+    assert "https://openalex.org/" in js_bundle
+    assert "https://doi.org/" in js_bundle
+    assert "Google Académico" in js_bundle
+    assert "openalex.org/works/W" not in js_bundle
+
+    r_viz = dashboard_client.get("/viz.html")
+    assert r_viz.status_code == 200
+    assert "OKF Graph" in r_viz.text
+
+    r_data = dashboard_client.get("/data/dashboard_summary.json")
+    assert r_data.status_code == 200
+    assert r_data.json()["kpis"]["total_works"] == 2780
+
+    # Path traversal blocked
+    assert dashboard_client.get("/data/../llms.txt").status_code in {403, 404}
+    assert dashboard_client.get("/_astro/../server.py").status_code in {403, 404}
+
+
+def test_health_and_summary_schema(dashboard_client: TestClient) -> None:
+    health = dashboard_client.get("/api/health")
+    assert health.status_code == 200
+    h_json = health.json()
+    assert h_json["status"] == "ok"
+    assert h_json["astro_built"] is True
+    assert h_json["data_available"] is True
+    assert h_json["viz_available"] is True
+    assert set(h_json["sources"]) == {
+        "openalex",
+        "arxiv",
+        "crossref",
+        "semantic_scholar",
+        "europepmc",
+        "scielo",
+        "orcid",
+    }
+
+    summary = dashboard_client.get("/api/summary")
+    assert summary.status_code == 200
+    s_json = summary.json()
+    for key in (
+        "kpis",
+        "annual_trends",
+        "institutions",
+        "collaborations",
+        "topics",
+        "recent_works",
+        "sources_coverage",
+        "provenance",
+    ):
+        assert key in s_json
+
+
+def test_analytics_endpoints_and_filters(dashboard_client: TestClient) -> None:
+    r_inst = dashboard_client.get("/api/institutions?limit=10&sort_by=works_count&department=La%20Paz&q=UMSA")
+    assert r_inst.status_code == 200
+    inst_data = r_inst.json()
+    assert inst_data["total"] == 1
+    assert inst_data["institutions"][0]["short_name"] == "UMSA"
+
+    r_trends = dashboard_client.get("/api/trends?year_from=2020&year_to=2024")
+    assert r_trends.status_code == 200
+    years = [row["year"] for row in r_trends.json()["trends"]]
+    assert years == [2020, 2024]
+
+    r_collab = dashboard_client.get("/api/collaborations?limit=5")
+    assert r_collab.status_code == 200
+    assert r_collab.json()["total"] == 2
+
+    r_topics = dashboard_client.get("/api/topics?limit=5")
+    assert r_topics.status_code == 200
+    assert r_topics.json()["total"] == 1
+
+    r_works = dashboard_client.get("/api/works?q=litio&oa_only=true&limit=10")
+    assert r_works.status_code == 200
+    works_data = r_works.json()
+    assert works_data["total"] == 1
+    assert works_data["works"][0]["is_open_access"] is True
+
+
+def test_federated_search_endpoint_offline(dashboard_client: TestClient) -> None:
+    r_search = dashboard_client.get(
+        "/api/search?q=bolivia&sources=openalex,arxiv,crossref,semantic_scholar,europepmc,scielo,orcid&limit=5&offline=true"
+    )
+    assert r_search.status_code == 200
+    payload = r_search.json()
+    assert payload["query"] == "bolivia"
+    assert payload["cached"] is True
+    assert len(payload["sources_queried"]) == 7
+    assert "total_raw" in payload
+    assert "total_deduped" in payload
+    assert isinstance(payload["works"], list)
+    assert isinstance(payload["researchers"], list)
+    if payload["works"]:
+        assert "bibtex" in payload["works"][0]
+        assert "okf_markdown" in payload["works"][0]
+
+
+def test_okf_catalog_endpoint(dashboard_client: TestClient) -> None:
+    r_cat = dashboard_client.get("/api/okf/catalog")
+    assert r_cat.status_code == 200
+    cat = r_cat.json()
+    assert cat["viz_available"] is True
+    assert "OpenAlex" in cat["llms_txt"]
+    assert isinstance(cat["mcp_config"], dict)
+    assert len(cat["connectors"]) == 1
+    assert cat["connectors"][0]["slug"] == "openalex"
+    assert "tags" not in cat["connectors"][0]
+    assert len(cat["datasets"]) == 1
+    assert "tags" not in cat["datasets"][0]
+
+
+def test_invalid_queries_rejected(dashboard_client: TestClient) -> None:
+    assert dashboard_client.get("/api/search?q=").status_code == 400
+    assert dashboard_client.get("/api/search?q=litio&sources=nonexistent").status_code == 400
+    assert dashboard_client.get("/api/institutions?sort_by=drop_table").status_code == 400
+    assert dashboard_client.get("/api/trends?year_from=2025&year_to=2020").status_code == 400
+    assert dashboard_client.get("/api/works?year_from=2025&year_to=2020").status_code == 400
+
+
+def test_real_repo_bundle_and_dist() -> None:
+    """Verify the real repository data/, viz.html, and built Astro bundle work end-to-end."""
+    client = TestClient(create_app())
+    health = client.get("/api/health").json()
+    assert health["astro_built"] is True
+    assert health["data_available"] is True
+    assert health["viz_available"] is True
+
+    summary = client.get("/api/summary")
+    assert summary.status_code == 200
+    assert summary.json()["kpis"]["total_works"] > 0
+
+    catalog = client.get("/api/okf/catalog").json()
+    assert len(catalog["connectors"]) == 8
+    assert len(catalog["datasets"]) == 4
+
+    dist_summary = client.get("/data/dashboard_summary.json")
+    assert dist_summary.status_code == 200
+    assert "openalex.org/works/W" not in dist_summary.text
+    assert dist_summary.json()["kpis"]["total_works"] == summary.json()["kpis"]["total_works"]
