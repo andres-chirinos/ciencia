@@ -16,7 +16,13 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from biblio_okf.federated import ALL_SOURCES, WORK_SOURCES, FederatedSearcher
-from biblio_okf.models import Researcher, SearchResponse, utc_now_iso
+from biblio_okf.models import (
+    Researcher,
+    SearchResponse,
+    _is_http_url,
+    _sanitize_markdown_text,
+    utc_now_iso,
+)
 
 
 class _OptionalBoolAction(argparse.Action):
@@ -47,21 +53,86 @@ class _OptionalBoolAction(argparse.Action):
 
 
 def _format_researcher_okf(researcher: Researcher) -> str:
-    affs = ", ".join(researcher.affiliations) if researcher.affiliations else "N/A"
-    return (
-        f"---\n"
-        f"type: schema:Person\n"
-        f"id: {researcher.id}\n"
-        f"orcid: {researcher.orcid or ''}\n"
-        f"name: {researcher.name}\n"
-        f"source: {researcher.source}\n"
-        f"skos: https://www.wikidata.org/wiki/Q1650915\n"
-        f"---\n\n"
-        f"# {researcher.name}\n\n"
-        f"- **ORCID:** {researcher.orcid or 'N/A'}\n"
-        f"- **Affiliations:** {affs}\n"
-        f"- **URL:** {researcher.url or ''}\n"
+    """Render a Researcher profile as an OKF v0.3 + ODKN v0.4 Reference document."""
+    import yaml
+
+    clean_name = _sanitize_markdown_text(researcher.name or researcher.id).strip() or researcher.id
+    orcid_url = (
+        f"https://orcid.org/{researcher.orcid.strip()}"
+        if researcher.orcid and not researcher.orcid.strip().startswith("http")
+        else (researcher.orcid.strip() if _is_http_url(researcher.orcid) else None)
     )
+    resource_uri = (
+        (researcher.url.strip() if _is_http_url(researcher.url) else None)
+        or orcid_url
+    )
+
+    affs = ", ".join(researcher.affiliations) if researcher.affiliations else "N/A"
+    desc = f"ORCID researcher profile for {clean_name}"
+    if researcher.affiliations:
+        desc = f"{desc} ({affs})"
+
+    relations: list[dict[str, str]] = [
+        {"predicate": "skos:relatedMatch", "ref": "wd:Q1650915"},
+    ]
+    if orcid_url and _is_http_url(orcid_url):
+        relations.append({"predicate": "skos:exactMatch", "ref": orcid_url})
+    elif resource_uri and _is_http_url(resource_uri):
+        relations.append({"predicate": "skos:exactMatch", "ref": resource_uri})
+
+    sources: list[dict[str, str]] = []
+    if resource_uri and _is_http_url(resource_uri):
+        sources.append({
+            "id": "orcid",
+            "resource": resource_uri,
+            "title": f"ORCID profile: {researcher.orcid or clean_name}",
+        })
+
+    biblio_meta: dict[str, Any] = {
+        "id": researcher.id,
+        "orcid": researcher.orcid,
+        "source": researcher.source,
+        "affiliations": list(researcher.affiliations),
+        "countries": list(researcher.countries),
+        "works_count": researcher.works_count,
+        "cited_by_count": researcher.cited_by_count,
+        "topics": list(researcher.topics),
+    }
+    cleaned_biblio = {k: v for k, v in biblio_meta.items() if v is not None and v != []}
+
+    frontmatter: dict[str, Any] = {
+        "type": "Reference",
+        "title": clean_name,
+        "description": _sanitize_markdown_text(desc).replace("\n", " ").strip(),
+        "resource": resource_uri,
+        "tags": ["researcher", "orcid", "TLP:CLEAR"],
+        "status": "stable",
+        "generated": {
+            "by": "biblio-okf/0.1.0",
+            "at": utc_now_iso(),
+        },
+        "sources": sources if sources else None,
+        "x-odkn": {
+            "labels": {
+                "pref_label": clean_name,
+            },
+            "relations": relations,
+        },
+        "x-biblio": cleaned_biblio,
+    }
+    cleaned_fm = {k: v for k, v in frontmatter.items() if v is not None and v != []}
+    yaml_text = yaml.safe_dump(cleaned_fm, allow_unicode=True, sort_keys=False).strip()
+
+    orcid_display = researcher.orcid or "N/A"
+    footnote = " [^orcid]" if sources else ""
+    doc = (
+        f"---\n{yaml_text}\n---\n\n"
+        f"# {clean_name}\n\n"
+        f"- **ORCID:** {orcid_display}{footnote}\n"
+        f"- **Affiliations:** {_sanitize_markdown_text(affs)}\n"
+        f"- **URL:** {resource_uri or 'N/A'}\n"
+    )
+    return _sanitize_markdown_text(doc)
 
 
 def _render_output(response: SearchResponse, fmt: str) -> str:
@@ -69,7 +140,7 @@ def _render_output(response: SearchResponse, fmt: str) -> str:
         if response.works:
             return "\n\n".join(w.to_bibtex() for w in response.works)
         return "% No works returned"
-    if fmt == "okf":
+    if fmt in {"okf", "odkn"}:
         chunks = [w.to_okf_markdown() for w in response.works]
         chunks.extend(_format_researcher_okf(r) for r in response.researchers)
         return "\n\n".join(chunks)
@@ -96,14 +167,19 @@ def _append_provenance(tool_name: str, query: str, response: SearchResponse) -> 
 
 
 def build_parser(*, allow_sources: bool = True, tool_name: str = "biblio_cli") -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog=tool_name, description="Bibliographic OKF CLI")
+    parser = argparse.ArgumentParser(prog=tool_name, description="Bibliographic ODKN / OKF CLI")
     parser.add_argument("--query", "-q", required=True, help="Search query string")
     parser.add_argument("--limit", type=int, default=10, help="Max results (default: 10)")
     parser.add_argument("--country", default=None, help="ISO-2 country filter (e.g. BO)")
     parser.add_argument("--year-from", type=int, default=None, help="Start publication year")
     parser.add_argument("--year-to", type=int, default=None, help="End publication year")
     parser.add_argument("--open-access", action=_OptionalBoolAction, default=False, help="Open access only")
-    parser.add_argument("--format", choices=["json", "okf", "bibtex"], default="json", help="Output format")
+    parser.add_argument(
+        "--format",
+        choices=["json", "okf", "odkn", "bibtex"],
+        default="json",
+        help="Output format (json, odkn, okf, bibtex)",
+    )
     parser.add_argument("--offline", action=_OptionalBoolAction, default=False, help="Use offline cache/seed")
     if allow_sources:
         parser.add_argument(

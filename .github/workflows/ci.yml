@@ -30,7 +30,14 @@ jobs:
           python3 -m pip install --no-cache-dir -e ".[dev]"
 
       - name: Run Ruff lint
-        run: ruff check src scripts tests dashboard/server.py
+        run: ruff check src scripts tests dashboard/server.py attesters
+
+      - name: Validate ODKN v0.4 / OKF v0.3 bundle
+        run: |
+          python3 -m pip install --no-cache-dir "git+https://github.com/andres-chirinos/odkn.git#subdirectory=usecases/odkn/python"
+          out="$(odkn validate . --strict --check-crosswalk --json)"
+          echo "$out"
+          python3 -c 'import json, sys; data = json.loads(sys.argv[1]); assert data == [], f"Expected [], got {data}"' "$out"
 
       - name: Sync GitHub Pages static assets
         run: python3 scripts/sync_pages_assets.py

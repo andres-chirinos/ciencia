@@ -194,42 +194,159 @@ def test_execute_readonly_sql_rejects_unsafe_queries(
 
 
 def test_okf_datasets_integrity_and_hashes() -> None:
+    import csv
+    import re
+
     datasets_dir = REPO_ROOT / "datasets"
     assert (datasets_dir / "index.md").exists()
     index_text = (datasets_dir / "index.md").read_text(encoding="utf-8")
     assert not index_text.lstrip().startswith("---"), "datasets/index.md must not have concept frontmatter"
 
     script_sha = hashlib.sha256((REPO_ROOT / "scripts/harvest_bolivia.py").read_bytes()).hexdigest()
-    slugs = [
-        "bolivia-science-works",
-        "bolivia-institutions",
-        "bolivia-collaborations",
-        "bolivia-topics",
+    dataset_specs = [
+        ("bolivia-annual", "bolivia_annual.csv"),
+        ("bolivia-science-works", "bolivia_works.csv"),
+        ("bolivia-institutions", "bolivia_institutions.csv"),
+        ("bolivia-collaborations", "bolivia_collaborations.csv"),
+        ("bolivia-topics", "bolivia_topics.csv"),
     ]
-    for slug in slugs:
+    for slug, csv_name in dataset_specs:
         md_path = datasets_dir / f"{slug}.md"
         dp_path = datasets_dir / slug / "datapackage.yaml"
+        csv_path = REPO_ROOT / "data" / csv_name
         assert md_path.exists()
         assert dp_path.exists()
+        assert csv_path.exists()
 
         raw = md_path.read_text(encoding="utf-8")
         parts = raw.split("---", 2)
         assert len(parts) == 3
         fm = yaml.safe_load(parts[1])
-        assert fm["type"] == "dcat:Dataset"
-        assert fm["nature"] == "tabular"
-        assert fm["license"] == "CC-BY-4.0"
+        body = parts[2]
+
+        assert fm["type"] == "Dataset"
+        assert fm["resource"] == f"/data/{csv_name}"
         assert fm["status"] == "stable"
-        assert fm["contracts"][0]["path"] == f"{slug}/datapackage.yaml"
-        assert fm["lineage"]["transformations"][0]["hash"] == f"sha256:{script_sha}"
-        assert all(uri.startswith("https://www.wikidata.org/wiki/Q") for uri in fm["skos"])
+        assert "TLP:CLEAR" in fm["tags"]
+        assert fm["generated"]["by"] == "process:bolivia-science-harvester"
+
+        assert isinstance(fm["sources"], list) and len(fm["sources"]) >= 1
+        for src in fm["sources"]:
+            assert isinstance(src, dict) and src["id"] and src["resource"].startswith("/")
+            assert f"[^{src['id']}]" in body
+
+        x_odkn = fm["x-odkn"]
+        assert "labels" in x_odkn and "pref_label" in x_odkn["labels"]
+        coverage = x_odkn["coverage"]
+        assert coverage["temporal"]["start"] <= coverage["temporal"]["end"]
+        assert len(coverage["spatial_bbox"]) == 4
+
+        dp_sha = hashlib.sha256(dp_path.read_bytes()).hexdigest()
+        csv_bytes = csv_path.read_bytes()
+        csv_sha = hashlib.sha256(csv_bytes).hexdigest()
+
+        meta_entry = x_odkn["metadata"][0]
+        assert meta_entry["standard"] == "datapackage/2.0"
+        assert meta_entry["path"] == f"/datasets/{slug}/datapackage.yaml"
+        assert meta_entry["sha256"] == dp_sha
+        assert meta_entry["license"] == "CC-BY-4.0"
+
+        contract_entry = x_odkn["contracts"][0]
+        assert contract_entry["standard"] == "tableschema/datapackage"
+        assert contract_entry["path"] == f"/datasets/{slug}/datapackage.yaml"
+        assert contract_entry["sha256"] == dp_sha
+
+        dist_entry = x_odkn["distributions"][0]
+        assert dist_entry["path"] == f"/data/{csv_name}"
+        assert dist_entry["sha256"] == csv_sha
+        assert dist_entry["byte_size"] == len(csv_bytes)
+        assert dist_entry["format"] == "csv"
+
+        lineage_entry = x_odkn["lineage"][0]
+        assert lineage_entry["relation"] == "prov:wasGeneratedBy"
+        assert lineage_entry["path"] == "/scripts/harvest_bolivia.py"
+        assert lineage_entry["sha256"] == script_sha
+
+        relations = x_odkn["relations"]
+        assert any(r.get("predicate") == "dct:spatial" and r.get("path") == "/concepts/bolivia.md" for r in relations)
+        assert any(str(r.get("ref", "")).startswith("wd:Q") for r in relations)
 
         dp = yaml.safe_load(dp_path.read_text(encoding="utf-8"))
-        assert len(dp["resources"]) == 2
-        formats = {r["format"] for r in dp["resources"]}
-        assert formats == {"parquet", "csv"}
-        for res in dp["resources"]:
-            assert len(res["schema"]["fields"]) >= 5
+        assert len(dp["resources"]) == 1
+        res = dp["resources"][0]
+        assert res["format"] == "csv"
+        assert res["path"] == f"../../data/{csv_name}"
+        dp_fields = [f["name"] for f in res["schema"]["fields"]]
+        assert len(dp_fields) >= 5
+        with csv_path.open("r", encoding="utf-8", newline="") as handle:
+            csv_header = next(csv.reader(handle))
+        assert dp_fields == csv_header
+        assert "<!--" not in raw
+        assert not re.search(r"\[\[[^\]]+\]\]", body)
+
+
+def test_sql_equality_attester(harvested_dir: Path) -> None:
+    """Exercise attesters/sql_equality.py against sanctioned SQL computations and receipts."""
+    import importlib.util
+    import re
+
+    attester_path = REPO_ROOT / "attesters" / "sql_equality.py"
+    assert attester_path.is_file()
+    spec = importlib.util.spec_from_file_location("sql_equality", attester_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    comp_path = REPO_ROOT / "computations" / "annual-production-bo.md"
+    comp_text = comp_path.read_text(encoding="utf-8")
+    sql_blocks = re.findall(r"```sql\n(.*?)```", comp_text, flags=re.DOTALL)
+    assert len(sql_blocks) == 1
+    sanctioned_sql = sql_blocks[0].strip()
+
+    # Exact canonical match (different whitespace, comments, keyword case, trailing semicolon)
+    variant_sql = f"/* audit */ {sanctioned_sql.lower().replace('select', 'select  ')}; -- ok"
+    with BoliviaScienceAnalytics(data_dir=harvested_dir) as analytics:
+        rows = analytics.get_annual_trends(year_from=2020, year_to=2024)
+        receipt = {
+            "executed_sql": variant_sql,
+            "row_count": len(rows),
+            "columns": list(rows[0].keys()),
+            "rows": rows,
+        }
+        verdict = mod.attest(
+            sanctioned_sql=sanctioned_sql,
+            receipt=receipt,
+            claimed_value=rows[0]["year"],
+        )
+        assert verdict["ok"] is True
+        assert verdict["reason"] is None
+        assert verdict["details"]["row_count"] == len(rows)
+
+        # Mismatched claimed_value fails
+        bad_claim = mod.attest(
+            sanctioned_sql=sanctioned_sql,
+            receipt=receipt,
+            claimed_value=1999,
+        )
+        assert bad_claim["ok"] is False
+        assert "claimed value" in bad_claim["reason"]
+
+    # Tampered SQL fails
+    tampered = mod.attest(
+        sanctioned_sql=sanctioned_sql,
+        receipt={
+            "executed_sql": "SELECT year FROM annual ORDER BY year DESC",
+            "row_count": 5,
+            "columns": ["year"],
+        },
+    )
+    assert tampered["ok"] is False
+    assert "does not match" in tampered["reason"]
+
+    # Structural failures
+    assert mod.attest(sanctioned_sql=sanctioned_sql, receipt={"row_count": 1, "columns": ["a"]})["ok"] is False
+    assert mod.attest(sanctioned_sql=sanctioned_sql, receipt={"executed_sql": sanctioned_sql, "row_count": True, "columns": ["a"]})["ok"] is False
+    assert mod.attest(sanctioned_sql=sanctioned_sql, receipt={"executed_sql": sanctioned_sql, "row_count": 1, "columns": "year"})["ok"] is False
 
 
 def test_default_data_dir_populated_if_present() -> None:

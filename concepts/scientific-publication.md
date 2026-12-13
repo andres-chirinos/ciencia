@@ -1,17 +1,39 @@
 ---
-type: skos:Concept
-title: Scientific Publication
-description: Obra académica, artículo científico, ponencia o preprint indexado en bases bibliográficas abiertas.
-tags: [publication, scholarly-article, bibliometrics]
+type: Concept
+title: "Publicación Científica"
+description: "Obra académica, artículo científico, ponencia o preprint indexado en bases bibliográficas abiertas."
+tags:
+  - publication
+  - scholarly-article
+  - bibliometrics
+  - "TLP:CLEAR"
 status: stable
-skos:
-  - https://www.wikidata.org/wiki/Q591041
-  - https://www.wikidata.org/wiki/Q13442814
-exact_match:
-  - https://www.wikidata.org/wiki/Q591041
 generated:
-  by: agent:biblio-okf/0.1
+  by: "agent:biblio-okf/0.1"
   at: "2026-11-29T16:00:00Z"
+x-odkn:
+  labels:
+    pref_label:
+      es: "Publicación Científica"
+      en: "Scientific Publication"
+    alt_label:
+      es:
+        - "Artículo científico"
+        - "Obra académica"
+        - "Preprint"
+      en:
+        - "Scholarly Article"
+        - "Academic Paper"
+        - "Preprint"
+  relations:
+    - predicate: skos:exactMatch
+      ref: wd:Q591041
+    - predicate: skos:relatedMatch
+      ref: wd:Q13442814
+    - predicate: skos:related
+      path: /concepts/open-access.md
+    - predicate: skos:related
+      path: /concepts/research-institution.md
 ---
 
 # Publicación Científica (`wd:Q591041`)
@@ -27,6 +49,6 @@ Unidad elemental del grafo bibliográfico normalizada en `biblio_okf.models.Work
 
 ## Conceptos Relacionados
 
-* [Open Access](open-access.md) — Disponibilidad abierta e inmediata del texto completo.
-* [Research Institution](research-institution.md) — Afiliaciones institucionales de las personas autoras.
+* [Acceso Abierto](open-access.md) — Disponibilidad abierta e inmediata del texto completo.
+* [Institución de Investigación](research-institution.md) — Afiliaciones institucionales de las personas autoras.
 * [Bolivia](bolivia.md) — Alcance geográfico `BO` para estudios nacionales.

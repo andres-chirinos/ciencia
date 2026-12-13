@@ -1,0 +1,1610 @@
+{
+  "odkn_version": "0.4",
+  "okf_version": "0.3",
+  "bundle": {
+    "title": "Ciencia Abierta Bolivia",
+    "description": "Catálogo federado ODKN (OKF v0.3 / ODKN v0.4) de producción científica boliviana con conectores bibliográficos, datasets con contratos verificables, cómputos atestiguados y analítica reproducible.",
+    "license": "CC-BY-4.0",
+    "base_uri": "https://andres-chirinos.github.io/ciencia/",
+    "tlp_ceiling": "TLP:CLEAR",
+    "trust_policy": "gradual"
+  },
+  "viz_available": true,
+  "manifest_available": true,
+  "manifest_concepts_count": 21,
+  "llms_txt": "# Ciencia Abierta Bolivia (ODKN v0.4 / OKF v0.3)\n> Catálogo federado ODKN v0.4 / OKF v0.3 de producción científica boliviana, conectores bibliográficos abiertos y cómputos atestados en DuckDB.\n\nBundle soberano en tres capas (Capa 1 Markdown + `x-odkn`, Capa 2 `.odkn/access/`, Capa 3 `.odkn/policy/` y perfiles `.odkn/drift/`) con 8 conectores bibliográficos (`API Endpoint` + OpenAPI 3.1), 5 datasets analíticos de Bolivia (`country_code:BO`) en CSV con contratos Frictionless `datapackage.yaml`, 3 cómputos atestados DuckDB, atestador determinístico y servidores MCP (`odkn mcp serve` y `biblio_okf.mcp_server`).\n\n## Bundle Root, Discovery & Provenance\n- [Bundle Root Index](index.md): Manifiesto raíz OKF v0.3 (`x-odkn`) e índice de descubrimiento progresivo de Ciencia Abierta Bolivia.\n- [ODKN Sidecar Manifest](.odkn/manifest.json): Índice unificado de descriptores Capa 2 (`.odkn/access/`), políticas Capa 3 (`.odkn/policy/`) y atestaciones (publicado en HTTP como `/.well-known/odkn.json`).\n- [Provenance Ledger](log.md): Registro histórico cronológico (sin frontmatter, más reciente primero) de migraciones, cosecha y contratos.\n- [Knowledge Graph Visualization](viz.html): Visualización interactiva Cytoscape.js del grafo de conocimiento ODKN.\n- [MCP Example Configuration](mcp_config.example.json): Configuración portable para clientes MCP (`odkn-native`, `biblio-odkn-python` stdio y Streamable HTTP).\n\n## Semantic Concepts (Concept / SKOS / Wikidata)\n- [Bolivia](concepts/bolivia.md): Estado Plurinacional de Bolivia (`wd:Q750`), alcance geográfico nacional (`BO`). (Domain: Geopolítica. Resources: concepts/bolivia)\n- [Publicación Científica](concepts/scientific-publication.md): Artículo académico, preprint o trabajo científico indexado (`wd:Q591041`). (Domain: Bibliometría. Resources: concepts/scientific-publication)\n- [Acceso Abierto](concepts/open-access.md): Disponibilidad libre e inmediata de literatura científica (`wd:Q232932`). (Domain: Ciencia Abierta. Resources: concepts/open-access)\n- [Institución de Investigación](concepts/research-institution.md): Universidades, institutos y centros de investigación (`wd:Q31855`). (Domain: Educación Superior. Resources: concepts/research-institution)\n\n## Bibliographic Connectors (API Endpoint + OpenAPI 3.1 + .odkn/access)\n- [OpenAlex Connector](connectors/openalex.md): Búsqueda y resolución de obras científicas en OpenAlex con reconstrucción de resúmenes y afiliaciones BO. (Domain: Bibliometría. Resources: connectors/openalex/openapi.yaml, .odkn/access/connectors/openalex.access.json)\n- [arXiv Connector](connectors/arxiv.md): Consulta segura Atom XML de preprints científicos en arXiv.org. (Domain: Preprints. Resources: connectors/arxiv/openapi.yaml, .odkn/access/connectors/arxiv.access.json)\n- [Crossref Connector](connectors/crossref.md): Resolución de DOIs, metadatos de publicación y licencias vía Crossref REST API. (Domain: Metadatos DOI. Resources: connectors/crossref/openapi.yaml, .odkn/access/connectors/crossref.access.json)\n- [Semantic Scholar Connector](connectors/semantic-scholar.md): Grafo académico Semantic Scholar con TLDR, citas y PDFs de acceso abierto. (Domain: Grafo Científico. Resources: connectors/semantic-scholar/openapi.yaml, .odkn/access/connectors/semantic-scholar.access.json)\n- [Europe PMC Connector](connectors/europepmc.md): Literatura biomédica y ciencias de la vida con identificadores PMID/PMCID/DOI. (Domain: Biomedicina. Resources: connectors/europepmc/openapi.yaml, .odkn/access/connectors/europepmc.access.json)\n- [SciELO Connector](connectors/scielo.md): Producción científica latinoamericana y boliviana (SciELO Bolivia / Red SciELO). (Domain: Ciencia Regional. Resources: connectors/scielo/openapi.yaml, .odkn/access/connectors/scielo.access.json)\n- [ORCID Connector](connectors/orcid.md): Directorio abierto de investigadores, afiliaciones institucionales y registros ORCID. (Domain: Investigadores. Resources: connectors/orcid/openapi.yaml, .odkn/access/connectors/orcid.access.json)\n- [Federated Search Connector](connectors/federated-search.md): Orquestador paralelo multi-fuente con deduplicación determinista por DOI, arXiv ID y título+año. (Domain: Búsqueda Federada. Resources: connectors/federated-search/openapi.yaml, .odkn/access/connectors/federated-search.access.json)\n\n## Bolivia Science Datasets (Dataset + Frictionless datapackage.yaml + .odkn/access)\n- [Bolivia Annual Production](datasets/bolivia-annual.md): Serie anual agregada (2010–2026) de producción científica, acceso abierto, citaciones y colaboración internacional en Bolivia. (Domain: Series Históricas. Resources: data/bolivia_annual.csv, datasets/bolivia-annual/datapackage.yaml)\n- [Bolivia Science Works](datasets/bolivia-science-works.md): Corpus de publicaciones científicas con afiliación boliviana (2000–2026). (Domain: Producción Científica. Resources: data/bolivia_works.csv, datasets/bolivia-science-works/datapackage.yaml)\n- [Bolivia Research Institutions](datasets/bolivia-institutions.md): Indicadores bibliométricos de universidades y centros de investigación de Bolivia con ROR IDs. (Domain: Instituciones. Resources: data/bolivia_institutions.csv, datasets/bolivia-institutions/datapackage.yaml)\n- [Bolivia International Collaborations](datasets/bolivia-collaborations.md): Red de coautoría científica internacional entre Bolivia y países socios. (Domain: Colaboración Científica. Resources: data/bolivia_collaborations.csv, datasets/bolivia-collaborations/datapackage.yaml)\n- [Bolivia Scientific Topics](datasets/bolivia-topics.md): Distribución temática de la investigación boliviana por áreas disciplinarias. (Domain: Áreas Temáticas. Resources: data/bolivia_topics.csv, datasets/bolivia-topics/datapackage.yaml)\n\n## Attested Computations, Metrics & Attesters\n- [Annual Production BO](computations/annual-production-bo.md): Serie anual atestada en DuckDB de publicaciones y tasa de acceso abierto en Bolivia. (Domain: Métricas Nacionales. Resources: computations/annual-production-bo)\n- [Institution Ranking BO](computations/institution-ranking-bo.md): Ranking atestado de productividad, impacto y acceso abierto de instituciones bolivianas. (Domain: Métricas Institucionales. Resources: computations/institution-ranking-bo)\n- [International Collaboration BO](computations/international-collab-bo.md): Ranking atestado de países socios en coautoría científica con Bolivia. (Domain: Colaboración. Resources: computations/international-collab-bo)\n- [Bolivia Science KPIs](metrics/bolivia-science-kpis.md): Definición métrica agregada vinculada a los tres cómputos atestados DuckDB. (Domain: Indicadores. Resources: metrics/bolivia-science-kpis)\n- [Deterministic SQL Attesters](attesters/index.md): Verificador determinístico de recibos SQL (`attesters/sql_equality.py`) para validar la integridad de cómputos atestados. (Domain: Atestación. Resources: attesters/sql_equality.py)\n",
+  "mcp_config": {
+    "mcpServers": {
+      "biblio-odkn-python": {
+        "command": "python3",
+        "args": [
+          "-m",
+          "biblio_okf.mcp_server",
+          "--transport",
+          "stdio"
+        ],
+        "cwd": ".",
+        "env": {
+          "PYTHONPATH": "src"
+        }
+      },
+      "odkn-native": {
+        "command": "odkn",
+        "args": [
+          "mcp",
+          "serve",
+          "--bundle",
+          "."
+        ],
+        "cwd": "."
+      },
+      "biblio-odkn-python-http": {
+        "url": "http://localhost:8081/mcp",
+        "transport": "streamable-http",
+        "note": "Start with: PYTHONPATH=src python3 -m biblio_okf.mcp_server --transport http --host 127.0.0.1 --port 8081"
+      }
+    }
+  },
+  "layers": {
+    "layer1_knowledge": 21,
+    "layer2_access": 13,
+    "layer3_policy": 13,
+    "drift_profiles": 5
+  },
+  "connectors": [
+    {
+      "id": "connectors/arxiv",
+      "slug": "arxiv",
+      "path": "connectors/arxiv.md",
+      "type": "API Endpoint",
+      "title": "Conector arXiv (Preprints Atom XML)",
+      "description": "Servicio con parser XML protegido contra XXE para buscar preprints científicos en arXiv.org (PDF, categorías y DOIs asociados).",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "arxiv",
+        "preprints",
+        "open-access",
+        "connector",
+        "TLP:CLEAR"
+      ],
+      "contracts": [
+        "openapi/3.1.0"
+      ],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [],
+      "labels": {
+        "pref_label": {
+          "es": "Conector arXiv",
+          "en": "arXiv Connector"
+        },
+        "alt_label": {
+          "es": [
+            "API de preprints arXiv"
+          ],
+          "en": [
+            "arXiv Query API"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/scientific-publication.md"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/open-access.md"
+        },
+        {
+          "predicate": "skos:exactMatch",
+          "ref": "wd:Q118398"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q591041"
+        }
+      ],
+      "access_tier": "L0",
+      "access_kinds": [
+        "data-service"
+      ],
+      "drift": null,
+      "skos": [
+        "https://www.wikidata.org/wiki/Q118398",
+        "https://www.wikidata.org/wiki/Q591041"
+      ]
+    },
+    {
+      "id": "connectors/crossref",
+      "slug": "crossref",
+      "path": "connectors/crossref.md",
+      "type": "API Endpoint",
+      "title": "Conector Crossref (DOIs y Metadatos Editoriales)",
+      "description": "Servicio para consultar obras y resolver DOIs en Crossref REST API con extracción de licencias, revistas y conteo de referencias.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "crossref",
+        "doi",
+        "metadata",
+        "connector",
+        "TLP:CLEAR"
+      ],
+      "contracts": [
+        "openapi/3.1.0"
+      ],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [],
+      "labels": {
+        "pref_label": {
+          "es": "Conector Crossref",
+          "en": "Crossref Connector"
+        },
+        "alt_label": {
+          "es": [
+            "API de metadatos DOI Crossref"
+          ],
+          "en": [
+            "Crossref REST API"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/scientific-publication.md"
+        },
+        {
+          "predicate": "skos:exactMatch",
+          "ref": "wd:Q5188229"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q591041"
+        }
+      ],
+      "access_tier": "L0",
+      "access_kinds": [
+        "data-service"
+      ],
+      "drift": null,
+      "skos": [
+        "https://www.wikidata.org/wiki/Q5188229",
+        "https://www.wikidata.org/wiki/Q591041"
+      ]
+    },
+    {
+      "id": "connectors/europepmc",
+      "slug": "europepmc",
+      "path": "connectors/europepmc.md",
+      "type": "API Endpoint",
+      "title": "Conector Europe PMC (Biomedicina y Ciencias de la Vida)",
+      "description": "Servicio para consultar literatura biomédica en Europe PMC (PMID, PMCID, DOI, revistas y estado de acceso abierto).",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "europepmc",
+        "biomedicine",
+        "pubmed",
+        "connector",
+        "TLP:CLEAR"
+      ],
+      "contracts": [
+        "openapi/3.1.0"
+      ],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [],
+      "labels": {
+        "pref_label": {
+          "es": "Conector Europe PMC",
+          "en": "Europe PMC Connector"
+        },
+        "alt_label": {
+          "es": [
+            "API REST de Europe PMC"
+          ],
+          "en": [
+            "Europe PMC REST API"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/scientific-publication.md"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/open-access.md"
+        },
+        {
+          "predicate": "skos:exactMatch",
+          "ref": "wd:Q5412157"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q591041"
+        }
+      ],
+      "access_tier": "L0",
+      "access_kinds": [
+        "data-service"
+      ],
+      "drift": null,
+      "skos": [
+        "https://www.wikidata.org/wiki/Q5412157",
+        "https://www.wikidata.org/wiki/Q591041"
+      ]
+    },
+    {
+      "id": "connectors/federated-search",
+      "slug": "federated-search",
+      "path": "connectors/federated-search.md",
+      "type": "API Endpoint",
+      "title": "Conector de Búsqueda Bibliográfica Federada (7 Fuentes)",
+      "description": "Orquestador paralelo multi-fuente que consulta simultáneamente OpenAlex, arXiv, Crossref, Semantic Scholar, Europe PMC, SciELO y ORCID con deduplicación determinista y fusión de metadatos.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "federated-search",
+        "deduplication",
+        "open-science",
+        "connector",
+        "TLP:CLEAR"
+      ],
+      "contracts": [
+        "openapi/3.1.0"
+      ],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [],
+      "labels": {
+        "pref_label": {
+          "es": "Búsqueda Bibliográfica Federada",
+          "en": "Federated Bibliographic Search"
+        },
+        "alt_label": {
+          "es": [
+            "Orquestador multi-fuente de ciencia abierta"
+          ],
+          "en": [
+            "Multi-source Scholarly Search Orchestrator"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/scientific-publication.md"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/open-access.md"
+        },
+        {
+          "predicate": "dct:spatial",
+          "path": "/concepts/bolivia.md"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q591041"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q232932"
+        }
+      ],
+      "access_tier": "L0",
+      "access_kinds": [
+        "api-stream"
+      ],
+      "drift": null,
+      "skos": [
+        "https://www.wikidata.org/wiki/Q591041",
+        "https://www.wikidata.org/wiki/Q232932"
+      ]
+    },
+    {
+      "id": "connectors/openalex",
+      "slug": "openalex",
+      "path": "connectors/openalex.md",
+      "type": "API Endpoint",
+      "title": "Conector OpenAlex (Obras Científicas y Afiliaciones)",
+      "description": "Servicio de consulta abierta de publicaciones académicas, reconstrucción de resúmenes desde abstract_inverted_index y filtrado por país (BO) y acceso abierto en OpenAlex.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "openalex",
+        "bibliometrics",
+        "open-science",
+        "connector",
+        "TLP:CLEAR"
+      ],
+      "contracts": [
+        "openapi/3.1.0"
+      ],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [],
+      "labels": {
+        "pref_label": {
+          "es": "Conector OpenAlex",
+          "en": "OpenAlex Connector"
+        },
+        "alt_label": {
+          "es": [
+            "API de OpenAlex"
+          ],
+          "en": [
+            "OpenAlex Works API"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/scientific-publication.md"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/open-access.md"
+        },
+        {
+          "predicate": "skos:exactMatch",
+          "ref": "wd:Q107507571"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q591041"
+        }
+      ],
+      "access_tier": "L0",
+      "access_kinds": [
+        "data-service"
+      ],
+      "drift": null,
+      "skos": [
+        "https://www.wikidata.org/wiki/Q107507571",
+        "https://www.wikidata.org/wiki/Q591041"
+      ]
+    },
+    {
+      "id": "connectors/orcid",
+      "slug": "orcid",
+      "path": "connectors/orcid.md",
+      "type": "API Endpoint",
+      "title": "Conector ORCID (Investigadores y Afiliaciones)",
+      "description": "Servicio para consultar perfiles de personas investigadoras, identificadores ORCID iD y afiliaciones institucionales (ej. country:BO).",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "orcid",
+        "researchers",
+        "affiliations",
+        "connector",
+        "TLP:CLEAR"
+      ],
+      "contracts": [
+        "openapi/3.1.0"
+      ],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [],
+      "labels": {
+        "pref_label": {
+          "es": "Conector ORCID",
+          "en": "ORCID Connector"
+        },
+        "alt_label": {
+          "es": [
+            "API pública ORCID v3.0"
+          ],
+          "en": [
+            "ORCID Public API"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/research-institution.md"
+        },
+        {
+          "predicate": "dct:spatial",
+          "path": "/concepts/bolivia.md"
+        },
+        {
+          "predicate": "skos:exactMatch",
+          "ref": "wd:Q51044"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q31855"
+        }
+      ],
+      "access_tier": "L0",
+      "access_kinds": [
+        "data-service"
+      ],
+      "drift": null,
+      "skos": [
+        "https://www.wikidata.org/wiki/Q51044",
+        "https://www.wikidata.org/wiki/Q31855"
+      ]
+    },
+    {
+      "id": "connectors/scielo",
+      "slug": "scielo",
+      "path": "connectors/scielo.md",
+      "type": "API Endpoint",
+      "title": "Conector SciELO (Ciencia Abierta Latinoamericana y Bolivia)",
+      "description": "Servicio para consultar artículos científicos en la red SciELO y SciELO Bolivia con respaldo automático vía filtro SciELO en OpenAlex.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "scielo",
+        "latam",
+        "bolivia",
+        "open-access",
+        "connector",
+        "TLP:CLEAR"
+      ],
+      "contracts": [
+        "openapi/3.1.0"
+      ],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [],
+      "labels": {
+        "pref_label": {
+          "es": "Conector SciELO",
+          "en": "SciELO Connector"
+        },
+        "alt_label": {
+          "es": [
+            "SciELO Bolivia",
+            "Red SciELO"
+          ],
+          "en": [
+            "SciELO Network API"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "dct:spatial",
+          "path": "/concepts/bolivia.md"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/scientific-publication.md"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/open-access.md"
+        },
+        {
+          "predicate": "skos:exactMatch",
+          "ref": "wd:Q7433757"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q591041"
+        }
+      ],
+      "access_tier": "L0",
+      "access_kinds": [
+        "data-service"
+      ],
+      "drift": null,
+      "skos": [
+        "https://www.wikidata.org/wiki/Q7433757",
+        "https://www.wikidata.org/wiki/Q591041"
+      ]
+    },
+    {
+      "id": "connectors/semantic-scholar",
+      "slug": "semantic-scholar",
+      "path": "connectors/semantic-scholar.md",
+      "type": "API Endpoint",
+      "title": "Conector Semantic Scholar (Grafo Académico y TLDR)",
+      "description": "Servicio sobre el grafo académico Semantic Scholar para búsqueda de artículos, resúmenes TLDR, PDFs de acceso abierto y citas.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "semantic-scholar",
+        "citations",
+        "tldr",
+        "connector",
+        "TLP:CLEAR"
+      ],
+      "contracts": [
+        "openapi/3.1.0"
+      ],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [],
+      "labels": {
+        "pref_label": {
+          "es": "Conector Semantic Scholar",
+          "en": "Semantic Scholar Connector"
+        },
+        "alt_label": {
+          "es": [
+            "API Academic Graph Semantic Scholar"
+          ],
+          "en": [
+            "Semantic Scholar Graph API"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/scientific-publication.md"
+        },
+        {
+          "predicate": "skos:exactMatch",
+          "ref": "wd:Q22908627"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q591041"
+        }
+      ],
+      "access_tier": "L0",
+      "access_kinds": [
+        "data-service"
+      ],
+      "drift": null,
+      "skos": [
+        "https://www.wikidata.org/wiki/Q22908627",
+        "https://www.wikidata.org/wiki/Q591041"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "datasets/bolivia-annual",
+      "slug": "bolivia-annual",
+      "path": "datasets/bolivia-annual.md",
+      "type": "Dataset",
+      "title": "Serie Anual de Producción Científica de Bolivia (2010–2026)",
+      "description": "Serie temporal anual agregada de la producción científica de Bolivia entre 2010 y 2026, incluyendo volumen total de publicaciones, obras en acceso abierto y cerrado, tasa OA (%), citas totales y promedio, colaboración internacional e instituciones activas.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "bolivia",
+        "annual-trends",
+        "open-access",
+        "bibliometrics",
+        "time-series",
+        "TLP:CLEAR"
+      ],
+      "contracts": [
+        "tableschema/datapackage"
+      ],
+      "metadata": [
+        {
+          "standard": "datapackage/2.0",
+          "path": "/datasets/bolivia-annual/datapackage.yaml",
+          "sha256": "6592a1077aef144c608698f3b475a620a439e845fb91fcda5969fb31b59840c2",
+          "license": "CC-BY-4.0",
+          "publisher": {
+            "name": "Ciencia Abierta Bolivia"
+          }
+        }
+      ],
+      "distributions": [
+        {
+          "path": "/data/bolivia_annual.csv",
+          "sha256": "35070cd7a51ce388c915137953483fdc23f4ba6f8a253415713bf8bdea8704d2",
+          "media_type": "text/csv",
+          "format": "csv",
+          "byte_size": 952
+        }
+      ],
+      "coverage": {
+        "temporal": {
+          "start": "2010-01-01",
+          "end": "2026-12-31",
+          "accrual_periodicity": "P1W"
+        },
+        "spatial_bbox": [
+          -69.64,
+          -22.9,
+          -57.45,
+          -9.67
+        ]
+      },
+      "lineage": [
+        {
+          "relation": "prov:wasGeneratedBy",
+          "path": "/scripts/harvest_bolivia.py",
+          "sha256": "b58401cbea13fbda0a2e44a6447cbf0ff5de2fbe0061ac47101624309708081a",
+          "engine": "python",
+          "job": "harvest_bolivia"
+        }
+      ],
+      "labels": {
+        "pref_label": {
+          "es": "Serie Anual de Producción Científica de Bolivia",
+          "en": "Bolivia Annual Scientific Production Series"
+        },
+        "alt_label": {
+          "es": [
+            "Evolución anual de la ciencia boliviana",
+            "Tendencias anuales de publicaciones de Bolivia"
+          ],
+          "en": [
+            "Bolivia Annual Bibliometric Trends"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "dct:spatial",
+          "path": "/concepts/bolivia.md"
+        },
+        {
+          "predicate": "dcat:theme",
+          "path": "/concepts/scientific-publication.md"
+        },
+        {
+          "predicate": "dcat:theme",
+          "path": "/concepts/open-access.md"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q591041"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q232932"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q750"
+        }
+      ],
+      "access_tier": "L0",
+      "access_kinds": [
+        "tabular-descriptor"
+      ],
+      "drift": {
+        "status": "ok",
+        "observed_profile": null
+      },
+      "skos": [
+        "https://www.wikidata.org/wiki/Q591041",
+        "https://www.wikidata.org/wiki/Q232932",
+        "https://www.wikidata.org/wiki/Q750"
+      ]
+    },
+    {
+      "id": "datasets/bolivia-collaborations",
+      "slug": "bolivia-collaborations",
+      "path": "datasets/bolivia-collaborations.md",
+      "type": "Dataset",
+      "title": "Colaboraciones Científicas Internacionales de Bolivia",
+      "description": "Estadísticas de coautoría científica internacional entre instituciones de Bolivia y países socios, con impacto por citación, tasa de acceso abierto y distribución regional.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "bolivia",
+        "international-collaboration",
+        "coauthorship",
+        "openalex",
+        "science-diplomacy",
+        "TLP:CLEAR"
+      ],
+      "contracts": [
+        "tableschema/datapackage"
+      ],
+      "metadata": [
+        {
+          "standard": "datapackage/2.0",
+          "path": "/datasets/bolivia-collaborations/datapackage.yaml",
+          "sha256": "695e9f43dbb0406d42c8ab480c18ea0324e2aac0b6588d10cbfee0d824f32ce9",
+          "license": "CC-BY-4.0",
+          "publisher": {
+            "name": "Ciencia Abierta Bolivia"
+          }
+        }
+      ],
+      "distributions": [
+        {
+          "path": "/data/bolivia_collaborations.csv",
+          "sha256": "803c61fa2a89d6971f3e468244afa3dbd17aea8def9cf5cc08ca13f065420c7e",
+          "media_type": "text/csv",
+          "format": "csv",
+          "byte_size": 1904
+        }
+      ],
+      "coverage": {
+        "temporal": {
+          "start": "2010-01-01",
+          "end": "2026-12-31",
+          "accrual_periodicity": "P1W"
+        },
+        "spatial_bbox": [
+          -69.64,
+          -22.9,
+          -57.45,
+          -9.67
+        ]
+      },
+      "lineage": [
+        {
+          "relation": "prov:wasGeneratedBy",
+          "path": "/scripts/harvest_bolivia.py",
+          "sha256": "b58401cbea13fbda0a2e44a6447cbf0ff5de2fbe0061ac47101624309708081a",
+          "engine": "python",
+          "job": "harvest_bolivia"
+        }
+      ],
+      "labels": {
+        "pref_label": {
+          "es": "Colaboraciones Científicas Internacionales de Bolivia",
+          "en": "Bolivia International Scientific Collaborations"
+        },
+        "alt_label": {
+          "es": [
+            "Coautoría internacional de Bolivia"
+          ],
+          "en": [
+            "Bolivian International Co-authorship"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "dct:spatial",
+          "path": "/concepts/bolivia.md"
+        },
+        {
+          "predicate": "dcat:theme",
+          "path": "/concepts/scientific-publication.md"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q336"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q750"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q6256"
+        }
+      ],
+      "access_tier": "L0",
+      "access_kinds": [
+        "tabular-descriptor"
+      ],
+      "drift": {
+        "status": "ok",
+        "observed_profile": null
+      },
+      "skos": [
+        "https://www.wikidata.org/wiki/Q336",
+        "https://www.wikidata.org/wiki/Q750",
+        "https://www.wikidata.org/wiki/Q6256"
+      ]
+    },
+    {
+      "id": "datasets/bolivia-institutions",
+      "slug": "bolivia-institutions",
+      "path": "datasets/bolivia-institutions.md",
+      "type": "Dataset",
+      "title": "Instituciones Académicas y Científicas de Bolivia",
+      "description": "Indicadores bibliométricos por institución boliviana (universidades públicas, privadas, institutos de investigación y museos), con identificador ROR, departamento, volumen de producción, tasa de acceso abierto, citaciones e índice h estimado.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "bolivia",
+        "institutions",
+        "ror",
+        "universities",
+        "bibliometrics",
+        "TLP:CLEAR"
+      ],
+      "contracts": [
+        "tableschema/datapackage"
+      ],
+      "metadata": [
+        {
+          "standard": "datapackage/2.0",
+          "path": "/datasets/bolivia-institutions/datapackage.yaml",
+          "sha256": "bd28ec34f07b89b230182dba675ef3f74a5f8076767903bd4bc1c7655e5dc7e2",
+          "license": "CC-BY-4.0",
+          "publisher": {
+            "name": "Ciencia Abierta Bolivia"
+          }
+        }
+      ],
+      "distributions": [
+        {
+          "path": "/data/bolivia_institutions.csv",
+          "sha256": "ae68cc1f5c3e553d682255c00d0e3b53c68626128a3138b270dde963d1b72e2b",
+          "media_type": "text/csv",
+          "format": "csv",
+          "byte_size": 4658
+        }
+      ],
+      "coverage": {
+        "temporal": {
+          "start": "2010-01-01",
+          "end": "2026-12-31",
+          "accrual_periodicity": "P1W"
+        },
+        "spatial_bbox": [
+          -69.64,
+          -22.9,
+          -57.45,
+          -9.67
+        ]
+      },
+      "lineage": [
+        {
+          "relation": "prov:wasGeneratedBy",
+          "path": "/scripts/harvest_bolivia.py",
+          "sha256": "b58401cbea13fbda0a2e44a6447cbf0ff5de2fbe0061ac47101624309708081a",
+          "engine": "python",
+          "job": "harvest_bolivia"
+        }
+      ],
+      "labels": {
+        "pref_label": {
+          "es": "Instituciones Académicas y Científicas de Bolivia",
+          "en": "Bolivian Academic and Research Institutions"
+        },
+        "alt_label": {
+          "es": [
+            "Universidades y centros de investigación de Bolivia"
+          ],
+          "en": [
+            "Bolivian Research Organizations"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "dct:spatial",
+          "path": "/concepts/bolivia.md"
+        },
+        {
+          "predicate": "dcat:theme",
+          "path": "/concepts/research-institution.md"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q3918"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q31855"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q750"
+        }
+      ],
+      "access_tier": "L0",
+      "access_kinds": [
+        "tabular-descriptor"
+      ],
+      "drift": {
+        "status": "ok",
+        "observed_profile": null
+      },
+      "skos": [
+        "https://www.wikidata.org/wiki/Q3918",
+        "https://www.wikidata.org/wiki/Q31855",
+        "https://www.wikidata.org/wiki/Q750"
+      ]
+    },
+    {
+      "id": "datasets/bolivia-science-works",
+      "slug": "bolivia-science-works",
+      "path": "datasets/bolivia-science-works.md",
+      "type": "Dataset",
+      "title": "Publicaciones Científicas de Bolivia (2000–2026)",
+      "description": "Corpus bibliográfico tabular de publicaciones científicas con afiliación en instituciones de Bolivia (OpenAlex, SciELO, arXiv, Crossref y Europe PMC), incluyendo metadatos de acceso abierto, citaciones, disciplinas y coautoría internacional.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "bolivia",
+        "openalex",
+        "scielo",
+        "arxiv",
+        "open-access",
+        "bibliometrics",
+        "TLP:CLEAR"
+      ],
+      "contracts": [
+        "tableschema/datapackage"
+      ],
+      "metadata": [
+        {
+          "standard": "datapackage/2.0",
+          "path": "/datasets/bolivia-science-works/datapackage.yaml",
+          "sha256": "10cf59348829254d6ee58f615e01575c746d70c04b06f49b4c2085569b801d69",
+          "license": "CC-BY-4.0",
+          "publisher": {
+            "name": "Ciencia Abierta Bolivia"
+          }
+        }
+      ],
+      "distributions": [
+        {
+          "path": "/data/bolivia_works.csv",
+          "sha256": "958fdebee1dc10f5f4817917b81c952973a64f85bc1858a2ed9c2fc1b4842676",
+          "media_type": "text/csv",
+          "format": "csv",
+          "byte_size": 196751
+        }
+      ],
+      "coverage": {
+        "temporal": {
+          "start": "2000-11-13",
+          "end": "2026-12-01",
+          "accrual_periodicity": "P1W"
+        },
+        "spatial_bbox": [
+          -69.64,
+          -22.9,
+          -57.45,
+          -9.67
+        ]
+      },
+      "lineage": [
+        {
+          "relation": "prov:wasGeneratedBy",
+          "path": "/scripts/harvest_bolivia.py",
+          "sha256": "b58401cbea13fbda0a2e44a6447cbf0ff5de2fbe0061ac47101624309708081a",
+          "engine": "python",
+          "job": "harvest_bolivia"
+        }
+      ],
+      "labels": {
+        "pref_label": {
+          "es": "Publicaciones Científicas de Bolivia",
+          "en": "Bolivia Scientific Publications"
+        },
+        "alt_label": {
+          "es": [
+            "Corpus bibliográfico boliviano",
+            "Obras científicas de Bolivia"
+          ],
+          "en": [
+            "Bolivian Scholarly Works"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "dct:spatial",
+          "path": "/concepts/bolivia.md"
+        },
+        {
+          "predicate": "dcat:theme",
+          "path": "/concepts/scientific-publication.md"
+        },
+        {
+          "predicate": "dcat:theme",
+          "path": "/concepts/open-access.md"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q591041"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q13442814"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q750"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q232932"
+        }
+      ],
+      "access_tier": "L0",
+      "access_kinds": [
+        "tabular-descriptor"
+      ],
+      "drift": {
+        "status": "ok",
+        "observed_profile": null
+      },
+      "skos": [
+        "https://www.wikidata.org/wiki/Q591041",
+        "https://www.wikidata.org/wiki/Q13442814",
+        "https://www.wikidata.org/wiki/Q750",
+        "https://www.wikidata.org/wiki/Q232932"
+      ]
+    },
+    {
+      "id": "datasets/bolivia-topics",
+      "slug": "bolivia-topics",
+      "path": "datasets/bolivia-topics.md",
+      "type": "Dataset",
+      "title": "Disciplinas y Áreas Temáticas de la Ciencia en Bolivia",
+      "description": "Distribución temática de la producción científica boliviana (Medicina y Salud Pública, Ciencias Agrícolas y Biológicas, Ciencias de la Tierra y Ambiente/Litio, Ingeniería y Computación, Ciencias Sociales y Economía, Física y Astronomía, Química y áreas afines), incluyendo participación porcentual, acceso abierto y crecimiento 2015–2025.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "bolivia",
+        "disciplines",
+        "topics",
+        "openalex",
+        "open-science",
+        "TLP:CLEAR"
+      ],
+      "contracts": [
+        "tableschema/datapackage"
+      ],
+      "metadata": [
+        {
+          "standard": "datapackage/2.0",
+          "path": "/datasets/bolivia-topics/datapackage.yaml",
+          "sha256": "ee5cc6b0e0baff4c3c31e8e04d12d5170f7048c33f417bb6e73ea7b1fd39d8c0",
+          "license": "CC-BY-4.0",
+          "publisher": {
+            "name": "Ciencia Abierta Bolivia"
+          }
+        }
+      ],
+      "distributions": [
+        {
+          "path": "/data/bolivia_topics.csv",
+          "sha256": "c4a06715ef59d4899342774c47708a801c155c7c49f42b4c1dbe5755fd6f0fd3",
+          "media_type": "text/csv",
+          "format": "csv",
+          "byte_size": 1415
+        }
+      ],
+      "coverage": {
+        "temporal": {
+          "start": "2010-01-01",
+          "end": "2026-12-31",
+          "accrual_periodicity": "P1W"
+        },
+        "spatial_bbox": [
+          -69.64,
+          -22.9,
+          -57.45,
+          -9.67
+        ]
+      },
+      "lineage": [
+        {
+          "relation": "prov:wasGeneratedBy",
+          "path": "/scripts/harvest_bolivia.py",
+          "sha256": "b58401cbea13fbda0a2e44a6447cbf0ff5de2fbe0061ac47101624309708081a",
+          "engine": "python",
+          "job": "harvest_bolivia"
+        }
+      ],
+      "labels": {
+        "pref_label": {
+          "es": "Disciplinas y Áreas Temáticas de la Ciencia en Bolivia",
+          "en": "Scientific Disciplines and Research Topics in Bolivia"
+        },
+        "alt_label": {
+          "es": [
+            "Áreas temáticas científicas de Bolivia"
+          ],
+          "en": [
+            "Bolivian Research Fields"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "dct:spatial",
+          "path": "/concepts/bolivia.md"
+        },
+        {
+          "predicate": "dcat:theme",
+          "path": "/concepts/scientific-publication.md"
+        },
+        {
+          "predicate": "dcat:theme",
+          "path": "/concepts/open-access.md"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q11862829"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q336"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q750"
+        }
+      ],
+      "access_tier": "L0",
+      "access_kinds": [
+        "tabular-descriptor"
+      ],
+      "drift": {
+        "status": "ok",
+        "observed_profile": null
+      },
+      "skos": [
+        "https://www.wikidata.org/wiki/Q11862829",
+        "https://www.wikidata.org/wiki/Q336",
+        "https://www.wikidata.org/wiki/Q750"
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "concepts/bolivia",
+      "slug": "bolivia",
+      "path": "concepts/bolivia.md",
+      "type": "Concept",
+      "title": "Bolivia",
+      "description": "Estado Plurinacional de Bolivia (código ISO 3166-1 alpha-2 BO), ámbito geográfico soberano de la producción científica analizada.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "bolivia",
+        "geography",
+        "country",
+        "latam",
+        "TLP:CLEAR"
+      ],
+      "contracts": [],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [],
+      "labels": {
+        "pref_label": {
+          "es": "Estado Plurinacional de Bolivia",
+          "en": "Bolivia"
+        },
+        "alt_label": {
+          "es": [
+            "Bolivia",
+            "BO"
+          ],
+          "en": [
+            "Plurinational State of Bolivia",
+            "BO"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "skos:exactMatch",
+          "ref": "wd:Q750"
+        }
+      ],
+      "access_tier": null,
+      "access_kinds": [],
+      "drift": null,
+      "skos": [
+        "https://www.wikidata.org/wiki/Q750"
+      ]
+    },
+    {
+      "id": "concepts/open-access",
+      "slug": "open-access",
+      "path": "concepts/open-access.md",
+      "type": "Concept",
+      "title": "Acceso Abierto",
+      "description": "Práctica y modelo de publicación científica que garantiza acceso libre, inmediato y sin barreras económicas ni legales al conocimiento académico.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "open-access",
+        "open-science",
+        "oa",
+        "TLP:CLEAR"
+      ],
+      "contracts": [],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [],
+      "labels": {
+        "pref_label": {
+          "es": "Acceso Abierto",
+          "en": "Open Access"
+        },
+        "alt_label": {
+          "es": [
+            "OA",
+            "Acceso abierto científico"
+          ],
+          "en": [
+            "OA",
+            "Open Access Publishing"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "skos:exactMatch",
+          "ref": "wd:Q232932"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/scientific-publication.md"
+        }
+      ],
+      "access_tier": null,
+      "access_kinds": [],
+      "drift": null,
+      "skos": [
+        "https://www.wikidata.org/wiki/Q232932"
+      ]
+    },
+    {
+      "id": "concepts/research-institution",
+      "slug": "research-institution",
+      "path": "concepts/research-institution.md",
+      "type": "Concept",
+      "title": "Institución de Investigación",
+      "description": "Universidad pública o privada, instituto de investigación, laboratorio nacional o centro científico acreditado mediante ROR ID.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "institution",
+        "university",
+        "ror",
+        "research",
+        "TLP:CLEAR"
+      ],
+      "contracts": [],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [],
+      "labels": {
+        "pref_label": {
+          "es": "Institución de Investigación",
+          "en": "Research Institution"
+        },
+        "alt_label": {
+          "es": [
+            "Universidad",
+            "Centro de Investigación",
+            "Instituto Científico"
+          ],
+          "en": [
+            "University",
+            "Research Institute"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "skos:exactMatch",
+          "ref": "wd:Q31855"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q3918"
+        },
+        {
+          "predicate": "dct:spatial",
+          "path": "/concepts/bolivia.md"
+        }
+      ],
+      "access_tier": null,
+      "access_kinds": [],
+      "drift": null,
+      "skos": [
+        "https://www.wikidata.org/wiki/Q31855",
+        "https://www.wikidata.org/wiki/Q3918"
+      ]
+    },
+    {
+      "id": "concepts/scientific-publication",
+      "slug": "scientific-publication",
+      "path": "concepts/scientific-publication.md",
+      "type": "Concept",
+      "title": "Publicación Científica",
+      "description": "Obra académica, artículo científico, ponencia o preprint indexado en bases bibliográficas abiertas.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "publication",
+        "scholarly-article",
+        "bibliometrics",
+        "TLP:CLEAR"
+      ],
+      "contracts": [],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [],
+      "labels": {
+        "pref_label": {
+          "es": "Publicación Científica",
+          "en": "Scientific Publication"
+        },
+        "alt_label": {
+          "es": [
+            "Artículo científico",
+            "Obra académica",
+            "Preprint"
+          ],
+          "en": [
+            "Scholarly Article",
+            "Academic Paper",
+            "Preprint"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "skos:exactMatch",
+          "ref": "wd:Q591041"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "ref": "wd:Q13442814"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/open-access.md"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/research-institution.md"
+        }
+      ],
+      "access_tier": null,
+      "access_kinds": [],
+      "drift": null,
+      "skos": [
+        "https://www.wikidata.org/wiki/Q591041",
+        "https://www.wikidata.org/wiki/Q13442814"
+      ]
+    }
+  ],
+  "computations": [
+    {
+      "id": "computations/annual-production-bo",
+      "slug": "annual-production-bo",
+      "path": "computations/annual-production-bo.md",
+      "type": "Attested Computation",
+      "title": "Producción Científica Anual de Bolivia (2010–2026)",
+      "description": "Cómputo SQL canónico en DuckDB sobre la tabla annual que reporta publicaciones totales, acceso abierto, tasa OA (%) y citas promedio por año para Bolivia (BO).",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "bolivia",
+        "annual-trends",
+        "open-access",
+        "duckdb",
+        "attested",
+        "TLP:CLEAR"
+      ],
+      "contracts": [],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [
+        {
+          "relation": "prov:used",
+          "path": "/datasets/bolivia-annual.md"
+        }
+      ],
+      "labels": {
+        "pref_label": {
+          "es": "Producción Científica Anual de Bolivia (2010–2026)",
+          "en": "Bolivia Annual Scientific Production (2010–2026)"
+        }
+      },
+      "relations": [
+        {
+          "predicate": "dct:spatial",
+          "path": "/concepts/bolivia.md"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/scientific-publication.md"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/open-access.md"
+        }
+      ],
+      "access_tier": null,
+      "access_kinds": [],
+      "drift": null,
+      "skos": []
+    },
+    {
+      "id": "computations/institution-ranking-bo",
+      "slug": "institution-ranking-bo",
+      "path": "computations/institution-ranking-bo.md",
+      "type": "Attested Computation",
+      "title": "Ranking de Instituciones de Investigación de Bolivia",
+      "description": "Cómputo SQL canónico en DuckDB sobre la tabla institutions para clasificar universidades y centros bolivianos con ROR ID por producción, tasa de acceso abierto e impacto.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "bolivia",
+        "institutions",
+        "ranking",
+        "ror",
+        "duckdb",
+        "attested",
+        "TLP:CLEAR"
+      ],
+      "contracts": [],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [
+        {
+          "relation": "prov:used",
+          "path": "/datasets/bolivia-institutions.md"
+        }
+      ],
+      "labels": {
+        "pref_label": {
+          "es": "Ranking de Instituciones de Investigación de Bolivia",
+          "en": "Bolivian Research Institutions Ranking"
+        }
+      },
+      "relations": [
+        {
+          "predicate": "dct:spatial",
+          "path": "/concepts/bolivia.md"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/research-institution.md"
+        }
+      ],
+      "access_tier": null,
+      "access_kinds": [],
+      "drift": null,
+      "skos": []
+    },
+    {
+      "id": "computations/international-collab-bo",
+      "slug": "international-collab-bo",
+      "path": "computations/international-collab-bo.md",
+      "type": "Attested Computation",
+      "title": "Colaboración Científica Internacional de Bolivia",
+      "description": "Cómputo SQL canónico en DuckDB sobre la tabla collaborations que mide publicaciones compartidas, tasa de acceso abierto y citación promedio por país socio.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "bolivia",
+        "collaboration",
+        "international",
+        "duckdb",
+        "attested",
+        "TLP:CLEAR"
+      ],
+      "contracts": [],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [
+        {
+          "relation": "prov:used",
+          "path": "/datasets/bolivia-collaborations.md"
+        }
+      ],
+      "labels": {
+        "pref_label": {
+          "es": "Colaboración Científica Internacional de Bolivia",
+          "en": "Bolivia International Scientific Collaboration"
+        }
+      },
+      "relations": [
+        {
+          "predicate": "dct:spatial",
+          "path": "/concepts/bolivia.md"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/scientific-publication.md"
+        }
+      ],
+      "access_tier": null,
+      "access_kinds": [],
+      "drift": null,
+      "skos": []
+    }
+  ],
+  "metrics": [
+    {
+      "id": "metrics/bolivia-science-kpis",
+      "slug": "bolivia-science-kpis",
+      "path": "metrics/bolivia-science-kpis.md",
+      "type": "Metric",
+      "title": "Indicadores Nacionales de Ciencia Abierta — Bolivia (KPIs)",
+      "description": "Definición métrica agregada de producción científica, tasa de acceso abierto, desempeño institucional y coautoría internacional de Bolivia respaldada por tres cómputos atestados DuckDB.",
+      "license": "CC-BY-4.0",
+      "tlp": "TLP:CLEAR",
+      "tags": [
+        "bolivia",
+        "kpis",
+        "open-science",
+        "bibliometrics",
+        "metric",
+        "TLP:CLEAR"
+      ],
+      "contracts": [],
+      "metadata": [],
+      "distributions": [],
+      "coverage": null,
+      "lineage": [
+        {
+          "relation": "prov:wasDerivedFrom",
+          "path": "/computations/annual-production-bo.md"
+        },
+        {
+          "relation": "prov:wasDerivedFrom",
+          "path": "/computations/institution-ranking-bo.md"
+        },
+        {
+          "relation": "prov:wasDerivedFrom",
+          "path": "/computations/international-collab-bo.md"
+        }
+      ],
+      "labels": {
+        "pref_label": {
+          "es": "Indicadores Nacionales de Ciencia Abierta — Bolivia",
+          "en": "Bolivia National Open Science KPIs"
+        },
+        "alt_label": {
+          "es": [
+            "KPIs de ciencia abierta de Bolivia"
+          ],
+          "en": [
+            "Bolivia Science Observatory KPIs"
+          ]
+        }
+      },
+      "relations": [
+        {
+          "predicate": "dct:spatial",
+          "path": "/concepts/bolivia.md"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/open-access.md"
+        },
+        {
+          "predicate": "skos:related",
+          "path": "/concepts/scientific-publication.md"
+        }
+      ],
+      "access_tier": null,
+      "access_kinds": [],
+      "drift": null,
+      "skos": []
+    }
+  ]
+}

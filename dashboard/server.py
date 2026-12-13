@@ -47,12 +47,36 @@ ALLOWED_INSTITUTION_SORTS = {
 ASTRO_ROUTES = ("", "instituciones", "colaboracion", "buscador", "catalogo")
 
 
+DEFAULT_PREFIXES: dict[str, str] = {
+    "wd": "https://www.wikidata.org/wiki/",
+    "ror": "https://ror.org/",
+    "dct": "http://purl.org/dc/terms/",
+    "dcat": "http://www.w3.org/ns/dcat#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "prov": "http://www.w3.org/ns/prov#",
+}
+
+ODKN_VERSION = "0.4"
+DEFAULT_OKF_VERSION = "0.3"
+
+
 def _utc_now_iso() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _read_json_file(path: Path) -> dict[str, Any] | None:
+    """Safely load a JSON object file if it exists."""
+    if not path.is_file():
+        return None
+    try:
+        parsed = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
 def _parse_markdown_frontmatter(path: Path) -> dict[str, Any]:
-    """Parse YAML frontmatter from an OKF markdown file."""
+    """Parse YAML frontmatter from an OKF/ODKN markdown file."""
     text = path.read_text(encoding="utf-8")
     if not text.startswith("---"):
         return {"slug": path.stem, "title": path.stem}
@@ -70,38 +94,273 @@ def _parse_markdown_frontmatter(path: Path) -> dict[str, Any]:
     return meta
 
 
-def _collect_okf_nodes(directory: Path) -> list[dict[str, Any]]:
-    """Collect structured OKF node summaries from markdown files in a directory."""
+def _expand_curie(ref: str, prefixes: dict[str, str]) -> str:
+    """Expand a declared CURIE prefix (e.g. wd:Q750) into an HTTP(S) IRI."""
+    clean = ref.strip()
+    if clean.startswith(("http://", "https://")):
+        return clean
+    if ":" in clean:
+        prefix, rest = clean.split(":", 1)
+        base = prefixes.get(prefix)
+        if base:
+            return f"{base}{rest}"
+    return clean
+
+
+def _parse_root_bundle_meta(root: Path) -> dict[str, Any]:
+    """Read bundle-level ODKN v0.4 / OKF v0.3 metadata from root index.md."""
+    index_path = root / "index.md"
+    meta = _parse_markdown_frontmatter(index_path) if index_path.is_file() else {}
+    x_odkn = meta.get("x-odkn") if isinstance(meta.get("x-odkn"), dict) else {}
+    raw_prefixes = x_odkn.get("prefixes") if isinstance(x_odkn.get("prefixes"), dict) else {}
+    prefixes = {**DEFAULT_PREFIXES, **{str(k): str(v) for k, v in raw_prefixes.items()}}
+    return {
+        "okf_version": str(meta.get("okf_version") or DEFAULT_OKF_VERSION),
+        "title": str(meta.get("title") or "Ciencia Abierta Bolivia"),
+        "description": str(meta.get("description") or ""),
+        "license": str(meta.get("license") or "CC-BY-4.0"),
+        "base_uri": str(x_odkn.get("base_uri") or "https://andres-chirinos.github.io/ciencia/"),
+        "tlp_ceiling": str(x_odkn.get("tlp_ceiling") or "TLP:CLEAR"),
+        "trust_policy": str(x_odkn.get("trust_policy") or "gradual"),
+        "prefixes": prefixes,
+    }
+
+
+def _extract_tlp(meta: dict[str, Any], default_tlp: str = "TLP:CLEAR") -> str:
+    """Extract FIRST TLP 2.0 classification from frontmatter tags without exposing raw tags."""
+    raw_tags = meta.get("tags")
+    if isinstance(raw_tags, list):
+        for item in raw_tags:
+            val = str(item).strip()
+            if val.upper().startswith("TLP:"):
+                return val.upper()
+    return default_tlp
+
+
+def _extract_skos_urls(
+    meta: dict[str, Any],
+    relations: list[dict[str, Any]],
+    prefixes: dict[str, str],
+) -> list[str]:
+    """Extract expanded Wikidata/SKOS HTTP URLs from x-odkn.relations and legacy skos fields."""
+    urls: list[str] = []
+
+    def _add(candidate: str) -> None:
+        expanded = _expand_curie(candidate, prefixes)
+        if expanded.startswith(("http://", "https://")) and expanded not in urls:
+            urls.append(expanded)
+
+    for rel in relations:
+        if not isinstance(rel, dict):
+            continue
+        ref = rel.get("ref")
+        if not isinstance(ref, str) or not ref.strip():
+            continue
+        predicate = str(rel.get("predicate") or "")
+        if ref.startswith("wd:") or "wikidata.org/wiki/" in ref or predicate.startswith("skos:"):
+            _add(ref)
+
+    legacy_skos = meta.get("skos")
+    if isinstance(legacy_skos, str) and legacy_skos.strip():
+        _add(legacy_skos)
+    elif isinstance(legacy_skos, list):
+        for item in legacy_skos:
+            if isinstance(item, str) and item.strip():
+                _add(item)
+
+    return urls
+
+
+def _collect_odkn_nodes(
+    root: Path,
+    subdir: str,
+    root_meta: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Collect structured ODKN v0.4 node summaries enriched with .odkn/ Layer 2/3 sidecars."""
+    directory = root / subdir
     if not directory.is_dir():
         return []
+    prefixes = root_meta.get("prefixes") or DEFAULT_PREFIXES
+    default_license = str(root_meta.get("license") or "CC-BY-4.0")
+    default_tlp = str(root_meta.get("tlp_ceiling") or "TLP:CLEAR")
     nodes: list[dict[str, Any]] = []
+
     for md_path in sorted(directory.glob("*.md")):
         if md_path.name in {"index.md", "log.md", "README.md"}:
             continue
         meta = _parse_markdown_frontmatter(md_path)
-        contracts = meta.get("contracts") or []
-        contract_types: list[str] = []
-        if isinstance(contracts, list):
-            for c in contracts:
-                if isinstance(c, dict) and c.get("type"):
-                    contract_types.append(str(c["type"]))
+        concept_id = f"{subdir}/{md_path.stem}"
+        x_odkn = meta.get("x-odkn") if isinstance(meta.get("x-odkn"), dict) else {}
+
+        raw_contracts = x_odkn.get("contracts")
+        if not isinstance(raw_contracts, list):
+            raw_contracts = meta.get("contracts") if isinstance(meta.get("contracts"), list) else []
+        contract_standards: list[str] = []
+        for c in raw_contracts:
+            if isinstance(c, dict):
+                label = c.get("standard") or c.get("type")
+                if label and str(label) not in contract_standards:
+                    contract_standards.append(str(label))
+
+        metadata_list = x_odkn.get("metadata") if isinstance(x_odkn.get("metadata"), list) else []
+        distributions = x_odkn.get("distributions") if isinstance(x_odkn.get("distributions"), list) else []
+        coverage = x_odkn.get("coverage") if isinstance(x_odkn.get("coverage"), dict) else {}
+        lineage = x_odkn.get("lineage") if isinstance(x_odkn.get("lineage"), list) else []
+        relations = x_odkn.get("relations") if isinstance(x_odkn.get("relations"), list) else []
+        labels = x_odkn.get("labels") if isinstance(x_odkn.get("labels"), dict) else {}
+
+        license_val = str(meta.get("license") or "")
+        if not license_val:
+            for item in metadata_list:
+                if isinstance(item, dict) and item.get("license"):
+                    license_val = str(item["license"])
+                    break
+        if not license_val:
+            license_val = default_license
+
+        skos_urls = _extract_skos_urls(meta, relations, prefixes)
+
+        access_doc = _read_json_file(root / ".odkn" / "access" / f"{concept_id}.access.json")
+        access_kinds: list[str] = []
+        if access_doc and isinstance(access_doc.get("resources"), list):
+            for res in access_doc["resources"]:
+                if isinstance(res, dict) and res.get("access_kind"):
+                    kind = str(res["access_kind"])
+                    if kind not in access_kinds:
+                        access_kinds.append(kind)
+
+        policy_doc = _read_json_file(root / ".odkn" / "policy" / f"{concept_id}.policy.json")
+        access_tier = ""
+        if policy_doc and policy_doc.get("access_tier_hint"):
+            access_tier = str(policy_doc["access_tier_hint"])
+
+        drift_doc = _read_json_file(root / ".odkn" / "drift" / f"{concept_id}.json")
+        drift_status = str(drift_doc.get("status") or "") if drift_doc else ""
+
         nodes.append(
             {
+                "id": concept_id,
                 "slug": md_path.stem,
-                "path": f"{directory.name}/{md_path.name}",
+                "path": f"{subdir}/{md_path.name}",
                 "type": meta.get("type", "Concept"),
                 "title": meta.get("title", md_path.stem),
                 "description": meta.get("description", ""),
-                "license": meta.get("license", ""),
-                "skos": meta.get("skos", ""),
-                "contracts": contract_types,
+                "status": meta.get("status", "stable"),
+                "resource": meta.get("resource", ""),
+                "license": license_val,
+                "tlp": _extract_tlp(meta, default_tlp=default_tlp),
+                "skos": skos_urls,
+                "contracts": contract_standards,
+                "metadata": metadata_list,
+                "distributions": distributions,
+                "coverage": coverage,
+                "lineage": lineage,
+                "relations": relations,
+                "labels": labels,
+                "access_kinds": access_kinds,
+                "access_tier": access_tier,
+                "access_tier_hint": access_tier,
+                "drift_status": drift_status,
             }
         )
     return nodes
 
 
+def _build_catalog(root: Path) -> dict[str, Any]:
+    """Assemble the complete ODKN v0.4 / OKF v0.3 bundle catalog payload."""
+    root_meta = _parse_root_bundle_meta(root)
+    llms_path = root / "llms.txt"
+    mcp_path = root / "mcp_config.example.json"
+    viz_path = root / "viz.html"
+
+    llms_txt = llms_path.read_text(encoding="utf-8") if llms_path.is_file() else ""
+    mcp_config = _read_json_file(mcp_path)
+    manifest_doc = _read_json_file(root / ".odkn" / "manifest.json")
+
+    connectors = _collect_odkn_nodes(root, "connectors", root_meta)
+    datasets = _collect_odkn_nodes(root, "datasets", root_meta)
+    concepts = _collect_odkn_nodes(root, "concepts", root_meta)
+    computations = _collect_odkn_nodes(root, "computations", root_meta)
+    metrics = _collect_odkn_nodes(root, "metrics", root_meta)
+
+    access_dir = root / ".odkn" / "access"
+    policy_dir = root / ".odkn" / "policy"
+    drift_dir = root / ".odkn" / "drift"
+    access_count = len(list(access_dir.rglob("*.access.json"))) if access_dir.is_dir() else 0
+    policy_count = len(list(policy_dir.rglob("*.policy.json"))) if policy_dir.is_dir() else 0
+    drift_count = (
+        len([p for p in drift_dir.rglob("*.json") if p.name != "_run.json"])
+        if drift_dir.is_dir()
+        else 0
+    )
+
+    return {
+        "odkn_version": ODKN_VERSION,
+        "okf_version": root_meta["okf_version"],
+        "bundle": {
+            "title": root_meta["title"],
+            "description": root_meta["description"],
+            "license": root_meta["license"],
+            "base_uri": root_meta["base_uri"],
+            "tlp_ceiling": root_meta["tlp_ceiling"],
+            "trust_policy": root_meta["trust_policy"],
+        },
+        "viz_available": viz_path.is_file(),
+        "manifest_available": manifest_doc is not None,
+        "manifest_concepts_count": (
+            len(manifest_doc.get("concepts", []))
+            if manifest_doc and isinstance(manifest_doc.get("concepts"), list)
+            else 0
+        ),
+        "llms_txt": llms_txt,
+        "mcp_config": mcp_config,
+        "layers": {
+            "layer1_knowledge": len(connectors) + len(datasets) + len(concepts) + len(computations) + len(metrics),
+            "layer2_access": access_count,
+            "layer3_policy": policy_count,
+            "drift_profiles": drift_count,
+        },
+        "connectors": connectors,
+        "datasets": datasets,
+        "concepts": concepts,
+        "computations": computations,
+        "metrics": metrics,
+    }
+
+
+def _build_well_known(root: Path) -> dict[str, Any]:
+    """Build RFC 8615 /.well-known/odkn.json discovery document from .odkn/manifest.json."""
+    root_meta = _parse_root_bundle_meta(root)
+    manifest_doc = _read_json_file(root / ".odkn" / "manifest.json")
+    payload: dict[str, Any] = (
+        dict(manifest_doc)
+        if manifest_doc is not None
+        else {
+            "schema_version": DEFAULT_OKF_VERSION,
+            "generated_at": _utc_now_iso(),
+            "concepts": [],
+        }
+    )
+    payload.setdefault("schema_version", DEFAULT_OKF_VERSION)
+    payload["odkn_version"] = ODKN_VERSION
+    payload["okf_version"] = root_meta["okf_version"]
+    payload["protocol"] = f"ODKN v{ODKN_VERSION} / OKF v{root_meta['okf_version']}"
+    payload["service"] = {
+        "name": "ciencia-bolivia-dashboard",
+        "title": root_meta["title"],
+        "description": root_meta["description"],
+        "license": root_meta["license"],
+        "base_uri": root_meta["base_uri"],
+        "tlp_ceiling": root_meta["tlp_ceiling"],
+        "catalog_endpoint": "/api/odkn/catalog",
+        "well_known_endpoint": "/.well-known/odkn.json",
+        "viz_endpoint": "/viz.html",
+    }
+    return payload
+
+
 def _enrich_search_payload(response_obj: Any) -> dict[str, Any]:
-    """Convert SearchResponse (or dict) into JSON payload with BibTeX and OKF Markdown."""
+    """Convert SearchResponse (or dict) into JSON payload with BibTeX and ODKN/OKF Markdown."""
     if hasattr(response_obj, "to_dict"):
         payload = response_obj.to_dict()
         raw_works = getattr(response_obj, "works", [])
@@ -113,7 +372,13 @@ def _enrich_search_payload(response_obj: Any) -> dict[str, Any]:
                 if hasattr(work_obj, "to_bibtex"):
                     enriched["bibtex"] = work_obj.to_bibtex()
                 if hasattr(work_obj, "to_okf_markdown"):
-                    enriched["okf_markdown"] = work_obj.to_okf_markdown()
+                    md = work_obj.to_okf_markdown()
+                    enriched["okf_markdown"] = md
+                    enriched["odkn_markdown"] = md
+                elif hasattr(work_obj, "to_odkn_markdown"):
+                    md = work_obj.to_odkn_markdown()
+                    enriched["okf_markdown"] = md
+                    enriched["odkn_markdown"] = md
             enriched_works.append(enriched)
         payload["works"] = enriched_works
         return payload
@@ -135,9 +400,9 @@ def create_app(
     resolved_dist_dir = resolved_dashboard_dir / "dist"
 
     app = FastAPI(
-        title="Ciencia Bolivia — Observatorio de Ciencia Abierta (Biblio-OKF)",
-        version="0.2.0",
-        description="REST API y explorador Astro + OJS sobre producción científica de Bolivia y búsqueda bibliográfica federada.",
+        title="Ciencia Bolivia — Observatorio de Ciencia Abierta (ODKN v0.4)",
+        version="0.3.0",
+        description="REST API y explorador Astro + OJS sobre producción científica de Bolivia, catálogo ODKN v0.4 (OKF v0.3) y búsqueda bibliográfica federada.",
     )
 
     def get_analytics() -> Any:
@@ -214,7 +479,10 @@ def create_app(
     def serve_viz() -> FileResponse:
         viz_path = root / "viz.html"
         if not viz_path.is_file():
-            raise HTTPException(status_code=404, detail="viz.html not found; run okf visualize first.")
+            raise HTTPException(
+                status_code=404,
+                detail="viz.html not found; generate ODKN bundle visualization first.",
+            )
         return FileResponse(viz_path, media_type="text/html; charset=utf-8")
 
     @app.get("/data/{file_path:path}")
@@ -238,6 +506,8 @@ def create_app(
         return {
             "status": "ok",
             "service": "biblio-okf-dashboard",
+            "odkn_version": ODKN_VERSION,
+            "okf_version": _parse_root_bundle_meta(root)["okf_version"],
             "astro_built": (resolved_dist_dir / "index.html").is_file(),
             "data_available": summary_file.is_file() or (resolved_data_dir / "bolivia_works.parquet").is_file(),
             "viz_available": viz_file.is_file(),
@@ -415,27 +685,15 @@ def create_app(
         )
         return payload
 
+    @app.get("/api/odkn/catalog")
     @app.get("/api/okf/catalog")
-    def api_okf_catalog() -> dict[str, Any]:
-        llms_path = root / "llms.txt"
-        mcp_path = root / "mcp_config.example.json"
-        viz_path = root / "viz.html"
+    def api_odkn_catalog() -> dict[str, Any]:
+        return _build_catalog(root)
 
-        llms_txt = llms_path.read_text(encoding="utf-8") if llms_path.is_file() else ""
-        mcp_config: dict[str, Any] | None = None
-        if mcp_path.is_file():
-            try:
-                mcp_config = json.loads(mcp_path.read_text(encoding="utf-8"))
-            except json.JSONDecodeError:
-                mcp_config = None
-
-        return {
-            "viz_available": viz_path.is_file(),
-            "llms_txt": llms_txt,
-            "mcp_config": mcp_config,
-            "connectors": _collect_okf_nodes(root / "connectors"),
-            "datasets": _collect_okf_nodes(root / "datasets"),
-        }
+    @app.get("/.well-known/odkn.json")
+    @app.get("/.well-known/okf.json")
+    def api_well_known_odkn() -> dict[str, Any]:
+        return _build_well_known(root)
 
     return app
 

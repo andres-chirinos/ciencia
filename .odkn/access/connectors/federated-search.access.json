@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "connectors/federated-search",
+  "resources": [
+    {
+      "id": "federated-search-api",
+      "access_kind": "api-stream",
+      "protocol": "openapi-3.1",
+      "contract_ref": "connectors/federated-search/openapi.yaml",
+      "connector_id": "biblio-federated",
+      "read_only": true
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "connectors/arxiv",
+  "resources": [
+    {
+      "id": "arxiv-query-api",
+      "access_kind": "data-service",
+      "endpoint_uri": "https://export.arxiv.org/api/query",
+      "conforms_to": "openapi:3.1",
+      "resource_selector": "api/query",
+      "supported_formats": [
+        "application/atom+xml"
+      ],
+      "capabilities": [
+        "pagination",
+        "fulltext-search"
+      ],
+      "contract_ref": "connectors/arxiv/openapi.yaml",
+      "max_features_hint": 200,
+      "read_only": true,
+      "connector_id": "biblio-arxiv"
+    }
+  ]
+}

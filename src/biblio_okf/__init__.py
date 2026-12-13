@@ -1,4 +1,4 @@
-"""biblio-okf: Federated bibliographic connectors and OKF v0.4.1 integration."""
+"""biblio-okf: Federated bibliographic connectors and ODKN v0.4 / OKF v0.3 integration."""
 
 from biblio_okf.models import Researcher, SearchResponse, Work
 

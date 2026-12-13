@@ -14,7 +14,7 @@ import httpx
 
 from biblio_okf.models import Researcher, Work
 
-USER_AGENT = "BiblioOKF/0.1 (+https://github.com/datosbolivia/open-knowledge-format)"
+USER_AGENT = "BiblioOKF/0.1 (+https://github.com/andres-chirinos/ciencia)"
 
 _ALLOWED_SCHEMES = {"http", "https"}
 _UNSAFE_XML_PATTERN = re.compile(r"<!\s*(DOCTYPE|ENTITY)\b", re.IGNORECASE)

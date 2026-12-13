@@ -1,16 +1,32 @@
 ---
-type: skos:Concept
-title: Bolivia
-description: Estado Plurinacional de Bolivia (código ISO 3166-1 alpha-2 BO), ámbito geográfico soberano de la producción científica analizada.
-tags: [bolivia, geography, country, latam]
+type: Concept
+title: "Bolivia"
+description: "Estado Plurinacional de Bolivia (código ISO 3166-1 alpha-2 BO), ámbito geográfico soberano de la producción científica analizada."
+tags:
+  - bolivia
+  - geography
+  - country
+  - latam
+  - "TLP:CLEAR"
 status: stable
-skos:
-  - https://www.wikidata.org/wiki/Q750
-exact_match:
-  - https://www.wikidata.org/wiki/Q750
 generated:
-  by: agent:biblio-okf/0.1
+  by: "agent:biblio-okf/0.1"
   at: "2026-11-29T16:00:00Z"
+x-odkn:
+  labels:
+    pref_label:
+      es: "Estado Plurinacional de Bolivia"
+      en: "Bolivia"
+    alt_label:
+      es:
+        - "Bolivia"
+        - "BO"
+      en:
+        - "Plurinational State of Bolivia"
+        - "BO"
+  relations:
+    - predicate: skos:exactMatch
+      ref: wd:Q750
 ---
 
 # Bolivia (`country_code: BO`)

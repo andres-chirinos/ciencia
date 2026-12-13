@@ -47,7 +47,7 @@ jobs:
           python3 -m pip install --no-cache-dir httpx pandas pyarrow pyyaml
           python3 scripts/harvest_bolivia.py --mode auto --out-dir data/
 
-      - name: Sync static data and OKF v0.4.1 catalog assets
+      - name: Sync static data and ODKN v0.4 / OKF v0.3 catalog assets
         env:
           ASTRO_SITE: ${{ vars.PAGES_SITE || 'https://andres-chirinos.github.io' }}
           ASTRO_BASE: ${{ vars.PAGES_BASE || '/ciencia/' }}

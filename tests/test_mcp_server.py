@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -19,10 +21,21 @@ from biblio_okf.mcp_server import (
     run_stdio,
 )
 from biblio_okf.models import SearchResponse, Work
-from biblio_okf.okf_exporter import export_to_okf_bundle
+from biblio_okf.okf_exporter import (
+    export_to_odkn_bundle,
+    export_to_okf_bundle,
+    work_to_odkn_document,
+    work_to_okf_document,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-OKF_BIN = Path("/home/andreschirinos/Proyectos/open-knowledge-format/bin/okf")
+
+
+def _find_odkn_bin() -> str | None:
+    env_bin = os.environ.get("ODKN_BIN", "").strip()
+    if env_bin and Path(env_bin).is_file():
+        return env_bin
+    return shutil.which("odkn")
 
 EXPECTED_TOOLS = {
     "biblio_federated_search",
@@ -220,32 +233,59 @@ def test_okf_export_bundle_tool_and_validation(mcp_server: BiblioMCPServer, tmp_
     })
     payload = _parse_tool_payload(resp)
     assert payload["works_exported"] >= 1
+    assert payload["okf_version"] == "0.3"
+    assert payload["odkn_version"] == "0.4"
     assert (export_dir / "index.md").is_file()
+    assert (export_dir / "works" / "index.md").is_file()
     assert (export_dir / "log.md").is_file()
+    assert (export_dir / ".gitattributes").is_file()
+    assert "eol=lf" in (export_dir / ".gitattributes").read_text(encoding="utf-8")
 
-    work_files = list((export_dir / "works").glob("*.md"))
+    # Root index.md carries OKF v0.3 + x-odkn frontmatter (no conformsTo)
+    root_text = (export_dir / "index.md").read_text(encoding="utf-8")
+    _, root_fm_raw, _ = root_text.split("---", 2)
+    root_fm = yaml.safe_load(root_fm_raw)
+    assert root_fm["okf_version"] == "0.3"
+    assert root_fm["license"] == "CC-BY-4.0"
+    assert "conformsTo" not in root_fm
+    assert root_fm["x-odkn"]["tlp_ceiling"] == "TLP:CLEAR"
+    assert "wd" in root_fm["x-odkn"]["prefixes"]
+
+    # works/index.md and log.md must have NO frontmatter
+    assert not (export_dir / "works" / "index.md").read_text(encoding="utf-8").lstrip().startswith("---")
+    log_text = (export_dir / "log.md").read_text(encoding="utf-8")
+    assert not log_text.lstrip().startswith("---")
+    assert "## " in log_text
+
+    work_files = [p for p in (export_dir / "works").glob("*.md") if p.name != "index.md"]
     assert len(work_files) == payload["works_exported"]
 
     raw_doc = work_files[0].read_text(encoding="utf-8")
     assert "## BibTeX" in raw_doc
     assert "```bibtex" in raw_doc
-    _, fm_raw, _ = raw_doc.split("---", 2)
+    assert "<!--" not in raw_doc
+    _, fm_raw, body = raw_doc.split("---", 2)
     fm = yaml.safe_load(fm_raw)
-    assert fm["type"] == "schema:ScholarlyArticle"
-    assert fm["generated"]["by"] == "agent:biblio-okf/0.1"
-    assert isinstance(fm["skos"], list) and fm["skos"][0].startswith("https://")
+    assert fm["type"] == "Reference"
+    assert fm["generated"]["by"] == "biblio-okf/0.1.0"
+    assert "TLP:CLEAR" in fm["tags"]
     assert fm["sources"]
-    assert fm["tags"]
-    assert fm["resource"]
+    for src in fm["sources"]:
+        assert f"[^{src['id']}]" in body
+    assert fm["x-odkn"]["labels"]["pref_label"]
+    assert any(r["ref"] == "wd:Q591041" for r in fm["x-odkn"]["relations"])
+    assert "x-biblio" in fm
 
-    if OKF_BIN.is_file():
+    odkn_bin = _find_odkn_bin()
+    if odkn_bin is not None:
         val_proc = subprocess.run(
-            [str(OKF_BIN), "validate", str(export_dir)],
+            [odkn_bin, "validate", str(export_dir), "--strict", "--check-crosswalk", "--json"],
             capture_output=True,
             text=True,
             check=False,
         )
-        assert val_proc.returncode == 0, f"okf validate failed: {val_proc.stdout}\n{val_proc.stderr}"
+        assert val_proc.returncode == 0, f"odkn validate failed: {val_proc.stdout}\n{val_proc.stderr}"
+        assert json.loads(val_proc.stdout) == []
 
 
 def test_export_to_okf_bundle_direct_list(tmp_path: Path) -> None:
@@ -267,43 +307,80 @@ def test_export_to_okf_bundle_direct_list(tmp_path: Path) -> None:
             topics=["Glaciology", "Climate Change"],
         )
     ]
+    doc = work_to_okf_document(works[0])
+    assert doc == work_to_odkn_document(works[0], generated_at=yaml.safe_load(doc.split("---", 2)[1])["generated"]["at"])
     out_dir = tmp_path / "direct_bundle"
     manifest = export_to_okf_bundle(SearchResponse(query="glaciares", sources_queried=["openalex"], works=works), out_dir)
     assert manifest["works_exported"] == 1
     assert (out_dir / "works").is_dir()
+    assert (out_dir / ".gitattributes").is_file()
+
+    out_dir_alias = tmp_path / "direct_odkn_bundle"
+    manifest_alias = export_to_odkn_bundle(works, out_dir_alias, query="glaciares")
+    assert manifest_alias["works_exported"] == 1
+    assert (out_dir_alias / "works" / "index.md").is_file()
 
 
 def test_resources_and_prompts(mcp_server: BiblioMCPServer) -> None:
     res_list = mcp_server.handle_message({"jsonrpc": "2.0", "id": 50, "method": "resources/list"})
     uris = {r["uri"] for r in res_list["result"]["resources"]}
-    assert "okf://bolivia-science/llms.txt" in uris
-    assert "okf://bolivia-science/index.md" in uris
-    assert "okf://bolivia-science/connectors/openalex.md" in uris
-    assert "okf://bolivia-science/datasets/bolivia-science-works.md" in uris
+    assert "odkn://bolivia-science/.odkn/manifest.json" in uris
+    assert "odkn://bolivia-science/llms.txt" in uris
+    assert "odkn://bolivia-science/index.md" in uris
+    assert "odkn://bolivia-science/concepts/bolivia.md" in uris
+    assert "odkn://bolivia-science/connectors/openalex.md" in uris
+    assert "odkn://bolivia-science/datasets/bolivia-science-works.md" in uris
+    assert "odkn://bolivia-science/datasets/bolivia-annual.md" in uris
+    assert "odkn://bolivia-science/computations/annual-production-bo.md" in uris
+    assert "odkn://bolivia-science/metrics/bolivia-science-kpis.md" in uris
+    assert "odkn://bolivia-science/attesters/index.md" in uris
 
-    read_llms = mcp_server.handle_message({
+    # Canonical odkn:// reads
+    read_manifest = mcp_server.handle_message({
         "jsonrpc": "2.0",
         "id": 51,
         "method": "resources/read",
-        "params": {"uri": "okf://bolivia-science/llms.txt"},
+        "params": {"uri": "odkn://bolivia-science/.odkn/manifest.json"},
     })
-    assert "Observatorio de Ciencia Abierta" in read_llms["result"]["contents"][0]["text"]
+    manifest_data = json.loads(read_manifest["result"]["contents"][0]["text"])
+    assert len(manifest_data["concepts"]) == 21
 
     read_conn = mcp_server.handle_message({
         "jsonrpc": "2.0",
         "id": 52,
         "method": "resources/read",
+        "params": {"uri": "odkn://bolivia-science/connectors/openalex.md"},
+    })
+    assert "openapi/3.1.0" in read_conn["result"]["contents"][0]["text"]
+
+    # Backwards-compatible okf:// alias reads
+    read_llms_legacy = mcp_server.handle_message({
+        "jsonrpc": "2.0",
+        "id": 521,
+        "method": "resources/read",
+        "params": {"uri": "okf://bolivia-science/llms.txt"},
+    })
+    assert "Ciencia Abierta" in read_llms_legacy["result"]["contents"][0]["text"]
+
+    read_conn_legacy = mcp_server.handle_message({
+        "jsonrpc": "2.0",
+        "id": 522,
+        "method": "resources/read",
         "params": {"uri": "okf://bolivia-science/connectors/openalex.md"},
     })
-    assert "okf-cli" in read_conn["result"]["contents"][0]["text"]
+    assert "API Endpoint" in read_conn_legacy["result"]["contents"][0]["text"]
 
-    bad_read = mcp_server.handle_message({
-        "jsonrpc": "2.0",
-        "id": 53,
-        "method": "resources/read",
-        "params": {"uri": "okf://bolivia-science/../pyproject.toml"},
-    })
-    assert "error" in bad_read
+    for bad_uri in (
+        "odkn://bolivia-science/../pyproject.toml",
+        "okf://bolivia-science/../pyproject.toml",
+    ):
+        bad_read = mcp_server.handle_message({
+            "jsonrpc": "2.0",
+            "id": 53,
+            "method": "resources/read",
+            "params": {"uri": bad_uri},
+        })
+        assert "error" in bad_read
 
     prompts_list = mcp_server.handle_message({"jsonrpc": "2.0", "id": 54, "method": "prompts/list"})
     prompt_names = {p["name"] for p in prompts_list["result"]["prompts"]}
@@ -353,10 +430,20 @@ def test_streamable_http_endpoints(mcp_server: BiblioMCPServer) -> None:
     health = client.get("/health")
     assert health.status_code == 200
     assert health.json()["tools_count"] == 11
+    assert health.json()["odkn_version"] == "0.4"
+    assert health.json()["okf_version"] == "0.3"
 
-    wk = client.get("/.well-known/okf.json")
-    assert wk.status_code == 200
-    assert wk.json()["mcp"]["protocolVersion"] == PROTOCOL_VERSION
+    wk_odkn = client.get("/.well-known/odkn.json")
+    assert wk_odkn.status_code == 200
+    wk_odkn_json = wk_odkn.json()
+    assert wk_odkn_json["odkn_version"] == "0.4"
+    assert wk_odkn_json["okf_version"] == "0.3"
+    assert wk_odkn_json["mcp"]["protocolVersion"] == PROTOCOL_VERSION
+    assert len(wk_odkn_json["concepts"]) == 21
+
+    wk_okf = client.get("/.well-known/okf.json")
+    assert wk_okf.status_code == 200
+    assert wk_okf.json() == wk_odkn_json
 
     # Reject non-localhost Origin
     forbidden = client.post(

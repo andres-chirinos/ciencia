@@ -7,10 +7,10 @@ licenses:
     title: Creative Commons Attribution 4.0 International
     path: https://creativecommons.org/licenses/by/4.0/
 resources:
-  - name: bolivia_institutions_parquet
-    path: ../../data/bolivia_institutions.parquet
-    format: parquet
-    mediatype: application/vnd.apache.parquet
+  - name: bolivia_institutions_csv
+    path: ../../data/bolivia_institutions.csv
+    format: csv
+    mediatype: text/csv
     encoding: utf-8
     schema:
       fields:
@@ -67,47 +67,3 @@ resources:
         - name: rank
           type: integer
           description: Posición nacional por volumen de producción
-  - name: bolivia_institutions_csv
-    path: ../../data/bolivia_institutions.csv
-    format: csv
-    mediatype: text/csv
-    encoding: utf-8
-    schema:
-      fields:
-        - name: institution_id
-          type: string
-          constraints:
-            required: true
-            unique: true
-        - name: name
-          type: string
-          constraints:
-            required: true
-        - name: short_name
-          type: string
-        - name: ror_id
-          type: string
-        - name: city
-          type: string
-        - name: department
-          type: string
-        - name: country_code
-          type: string
-        - name: institution_type
-          type: string
-        - name: works_count
-          type: integer
-        - name: oa_works_count
-          type: integer
-        - name: oa_rate
-          type: number
-        - name: cited_by_count
-          type: integer
-        - name: avg_citations
-          type: number
-        - name: h_index_est
-          type: integer
-        - name: top_discipline
-          type: string
-        - name: rank
-          type: integer
