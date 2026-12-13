@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "biblio-okf-python": {
+    "biblio-odkn-python": {
       "command": "python3",
       "args": [
         "-m",
@@ -8,18 +8,23 @@
         "--transport",
         "stdio"
       ],
-      "cwd": "/home/andreschirinos/Proyectos/openalex",
+      "cwd": ".",
       "env": {
         "PYTHONPATH": "src"
       }
     },
-    "biblio-okf-native-http": {
-      "url": "http://127.0.0.1:8080/mcp",
-      "transport": "streamable-http",
-      "note": "Start with: /home/andreschirinos/Proyectos/open-knowledge-format/bin/okf serve -port 8080 -bundle ."
+    "odkn-native": {
+      "command": "odkn",
+      "args": [
+        "mcp",
+        "serve",
+        "--bundle",
+        "."
+      ],
+      "cwd": "."
     },
-    "biblio-okf-python-http": {
-      "url": "http://127.0.0.1:8081/mcp",
+    "biblio-odkn-python-http": {
+      "url": "http://localhost:8081/mcp",
       "transport": "streamable-http",
       "note": "Start with: PYTHONPATH=src python3 -m biblio_okf.mcp_server --transport http --host 127.0.0.1 --port 8081"
     }

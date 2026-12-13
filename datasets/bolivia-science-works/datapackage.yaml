@@ -1,5 +1,5 @@
 name: bolivia-science-works
-title: Publicaciones Científicas de Bolivia (2010-2026)
+title: Publicaciones Científicas de Bolivia (2000-2026)
 description: Corpus tabular de publicaciones académicas con afiliación boliviana en OpenAlex, SciELO, arXiv, Crossref y Europe PMC.
 version: 1.0.0
 licenses:
@@ -7,10 +7,10 @@ licenses:
     title: Creative Commons Attribution 4.0 International
     path: https://creativecommons.org/licenses/by/4.0/
 resources:
-  - name: bolivia_works_parquet
-    path: ../../data/bolivia_works.parquet
-    format: parquet
-    mediatype: application/vnd.apache.parquet
+  - name: bolivia_works_csv
+    path: ../../data/bolivia_works.csv
+    format: csv
+    mediatype: text/csv
     encoding: utf-8
     schema:
       fields:
@@ -57,7 +57,7 @@ resources:
           description: Códigos ISO-2 de países coautores
         - name: year
           type: integer
-          description: Año de publicación (2010-2026)
+          description: Año de publicación
         - name: publication_date
           type: string
           description: Fecha ISO YYYY-MM-DD
@@ -97,67 +97,3 @@ resources:
         - name: sources
           type: string
           description: Todas las fuentes que indexan el registro
-  - name: bolivia_works_csv
-    path: ../../data/bolivia_works.csv
-    format: csv
-    mediatype: text/csv
-    encoding: utf-8
-    schema:
-      fields:
-        - name: id
-          type: string
-          constraints:
-            required: true
-            unique: true
-        - name: openalex_id
-          type: string
-        - name: doi
-          type: string
-        - name: arxiv_id
-          type: string
-        - name: pmid
-          type: string
-        - name: title
-          type: string
-          constraints:
-            required: true
-        - name: abstract
-          type: string
-        - name: authors
-          type: string
-        - name: institutions
-          type: string
-        - name: primary_institution
-          type: string
-        - name: department
-          type: string
-        - name: countries
-          type: string
-        - name: year
-          type: integer
-        - name: publication_date
-          type: string
-        - name: venue
-          type: string
-        - name: primary_topic
-          type: string
-        - name: topics
-          type: string
-        - name: is_open_access
-          type: boolean
-        - name: oa_status
-          type: string
-        - name: oa_url
-          type: string
-        - name: url
-          type: string
-        - name: cited_by_count
-          type: integer
-        - name: language
-          type: string
-        - name: work_type
-          type: string
-        - name: source
-          type: string
-        - name: sources
-          type: string

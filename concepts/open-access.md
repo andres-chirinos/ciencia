@@ -1,21 +1,38 @@
 ---
-type: skos:Concept
-title: Open Access
-description: Práctica y modelo de publicación científica que garantiza acceso libre, inmediato y sin barreras económicas ni legales al conocimiento académico.
-tags: [open-access, open-science, oa]
+type: Concept
+title: "Acceso Abierto"
+description: "Práctica y modelo de publicación científica que garantiza acceso libre, inmediato y sin barreras económicas ni legales al conocimiento académico."
+tags:
+  - open-access
+  - open-science
+  - oa
+  - "TLP:CLEAR"
 status: stable
-skos:
-  - https://www.wikidata.org/wiki/Q232932
-exact_match:
-  - https://www.wikidata.org/wiki/Q232932
 generated:
-  by: agent:biblio-okf/0.1
+  by: "agent:biblio-okf/0.1"
   at: "2026-11-29T16:00:00Z"
+x-odkn:
+  labels:
+    pref_label:
+      es: "Acceso Abierto"
+      en: "Open Access"
+    alt_label:
+      es:
+        - "OA"
+        - "Acceso abierto científico"
+      en:
+        - "OA"
+        - "Open Access Publishing"
+  relations:
+    - predicate: skos:exactMatch
+      ref: wd:Q232932
+    - predicate: skos:related
+      path: /concepts/scientific-publication.md
 ---
 
 # Acceso Abierto (`wd:Q232932`)
 
-Indicador clave de apertura científica (`is_open_access` / `oa_rate_pct`) evaluado en todas las fuentes federadas y series temporales de [Bolivia](bolivia.md).
+Indicador clave de apertura científica (`is_open_access` / `oa_rate`) evaluado en todas las fuentes federadas y series temporales de [Bolivia](bolivia.md).
 
 ## Criterios de Clasificación
 

@@ -1,101 +1,100 @@
 ---
-type: dcat:DataService
-id: biblio-federated-search-service
-nature: api
-title: Conector de Búsqueda Bibliográfica Federada (7 Fuentes)
-description: Orquestador paralelo multi-fuente que consulta simultáneamente OpenAlex, arXiv, Crossref, Semantic Scholar, Europe PMC, SciELO y ORCID con deduplicación determinista y fusión de metadatos.
-license: CC-BY-4.0
-conformsTo: https://openknowledge.org/okf/v0.4
-tags: [federated-search, deduplication, open-science, connector]
+type: API Endpoint
+title: "Conector de Búsqueda Bibliográfica Federada (7 Fuentes)"
+description: "Orquestador paralelo multi-fuente que consulta simultáneamente OpenAlex, arXiv, Crossref, Semantic Scholar, Europe PMC, SciELO y ORCID con deduplicación determinista y fusión de metadatos."
+resource: "/scripts/run_federated.py"
+tags:
+  - federated-search
+  - deduplication
+  - open-science
+  - connector
+  - "TLP:CLEAR"
 status: stable
-skos:
-  - https://www.wikidata.org/wiki/Q591041
-  - https://www.wikidata.org/wiki/Q232932
-sources:
-  - https://api.openalex.org/works
-  - https://export.arxiv.org/api/query
-  - https://api.crossref.org/works
-  - https://api.semanticscholar.org/graph/v1/paper/search
-  - https://www.ebi.ac.uk/europepmc/webservices/rest/search
-  - https://search.scielo.org/
-  - https://pub.orcid.org/v3.0/expanded-search/
 generated:
-  by: agent:biblio-okf/0.1
+  by: "agent:biblio-okf/0.1"
   at: "2026-11-29T16:00:00Z"
-contracts:
-  - type: okf-cli
-    binary: python3
-    subcommand: scripts/run_federated.py
-    action: odrl:read
-    inputs:
-      - name: query
-        flag: --query
-        type: string
-        required: true
-        description: Consulta bibliográfica federada.
-      - name: sources
-        flag: --sources
-        type: string
-        required: false
-        description: Lista separada por comas de fuentes (openalex,arxiv,crossref,semantic_scholar,europepmc,scielo,orcid).
-      - name: limit
-        flag: --limit
-        type: integer
-        required: false
-        description: Límite máximo de resultados por fuente.
-      - name: country
-        flag: --country
-        type: string
-        required: false
-        description: Código de país ISO alpha-2 (ej. BO).
-      - name: year_from
-        flag: --year-from
-        type: integer
-        required: false
-        description: Año mínimo de publicación.
-      - name: year_to
-        flag: --year-to
-        type: integer
-        required: false
-        description: Año máximo de publicación.
-      - name: open_access
-        flag: --open-access
-        type: boolean
-        required: false
-        description: Filtrar solo publicaciones de acceso abierto.
-      - name: offline
-        flag: --offline
-        type: boolean
-        required: false
-        description: Usar caché local y respaldo curado sin red.
-      - name: format
-        flag: --format
-        type: string
-        required: false
-        description: Formato de salida (json, okf, bibtex).
-    outputs:
-      format: json
-      concept: okf:SearchResponse
-      description: Respuesta federada deduplicada SearchResponse.
-  - type: openapi
-    path: federated-search/openapi.yaml
+sources:
+  - id: federated-openapi
+    resource: "/connectors/federated-search/openapi.yaml"
+    title: "Especificación OpenAPI 3.1.0 de Búsqueda Federada"
+  - id: src-openalex
+    resource: "/connectors/openalex.md"
+    title: "Conector OpenAlex"
+  - id: src-arxiv
+    resource: "/connectors/arxiv.md"
+    title: "Conector arXiv"
+  - id: src-crossref
+    resource: "/connectors/crossref.md"
+    title: "Conector Crossref"
+  - id: src-s2
+    resource: "/connectors/semantic-scholar.md"
+    title: "Conector Semantic Scholar"
+  - id: src-europepmc
+    resource: "/connectors/europepmc.md"
+    title: "Conector Europe PMC"
+  - id: src-scielo
+    resource: "/connectors/scielo.md"
+    title: "Conector SciELO"
+  - id: src-orcid
+    resource: "/connectors/orcid.md"
+    title: "Conector ORCID"
+x-odkn:
+  labels:
+    pref_label:
+      es: "Búsqueda Bibliográfica Federada"
+      en: "Federated Bibliographic Search"
+    alt_label:
+      es:
+        - "Orquestador multi-fuente de ciencia abierta"
+      en:
+        - "Multi-source Scholarly Search Orchestrator"
+  contracts:
+    - standard: "openapi/3.1.0"
+      path: "/connectors/federated-search/openapi.yaml"
+      sha256: "ff4a9702db006fed8e47bc6c1e788aa086f457c7e42be3c99a0e545c14810b6e"
+      format: "yaml"
+  relations:
+    - predicate: "skos:related"
+      path: "/concepts/scientific-publication.md"
+    - predicate: "skos:related"
+      path: "/concepts/open-access.md"
+    - predicate: "dct:spatial"
+      path: "/concepts/bolivia.md"
+    - predicate: "skos:relatedMatch"
+      ref: "wd:Q591041"
+    - predicate: "skos:relatedMatch"
+      ref: "wd:Q232932"
 ---
 
 # Conector de Búsqueda Federada
 
-Ejecuta consultas paralelas sobre los conectores individuales:
-* [OpenAlex](openalex.md)
-* [arXiv](arxiv.md)
-* [Crossref](crossref.md)
-* [Semantic Scholar](semantic-scholar.md)
-* [Europe PMC](europepmc.md)
-* [SciELO](scielo.md)
-* [ORCID](orcid.md)
+Ejecuta consultas paralelas bajo el contrato [openapi.yaml](federated-search/openapi.yaml)[^federated-openapi] sobre los siete conectores bibliográficos individuales:
 
-Consolida los resultados deduplicando por DOI, arXiv ID y título normalizado+año hacia [Publicación Científica](../concepts/scientific-publication.md).
+* [OpenAlex](openalex.md)[^src-openalex]
+* [arXiv](arxiv.md)[^src-arxiv]
+* [Crossref](crossref.md)[^src-crossref]
+* [Semantic Scholar](semantic-scholar.md)[^src-s2]
+* [Europe PMC](europepmc.md)[^src-europepmc]
+* [SciELO](scielo.md)[^src-scielo]
+* [ORCID](orcid.md)[^src-orcid]
 
-## Uso CLI (`okf exec`)
+Consolida los resultados deduplicando por DOI, arXiv ID y título normalizado más año hacia [Publicación Científica](../concepts/scientific-publication.md) y [Acceso Abierto](../concepts/open-access.md).
+
+## Acceso y Ejecución
+
+- **Descriptor ODKN Capa 2:** `.odkn/access/connectors/federated-search.access.json` (`api-stream`, protocolo `openapi-3.1`, conector `biblio-federated`, solo lectura).
+- **Política ODKN Capa 3:** `.odkn/policy/connectors/federated-search.policy.json` (`L0`, `TLP:CLEAR`).
+- **CLI Python local:**
 
 ```bash
-okf exec connectors/federated-search.md -param query="biodiversidad bolivia" -param sources="openalex,scielo,europepmc" -param offline=true
+python3 scripts/run_federated.py --query "biodiversidad bolivia" --sources "openalex,scielo,europepmc" --offline
 ```
+
+[^federated-openapi]: Especificación OpenAPI 3.1.0 (`connectors/federated-search/openapi.yaml`).
+[^src-openalex]: Conector OpenAlex (`connectors/openalex.md`).
+[^src-arxiv]: Conector arXiv (`connectors/arxiv.md`).
+[^src-crossref]: Conector Crossref (`connectors/crossref.md`).
+[^src-s2]: Conector Semantic Scholar (`connectors/semantic-scholar.md`).
+[^src-europepmc]: Conector Europe PMC (`connectors/europepmc.md`).
+[^src-scielo]: Conector SciELO (`connectors/scielo.md`).
+[^src-orcid]: Conector ORCID (`connectors/orcid.md`).

@@ -1,8 +1,9 @@
-"""Pure Python MCP JSON-RPC 2.0 server (protocolVersion 2025-03-26) for Biblio-OKF.
+"""Pure Python MCP JSON-RPC 2.0 server (protocolVersion 2025-03-26) for ODKN v0.4 / OKF v0.3.
 
 Supports both stdio (newline-delimited JSON-RPC on stdin/stdout, logs strictly to
 stderr) and Streamable HTTP (/mcp with Mcp-Session-Id, localhost Origin check,
-DELETE /mcp, /health, and /.well-known/okf.json) without any external `mcp` SDK.
+DELETE /mcp, /health, /.well-known/odkn.json, and /.well-known/okf.json) without
+any external `mcp` SDK.
 """
 
 from __future__ import annotations
@@ -29,6 +30,10 @@ from biblio_okf.okf_exporter import export_to_okf_bundle
 PROTOCOL_VERSION = "2025-03-26"
 SERVER_NAME = "biblio-okf-mcp"
 SERVER_VERSION = "0.1.0"
+ODKN_VERSION = "0.4"
+OKF_VERSION = "0.3"
+CANONICAL_RESOURCE_PREFIX = "odkn://bolivia-science/"
+LEGACY_RESOURCE_PREFIX = "okf://bolivia-science/"
 DEFAULT_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 logger = logging.getLogger(SERVER_NAME)
@@ -143,12 +148,12 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
     },
     {
         "name": "okf_export_bundle",
-        "description": "Run a bibliographic search and export the resulting works into a valid OKF v0.4.1 bundle directory (index.md, log.md, works/*.md).",
+        "description": "Run a bibliographic search and export the resulting works into a valid ODKN v0.4 / OKF v0.3 bundle directory (index.md, log.md, .gitattributes, works/index.md, works/*.md).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "query": {"type": "string", "description": "Search query whose works will be exported."},
-                "output_dir": {"type": "string", "description": "Destination directory for the OKF bundle (defaults to .datamesh/exports/<slug>)."},
+                "output_dir": {"type": "string", "description": "Destination directory for the ODKN/OKF bundle (defaults to .datamesh/exports/<slug>)."},
                 "sources": {
                     "oneOf": [
                         {"type": "array", "items": {"type": "string"}},
@@ -162,7 +167,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 "year_to": {"type": "integer"},
                 "open_access": {"type": "boolean", "default": False},
                 "offline": {"type": "boolean", "default": False},
-                "bundle_title": {"type": "string", "description": "Optional title for the exported OKF bundle."},
+                "bundle_title": {"type": "string", "description": "Optional title for the exported ODKN/OKF bundle."},
             },
             "required": ["query"],
         },
@@ -263,66 +268,117 @@ class BiblioMCPServer:
             self._analytics.close()
 
     def list_resources(self) -> list[dict[str, Any]]:
-        resources: list[dict[str, Any]] = [
-            {
-                "uri": "okf://bolivia-science/llms.txt",
-                "name": "Bolivia Open Science OKF Catalog (llms.txt)",
-                "description": "Ultra-lightweight OKF §14.6 catalog of connectors, datasets, concepts, and computations.",
+        resources: list[dict[str, Any]] = []
+
+        manifest_file = self.repo_root / ".odkn" / "manifest.json"
+        if manifest_file.is_file():
+            resources.append({
+                "uri": f"{CANONICAL_RESOURCE_PREFIX}.odkn/manifest.json",
+                "name": "Bolivia Open Science ODKN Manifest (.odkn/manifest.json)",
+                "description": "ODKN v0.4 / OKF v0.3 discovery manifest indexing Layer 1 concepts and Layer 2/3 sidecars.",
+                "mimeType": "application/json",
+            })
+
+        resources.append({
+            "uri": f"{CANONICAL_RESOURCE_PREFIX}index.md",
+            "name": "Bolivia Open Science Bundle Root Index",
+            "description": "Progressive disclosure root index of the ODKN v0.4 / OKF v0.3 bundle.",
+            "mimeType": "text/markdown",
+        })
+
+        if (self.repo_root / "llms.txt").is_file():
+            resources.append({
+                "uri": f"{CANONICAL_RESOURCE_PREFIX}llms.txt",
+                "name": "Bolivia Open Science ODKN Catalog (llms.txt)",
+                "description": "Compact catalog of connectors, datasets, concepts, computations, and metrics.",
                 "mimeType": "text/plain",
-            },
-            {
-                "uri": "okf://bolivia-science/index.md",
-                "name": "Bolivia Open Science Bundle Root Index",
-                "description": "Progressive disclosure root index of the OKF v0.4.1 bundle.",
+            })
+
+        section_specs: tuple[tuple[str, str, str], ...] = (
+            ("concepts", "ODKN Concept", "OKF v0.3 / ODKN v0.4 SKOS concept definition for"),
+            ("datasets", "ODKN Dataset", "ODKN v0.4 Dataset metadata, contracts, coverage, and lineage for"),
+            ("connectors", "ODKN Connector", "ODKN v0.4 API Endpoint specification and OpenAPI contract for"),
+            ("computations", "ODKN Computation", "OKF v0.3 / ODKN v0.4 Attested Computation specification for"),
+            ("metrics", "ODKN Metric", "OKF v0.3 / ODKN v0.4 Metric specification and lineage for"),
+        )
+        for dirname, label, desc_prefix in section_specs:
+            section_dir = self.repo_root / dirname
+            if not section_dir.is_dir():
+                continue
+            for md_file in sorted(section_dir.glob("*.md")):
+                if md_file.name.lower() in {"index.md", "log.md", "readme.md"}:
+                    continue
+                resources.append({
+                    "uri": f"{CANONICAL_RESOURCE_PREFIX}{dirname}/{md_file.name}",
+                    "name": f"{label}: {md_file.stem}",
+                    "description": f"{desc_prefix} {md_file.stem}.",
+                    "mimeType": "text/markdown",
+                })
+
+        if (self.repo_root / "attesters" / "index.md").is_file():
+            resources.append({
+                "uri": f"{CANONICAL_RESOURCE_PREFIX}attesters/index.md",
+                "name": "ODKN Attesters Index",
+                "description": "Index of deterministic SQL attesters for OKF v0.3 Attested Computations.",
                 "mimeType": "text/markdown",
-            },
-        ]
-
-        connectors_dir = self.repo_root / "connectors"
-        if connectors_dir.is_dir():
-            for md_file in sorted(connectors_dir.glob("*.md")):
-                if md_file.name.lower() in {"index.md", "log.md", "readme.md"}:
-                    continue
-                resources.append({
-                    "uri": f"okf://bolivia-science/connectors/{md_file.name}",
-                    "name": f"OKF Connector: {md_file.stem}",
-                    "description": f"OKF DataService specification and contracts for {md_file.stem}.",
-                    "mimeType": "text/markdown",
-                })
-
-        datasets_dir = self.repo_root / "datasets"
-        if datasets_dir.is_dir():
-            for md_file in sorted(datasets_dir.glob("*.md")):
-                if md_file.name.lower() in {"index.md", "log.md", "readme.md"}:
-                    continue
-                resources.append({
-                    "uri": f"okf://bolivia-science/datasets/{md_file.name}",
-                    "name": f"OKF Dataset: {md_file.stem}",
-                    "description": f"OKF dcat:Dataset metadata, lineage, and semantic fields for {md_file.stem}.",
-                    "mimeType": "text/markdown",
-                })
+            })
 
         return resources
 
     def read_resource(self, uri: str) -> dict[str, Any]:
-        prefix = "okf://bolivia-science/"
-        if not isinstance(uri, str) or not uri.startswith(prefix):
+        if not isinstance(uri, str) or not uri.startswith(
+            (CANONICAL_RESOURCE_PREFIX, LEGACY_RESOURCE_PREFIX)
+        ):
             raise ValueError(f"Unsupported resource URI: {uri}")
 
-        rel_str = uri[len(prefix):].strip("/")
-        if not rel_str or ".." in Path(rel_str).parts:
+        if uri.startswith(CANONICAL_RESOURCE_PREFIX):
+            rel_str = uri[len(CANONICAL_RESOURCE_PREFIX) :].strip("/")
+        else:
+            rel_str = uri[len(LEGACY_RESOURCE_PREFIX) :].strip("/")
+
+        parts = Path(rel_str).parts
+        if not rel_str or ".." in parts:
             raise ValueError(f"Invalid resource path in URI: {uri}")
 
-        allowed_top = {"llms.txt", "index.md", "connectors", "datasets", "concepts", "computations", "metrics"}
-        top_part = Path(rel_str).parts[0]
+        allowed_top = {
+            "llms.txt",
+            "index.md",
+            "log.md",
+            ".odkn",
+            "connectors",
+            "datasets",
+            "concepts",
+            "computations",
+            "metrics",
+            "attesters",
+        }
+        top_part = parts[0]
         if top_part not in allowed_top:
             raise ValueError(f"Resource path '{rel_str}' is not exposed via MCP.")
+
+        if top_part == ".odkn":
+            allowed_odkn_subdirs = {"access", "policy", "drift", "origins", "attestations"}
+            is_manifest = rel_str == ".odkn/manifest.json"
+            is_sidecar_json = (
+                len(parts) >= 3
+                and parts[1] in allowed_odkn_subdirs
+                and Path(rel_str).suffix == ".json"
+            )
+            if not (is_manifest or is_sidecar_json):
+                raise ValueError(f"Resource path '{rel_str}' is not exposed via MCP.")
 
         target = (self.repo_root / rel_str).resolve()
         if not target.is_relative_to(self.repo_root) or not target.is_file():
             raise FileNotFoundError(f"Resource not found: {uri}")
 
-        mime = "text/plain" if target.suffix == ".txt" else "text/markdown"
+        mime_map = {
+            ".json": "application/json",
+            ".txt": "text/plain",
+            ".yaml": "application/yaml",
+            ".yml": "application/yaml",
+            ".py": "text/x-python",
+        }
+        mime = mime_map.get(target.suffix.lower(), "text/markdown")
         return {
             "contents": [
                 {
@@ -380,7 +436,7 @@ class BiblioMCPServer:
                 f"Perform a cross-database bibliographic synthesis for '{query}' across sources: {sources}.\n"
                 f"1. Call `biblio_federated_search` with query='{query}' and sources='{sources}'.\n"
                 f"2. Report raw vs. deduplicated counts, overlap across databases, citation leaders, and open-access URLs.\n"
-                f"3. Optionally call `okf_export_bundle` to materialize the synthesized corpus as an OKF v0.4.1 bundle."
+                f"3. Optionally call `okf_export_bundle` to materialize the synthesized corpus as an ODKN v0.4 / OKF v0.3 bundle."
             )
             return {
                 "description": PROMPT_DEFINITIONS[2]["description"],
@@ -560,8 +616,8 @@ class BiblioMCPServer:
                 },
                 "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
                 "instructions": (
-                    "Biblio-OKF MCP server providing federated search across 7 bibliographic databases, "
-                    "DuckDB Bolivia open science analytics, OKF bundle export, and OKF resources."
+                    "Biblio-OKF MCP server (ODKN v0.4 / OKF v0.3) providing federated search across 7 bibliographic databases, "
+                    "DuckDB Bolivia open science analytics, ODKN/OKF bundle export, and odkn://bolivia-science/ resources."
                 ),
             })
 
@@ -612,12 +668,52 @@ def _is_localhost_origin(origin: str | None) -> bool:
     return host in {"localhost", "127.0.0.1", "::1"}
 
 
+def _build_well_known_odkn(mcp: BiblioMCPServer) -> dict[str, Any]:
+    """Load .odkn/manifest.json (if present) and merge with ODKN v0.4 / OKF v0.3 MCP discovery info."""
+    manifest_data: dict[str, Any] = {}
+    manifest_path = mcp.repo_root / ".odkn" / "manifest.json"
+    if manifest_path.is_file():
+        try:
+            loaded = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                manifest_data = loaded
+        except (OSError, json.JSONDecodeError):
+            manifest_data = {}
+
+    payload: dict[str, Any] = {
+        "schema_version": str(manifest_data.get("schema_version") or OKF_VERSION),
+        "odkn_version": ODKN_VERSION,
+        "okf_version": OKF_VERSION,
+        "name": "bolivia-open-science",
+        "title": "Observatorio de Ciencia Abierta — Bolivia (ODKN / Biblio-OKF)",
+        "manifest": "/.well-known/odkn.json",
+        "mcp_endpoint": "/mcp",
+    }
+    if manifest_data.get("generated_at"):
+        payload["generated_at"] = manifest_data["generated_at"]
+    payload["concepts"] = (
+        manifest_data["concepts"]
+        if isinstance(manifest_data.get("concepts"), list)
+        else []
+    )
+    payload["mcp"] = {
+        "protocolVersion": PROTOCOL_VERSION,
+        "endpoint": "/mcp",
+        "transport": "streamable-http",
+        "tools": [t["name"] for t in TOOL_DEFINITIONS],
+        "resources_count": len(mcp.list_resources()),
+        "prompts": [p["name"] for p in PROMPT_DEFINITIONS],
+    }
+    payload["llms_txt"] = f"{CANONICAL_RESOURCE_PREFIX}llms.txt"
+    return payload
+
+
 def create_http_app(server: BiblioMCPServer | None = None) -> FastAPI:
-    """Create FastAPI app implementing MCP Streamable HTTP (2025-03-26)."""
+    """Create FastAPI app implementing MCP Streamable HTTP (2025-03-26) and ODKN discovery."""
     mcp = server or BiblioMCPServer()
     sessions: dict[str, bool] = {}
 
-    app = FastAPI(title="Biblio-OKF MCP Server", version=SERVER_VERSION)
+    app = FastAPI(title="Biblio-OKF ODKN MCP Server", version=SERVER_VERSION)
     app.state.mcp_server = mcp
     app.state.sessions = sessions
 
@@ -627,27 +723,20 @@ def create_http_app(server: BiblioMCPServer | None = None) -> FastAPI:
             "status": "ok",
             "server": SERVER_NAME,
             "version": SERVER_VERSION,
+            "odkn_version": ODKN_VERSION,
+            "okf_version": OKF_VERSION,
             "protocolVersion": PROTOCOL_VERSION,
             "tools_count": len(TOOL_DEFINITIONS),
             "sources": list(ALL_SOURCES),
         }
 
+    @app.get("/.well-known/odkn.json")
+    def well_known_odkn() -> dict[str, Any]:
+        return _build_well_known_odkn(mcp)
+
     @app.get("/.well-known/okf.json")
     def well_known_okf() -> dict[str, Any]:
-        return {
-            "okf_version": "0.4",
-            "name": "bolivia-open-science",
-            "title": "Observatorio de Ciencia Abierta — Bolivia (Biblio-OKF)",
-            "mcp": {
-                "protocolVersion": PROTOCOL_VERSION,
-                "endpoint": "/mcp",
-                "transport": "streamable-http",
-                "tools": [t["name"] for t in TOOL_DEFINITIONS],
-                "resources_count": len(mcp.list_resources()),
-                "prompts": [p["name"] for p in PROMPT_DEFINITIONS],
-            },
-            "llms_txt": "okf://bolivia-science/llms.txt",
-        }
+        return _build_well_known_odkn(mcp)
 
     @app.post("/mcp")
     async def mcp_post(request: Request) -> Response:

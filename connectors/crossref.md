@@ -1,81 +1,62 @@
 ---
-type: dcat:DataService
-id: biblio-crossref-service
-nature: api
-title: Conector Crossref (DOIs y Metadatos Editoriales)
-description: Conector ejecutable para consultar obras y resolver DOIs en Crossref REST API con extracción de licencias, revistas y conteo de referencias.
-license: CC-BY-4.0
-conformsTo: https://openknowledge.org/okf/v0.4
-tags: [crossref, doi, metadata, connector]
+type: API Endpoint
+title: "Conector Crossref (DOIs y Metadatos Editoriales)"
+description: "Servicio para consultar obras y resolver DOIs en Crossref REST API con extracción de licencias, revistas y conteo de referencias."
+resource: "https://api.crossref.org/works"
+tags:
+  - crossref
+  - doi
+  - metadata
+  - connector
+  - "TLP:CLEAR"
 status: stable
-skos:
-  - https://www.wikidata.org/wiki/Q5188229
-  - https://www.wikidata.org/wiki/Q591041
-sources:
-  - https://api.crossref.org/works
 generated:
-  by: agent:biblio-okf/0.1
+  by: "agent:biblio-okf/0.1"
   at: "2026-11-29T16:00:00Z"
-contracts:
-  - type: okf-cli
-    binary: python3
-    subcommand: scripts/run_crossref.py
-    action: odrl:read
-    inputs:
-      - name: query
-        flag: --query
-        type: string
-        required: true
-        description: Consulta bibliográfica o DOI en Crossref.
-      - name: limit
-        flag: --limit
-        type: integer
-        required: false
-        description: Número máximo de resultados.
-      - name: country
-        flag: --country
-        type: string
-        required: false
-        description: Código de país opcional.
-      - name: year_from
-        flag: --year-from
-        type: integer
-        required: false
-        description: Año inicial de publicación.
-      - name: year_to
-        flag: --year-to
-        type: integer
-        required: false
-        description: Año final de publicación.
-      - name: open_access
-        flag: --open-access
-        type: boolean
-        required: false
-        description: Filtrar solo obras en acceso abierto.
-      - name: offline
-        flag: --offline
-        type: boolean
-        required: false
-        description: Usar caché y respaldo local sin red.
-      - name: format
-        flag: --format
-        type: string
-        required: false
-        description: Formato de salida (json, okf, bibtex).
-    outputs:
-      format: json
-      concept: okf:SearchResponse
-      description: Respuesta normalizada SearchResponse desde Crossref.
-  - type: openapi
-    path: crossref/openapi.yaml
+sources:
+  - id: crossref-openapi
+    resource: "/connectors/crossref/openapi.yaml"
+    title: "Especificación OpenAPI 3.1.0 de Crossref"
+  - id: crossref-api
+    resource: "https://api.crossref.org/works"
+    title: "Endpoint público Crossref REST Works API"
+x-odkn:
+  labels:
+    pref_label:
+      es: "Conector Crossref"
+      en: "Crossref Connector"
+    alt_label:
+      es:
+        - "API de metadatos DOI Crossref"
+      en:
+        - "Crossref REST API"
+  contracts:
+    - standard: "openapi/3.1.0"
+      path: "/connectors/crossref/openapi.yaml"
+      sha256: "7b680fcd3e654e1fec2cc5e3fd3c910226b1c72abe70be8c78387aacac3aca5b"
+      format: "yaml"
+  relations:
+    - predicate: "skos:related"
+      path: "/concepts/scientific-publication.md"
+    - predicate: "skos:exactMatch"
+      ref: "wd:Q5188229"
+    - predicate: "skos:relatedMatch"
+      ref: "wd:Q591041"
 ---
 
 # Conector Crossref
 
-Consulta metadatos oficiales de registro DOI en [Crossref](https://api.crossref.org/works) hacia el modelo [Publicación Científica](../concepts/scientific-publication.md).
+Consulta metadatos oficiales de registro DOI en [Crossref](https://api.crossref.org/works)[^crossref-api] conforme al contrato [openapi.yaml](crossref/openapi.yaml)[^crossref-openapi], normalizando hacia el modelo [Publicación Científica](../concepts/scientific-publication.md).
 
-## Uso CLI (`okf exec`)
+## Acceso y Ejecución
+
+- **Descriptor ODKN Capa 2:** `.odkn/access/connectors/crossref.access.json` (`data-service`, conector `biblio-crossref`, solo lectura).
+- **Política ODKN Capa 3:** `.odkn/policy/connectors/crossref.policy.json` (`L0`, `TLP:CLEAR`).
+- **CLI Python local:**
 
 ```bash
-okf exec connectors/crossref.md -param query="andes climate bolivia" -param limit=5 -param offline=true
+python3 scripts/run_crossref.py --query "andes climate bolivia" --limit 5 --offline
 ```
+
+[^crossref-openapi]: Especificación OpenAPI 3.1.0 (`connectors/crossref/openapi.yaml`).
+[^crossref-api]: Endpoint público Crossref Works API (`https://api.crossref.org/works`).

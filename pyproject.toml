@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "biblio-okf"
 version = "0.1.0"
-description = "Federated bibliographic connectors and Open Knowledge Format (OKF) tooling for Bolivian and global open science"
+description = "Federated bibliographic connectors and ODKN v0.4 / OKF v0.3 tooling for Bolivian and global open science"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "CC-BY-4.0" }
@@ -23,6 +23,11 @@ dependencies = [
 dev = [
     "pytest>=8.0.0",
     "ruff>=0.6.0",
+]
+odkn = [
+    "jsonschema>=4.20.0",
+    "cryptography>=42.0.0",
+    "click>=8.1.0",
 ]
 
 [project.scripts]

@@ -1,0 +1,49 @@
+name: bolivia-annual
+title: Serie Anual de Producción Científica de Bolivia (2010-2026)
+description: Serie temporal anual agregada de publicaciones científicas bolivianas, acceso abierto, citaciones, colaboración internacional e instituciones activas.
+version: 1.0.0
+licenses:
+  - name: CC-BY-4.0
+    title: Creative Commons Attribution 4.0 International
+    path: https://creativecommons.org/licenses/by/4.0/
+resources:
+  - name: bolivia_annual_csv
+    path: ../../data/bolivia_annual.csv
+    format: csv
+    mediatype: text/csv
+    encoding: utf-8
+    schema:
+      fields:
+        - name: year
+          type: integer
+          description: Año calendario de publicación (2010-2026)
+          constraints:
+            required: true
+            unique: true
+        - name: works_count
+          type: integer
+          description: Total de publicaciones científicas indexadas en el año
+        - name: oa_works_count
+          type: integer
+          description: Total de publicaciones en acceso abierto en el año
+        - name: closed_works_count
+          type: integer
+          description: Total de publicaciones con acceso cerrado en el año
+        - name: oa_rate
+          type: number
+          description: Porcentaje anual de acceso abierto (0-100)
+        - name: cited_by_count
+          type: integer
+          description: Total acumulado de citas de las publicaciones del año
+        - name: avg_citations
+          type: number
+          description: Promedio de citas por publicación del año
+        - name: intl_collab_works
+          type: integer
+          description: Publicaciones del año con coautoría internacional
+        - name: intl_collab_rate
+          type: number
+          description: Porcentaje anual de colaboración internacional (0-100)
+        - name: active_institutions
+          type: integer
+          description: Número de instituciones bolivianas activas registradas

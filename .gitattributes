@@ -1,0 +1,35 @@
+# Enforce LF line endings for deterministic ODKN / OKF v0.3 hashing and DSSE signatures
+* text=auto eol=lf
+
+# Knowledge bundle, metadata, schemas, and data tables
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.txt text eol=lf
+
+# Source code, scripts, and web assets
+*.py text eol=lf
+*.ts text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.astro text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.sh text eol=lf
+*.toml text eol=lf
+
+# Binary assets
+*.parquet -text
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.gif -text
+*.webp -text
+*.ico -text
+*.pdf -text
+*.woff -text
+*.woff2 -text
+*.gz -text
+*.zip -text

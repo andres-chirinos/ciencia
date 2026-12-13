@@ -287,7 +287,7 @@ def test_cli_wrappers_subprocess_and_provenance(tmp_path: Path) -> None:
     )
     assert "@article{" in res_bib.stdout
 
-    # Test OKF markdown output
+    # Test OKF markdown output (--format okf alias)
     res_okf = subprocess.run(
         [
             sys.executable,
@@ -303,9 +303,31 @@ def test_cli_wrappers_subprocess_and_provenance(tmp_path: Path) -> None:
         text=True,
         check=True,
     )
-    assert "type: schema:ScholarlyArticle" in res_okf.stdout
+    assert "type: Reference" in res_okf.stdout
+    assert "TLP:CLEAR" in res_okf.stdout
+    assert "x-odkn:" in res_okf.stdout
 
-    # Test ORCID wrapper with boolean value form (as okf exec may pass)
+    # Test ODKN markdown output (--format odkn)
+    res_odkn = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts/run_openalex.py"),
+            "--query",
+            "Uyuni",
+            "--format",
+            "odkn",
+            "--offline",
+        ],
+        env=stripped_env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "type: Reference" in res_odkn.stdout
+    assert "TLP:CLEAR" in res_odkn.stdout
+    assert "x-odkn:" in res_odkn.stdout
+
+    # Test ORCID wrapper with boolean value form (JSON) and --format odkn
     res_orcid = subprocess.run(
         [
             sys.executable,
@@ -325,11 +347,35 @@ def test_cli_wrappers_subprocess_and_provenance(tmp_path: Path) -> None:
     orcid_json = json.loads(res_orcid.stdout)
     assert len(orcid_json["researchers"]) >= 1
 
+    res_orcid_odkn = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts/run_orcid.py"),
+            "--query",
+            "Moraes",
+            "--country",
+            "BO",
+            "--format",
+            "odkn",
+            "--offline",
+            "true",
+        ],
+        env=stripped_env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "type: Reference" in res_orcid_odkn.stdout
+    assert "TLP:CLEAR" in res_orcid_odkn.stdout
+    assert "[^orcid]" in res_orcid_odkn.stdout
+
     # Verify JSONL provenance events were appended cleanly
     lines = prov_file.read_text(encoding="utf-8").strip().splitlines()
-    assert len(lines) == 4
+    assert len(lines) == 6
     events = [json.loads(line) for line in lines]
     assert events[0]["tool"] == "run_federated"
     assert events[1]["tool"] == "run_openalex"
     assert events[2]["tool"] == "run_scielo"
-    assert events[3]["tool"] == "run_orcid"
+    assert events[3]["tool"] == "run_openalex"
+    assert events[4]["tool"] == "run_orcid"
+    assert events[5]["tool"] == "run_orcid"

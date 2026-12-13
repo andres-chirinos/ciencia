@@ -29,7 +29,7 @@ import pyarrow.parquet as pq
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT_DIR = REPO_ROOT / "data"
-USER_AGENT = "BiblioOKF-BoliviaHarvester/0.1 (+https://github.com/datosbolivia/open-knowledge-format)"
+USER_AGENT = "BiblioOKF-BoliviaHarvester/0.1 (+https://github.com/andres-chirinos/ciencia)"
 
 OPENALEX_WORKS_URL = "https://api.openalex.org/works"
 ARXIV_QUERY_URL = "https://export.arxiv.org/api/query"

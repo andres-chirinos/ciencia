@@ -134,21 +134,75 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     ].filter(Boolean).join('\n');
   }
 
-  function buildOkf(w: Record<string, any>): string {
+  function yamlStr(val: unknown): string {
+    return `"${String(val ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ').trim()}"`;
+  }
+
+  function buildOdkn(w: Record<string, any>): string {
+    if (w.odkn_markdown) return w.odkn_markdown;
     if (w.okf_markdown) return w.okf_markdown;
-    const sources = Array.isArray(w.sources) && w.sources.length ? w.sources : [w.source || 'biblio-okf'];
-    return [
+    const title = String(w.title || w.id || 'Sin título').trim();
+    const authors = splitSemi(w.authors);
+    const links = buildWorkLinks(w);
+    const resourceUrl = links.doiUrl || safeHttpUrl(w.url) || safeHttpUrl(w.openalex_id) || '';
+    const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+    const tags = ['scholarly-article', 'TLP:CLEAR'];
+    if (w.is_open_access) tags.push('open-access');
+    const sourceNames = Array.isArray(w.sources) && w.sources.length ? w.sources : [w.source || 'biblio-okf'];
+    const descParts = [
+      authors.length ? authors.slice(0, 3).join(', ') : '',
+      w.year ? String(w.year) : '',
+      w.venue ? String(w.venue) : ''
+    ].filter(Boolean);
+
+    const lines: string[] = [
       '---',
-      'type: schema:ScholarlyArticle',
-      `title: "${String(w.title || w.id || '').replace(/"/g, '\\"')}"`,
-      `sources: [${sources.map((s: string) => `"${s}"`).join(', ')}]`,
-      'skos: "https://www.wikidata.org/wiki/Q591041"',
-      w.doi ? `doi: "${w.doi}"` : null,
-      w.year ? `year: ${w.year}` : null,
-      '---',
-      '',
-      `# ${w.title || w.id}`
-    ].filter((x) => x !== null).join('\n');
+      'type: Reference',
+      `title: ${yamlStr(title)}`
+    ];
+    if (descParts.length) {
+      lines.push(`description: ${yamlStr(descParts.join(' · '))}`);
+    }
+    if (resourceUrl) {
+      lines.push(`resource: ${yamlStr(resourceUrl)}`);
+    }
+    lines.push('tags:');
+    for (const tag of tags) {
+      lines.push(`  - ${yamlStr(tag)}`);
+    }
+    lines.push('status: stable');
+    lines.push('generated:');
+    lines.push('  by: "biblio-okf/0.1.0"');
+    lines.push(`  at: ${yamlStr(nowIso)}`);
+    if (resourceUrl) {
+      lines.push('sources:');
+      lines.push('  - id: primary-record');
+      lines.push(`    resource: ${yamlStr(resourceUrl)}`);
+      lines.push(`    title: ${yamlStr(sourceNames.join(', '))}`);
+    }
+    lines.push('x-odkn:');
+    lines.push('  labels:');
+    lines.push(`    pref_label: ${yamlStr(title)}`);
+    lines.push('  relations:');
+    lines.push('    - predicate: skos:relatedMatch');
+    lines.push('      ref: "https://www.wikidata.org/wiki/Q591041"');
+    lines.push('---');
+    lines.push('');
+    lines.push(`# ${title}`);
+    lines.push('');
+    const metaLine = [
+      authors.length ? `Autores: ${authors.join(', ')}` : '',
+      w.year ? `Año: ${w.year}` : '',
+      w.venue ? `Revista/Fuente: ${w.venue}` : '',
+      w.doi ? `DOI: ${w.doi}` : '',
+      `Fuentes: ${sourceNames.join(', ')}`
+    ].filter(Boolean).join(' · ');
+    lines.push(resourceUrl ? `${metaLine}[^primary-record]` : metaLine);
+    if (resourceUrl) {
+      lines.push('');
+      lines.push(`[^primary-record]: ${sourceNames.join(', ')} (${resourceUrl})`);
+    }
+    return lines.join('\n');
   }
 
   function workDedupKey(w: Record<string, any>): string {
@@ -329,7 +383,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             ${links.googleUrl ? `<a class="mono-meta" href="${esc(links.googleUrl)}" target="_blank" rel="noopener noreferrer">Google</a>` : ''}
             ${links.scholarUrl ? `<a class="mono-meta" href="${esc(links.scholarUrl)}" target="_blank" rel="noopener noreferrer">Google Académico</a>` : ''}
             <button type="button" class="btn-mono copy-bib" data-idx="${idx}">BibTeX</button>
-            <button type="button" class="btn-mono copy-okf" data-idx="${idx}">OKF</button>
+            <button type="button" class="btn-mono copy-odkn" data-idx="${idx}">ODKN</button>
           </div>
         </li>
       `;
@@ -360,10 +414,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         if (w) copyText(buildBibtex(w), btn, 'BibTeX');
       });
     });
-    frag.querySelectorAll<HTMLButtonElement>('.copy-okf').forEach((btn) => {
+    frag.querySelectorAll<HTMLButtonElement>('.copy-odkn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const w = lastWorks[Number(btn.dataset.idx)];
-        if (w) copyText(buildOkf(w), btn, 'OKF');
+        if (w) copyText(w.odkn_markdown || w.okf_markdown || buildOdkn(w), btn, 'ODKN');
       });
     });
     listEl.appendChild(frag);

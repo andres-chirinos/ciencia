@@ -98,11 +98,27 @@ def test_work_model_serialization_bibtex_and_okf_markdown() -> None:
     assert "Mónica Moraes and Carlos Mamani" in bib
 
     md = work.to_okf_markdown()
-    parts = md.split("---\n")
+    md_odkn = work.to_odkn_markdown()
+    parts = md.split("---\n", 2)
     fm = yaml.safe_load(parts[1])
-    assert fm["type"] == "schema:ScholarlyArticle"
-    assert fm["skos"] == "https://www.wikidata.org/wiki/Q591041"
+    body = parts[2]
+    assert fm["type"] == "Reference"
+    assert "TLP:CLEAR" in fm["tags"]
+    assert "scholarly-article" in fm["tags"]
+    assert fm["status"] == "stable"
+    assert fm["generated"]["by"] == "biblio-okf/0.1.0"
+    assert fm["x-odkn"]["labels"]["pref_label"] == work.title
+    relations = fm["x-odkn"]["relations"]
+    assert any(r["ref"] == "wd:Q591041" for r in relations)
+    assert any(r["ref"] == "wd:Q232932" for r in relations)
+    assert any(r["predicate"] == "skos:exactMatch" and r["ref"] == "https://doi.org/10.1234/bolivia.2024" for r in relations)
+    assert fm["x-biblio"]["doi"] == "10.1234/bolivia.2024"
+    for src in fm["sources"]:
+        assert f"[^{src['id']}]" in body
+    assert "<!--" not in md
     assert "```bibtex" in md
+    assert "type: Reference" in md_odkn
+    assert "TLP:CLEAR" in md_odkn
 
     resp = SearchResponse(query="bolivia", sources_queried=["openalex"], works=[work], researchers=[
         Researcher(id="orcid:0000-0001-0000-0001", orcid="0000-0001-0000-0001", name="Test")

@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-13T04:36:00Z",
+  "concept_id": "datasets/bolivia-institutions",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 4658,
+        "profiled_at": "2026-12-13T04:36:00Z",
+        "row_count": 25
+      },
+      "target_ref": "data/bolivia_institutions.csv",
+      "target_sha256": "ae68cc1f5c3e553d682255c00d0e3b53c68626128a3138b270dde963d1b72e2b"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

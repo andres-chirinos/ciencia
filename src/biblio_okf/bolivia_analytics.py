@@ -1,4 +1,4 @@
-"""DuckDB-backed analytical engine for Bolivia Science OKF datasets.
+"""DuckDB-backed analytical engine for Bolivia Science ODKN v0.4 / OKF v0.3 datasets.
 
 Loads harvested Parquet (with CSV fallback) tables into an isolated in-memory
 DuckDB instance (`works`, `institutions`, `collaborations`, `topics`, `annual`),

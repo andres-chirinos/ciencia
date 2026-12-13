@@ -495,7 +495,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--year-to", type=int, default=None)
     parser.add_argument("--open-access", action="store_true")
     parser.add_argument("--offline", action="store_true")
-    parser.add_argument("--format", choices=["json", "bibtex", "okf"], default="json")
+    parser.add_argument(
+        "--format",
+        choices=["json", "bibtex", "okf", "odkn"],
+        default="json",
+    )
     args = parser.parse_args(argv)
 
     searcher = FederatedSearcher()
@@ -516,7 +520,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.format == "bibtex":
         print("\n\n".join(w.to_bibtex() for w in resp.works))
-    elif args.format == "okf":
+    elif args.format in {"okf", "odkn"}:
         print("\n\n".join(w.to_okf_markdown() for w in resp.works))
     else:
         print(json.dumps(resp.to_dict(), ensure_ascii=False, indent=2))
