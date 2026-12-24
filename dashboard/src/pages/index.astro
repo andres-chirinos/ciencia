@@ -1,411 +1,245 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import OjsCell from '../components/OjsCell.astro';
+import EditorialLayout from '../layouts/EditorialLayout.astro';
+import KpiStrip from '../components/KpiStrip.astro';
 
-const annualCode = `const fromYear = Number(state.yearFrom ?? 2010);
-const toYear = Number(state.yearTo ?? 2026);
-const metric = state.metric || "counts";
-const plotWidth = Math.max(320, Math.floor(width || container.clientWidth || 960));
-const rows = (summary.annual_trends || [])
-  .filter((d) => Number(d.year) >= fromYear && Number(d.year) <= toYear)
-  .map((d) => ({
-    year: Number(d.year),
-    works: Number(d.works_count || 0),
-    oa: Number(d.oa_works_count || 0),
-    oa_rate: Number(d.oa_rate || 0),
-    citations: Number(d.cited_by_count || 0)
-  }));
-
-if (!rows.length) {
-  const p = document.createElement("p");
-  p.className = "empty-note";
-  p.textContent = "Sin datos anuales en el rango.";
-  return p;
-}
-
-const wrap = document.createElement("div");
-const legend = document.createElement("div");
-legend.className = "ojs-legend";
-
-if (metric === "oa_rate") {
-  legend.innerHTML = \`
-    <span class="legend-item">
-      <span class="legend-line legend-line-solid" aria-hidden="true"></span>
-      <span>Tasa de acceso abierto (% anual sobre el total)</span>
-    </span>
-  \`;
-  const chartHost = document.createElement("div");
-  chartHost.className = "ojs-chart-host";
-  const chart = Plot.plot({
-    width: plotWidth,
-    height: 300,
-    marginLeft: 54,
-    marginRight: 20,
-    marginTop: 18,
-    marginBottom: 34,
-    style: { background: "transparent", color: "var(--color-text)", fontFamily: "var(--font-sans)" },
-    x: { label: null, tickFormat: (d) => String(d) },
-    y: { label: "Acceso abierto (%)", grid: true, domain: [0, 100] },
-    marks: [
-      Plot.areaY(rows, { x: "year", y: "oa_rate", fill: "var(--color-primary)", fillOpacity: 0.14 }),
-      Plot.lineY(rows, { x: "year", y: "oa_rate", stroke: "var(--color-primary)", strokeWidth: 2 }),
-      Plot.dot(rows, { x: "year", y: "oa_rate", fill: "var(--color-primary)", r: 3.5, tip: true, title: (d) => \`\${d.year}: \${d.oa_rate.toFixed(1)}% OA (\${d.oa} de \${d.works})\` })
-    ]
-  });
-  chartHost.appendChild(chart);
-  wrap.appendChild(legend);
-  wrap.appendChild(chartHost);
-  return wrap;
-}
-
-legend.innerHTML = \`
-  <span class="legend-item">
-    <span class="legend-line legend-line-solid" aria-hidden="true"></span>
-    <span>Publicaciones totales</span>
-  </span>
-  <span class="legend-item">
-    <span class="legend-line legend-line-dashed" aria-hidden="true"></span>
-    <span>Acceso abierto (OA) — publicaciones disponibles libremente</span>
-  </span>
-\`;
-
-const chartHost = document.createElement("div");
-chartHost.className = "ojs-chart-host";
-const chart = Plot.plot({
-  width: plotWidth,
-  height: 300,
-  marginLeft: 58,
-  marginRight: 20,
-  marginTop: 18,
-  marginBottom: 34,
-  style: { background: "transparent", color: "var(--color-text)", fontFamily: "var(--font-sans)" },
-  x: { label: null, tickFormat: (d) => String(d) },
-  y: { label: "Publicaciones", grid: true },
-  marks: [
-    Plot.areaY(rows, { x: "year", y: "works", fill: "var(--color-primary)", fillOpacity: 0.14 }),
-    Plot.lineY(rows, { x: "year", y: "works", stroke: "var(--color-primary)", strokeWidth: 2 }),
-    Plot.lineY(rows, { x: "year", y: "oa", stroke: "var(--color-accent)", strokeWidth: 2, strokeDasharray: "5,3" }),
-    Plot.dot(rows, { x: "year", y: "works", fill: "var(--color-primary)", r: 3, tip: true, title: (d) => \`\${d.year}: \${d.works} totales · \${d.oa} OA (\${d.oa_rate.toFixed(1)}%)\` }),
-    Plot.dot(rows, { x: "year", y: "oa", fill: "var(--color-accent)", r: 2.5, tip: true, title: (d) => \`\${d.year}: \${d.oa} acceso abierto (\${d.oa_rate.toFixed(1)}%)\` })
-  ]
-});
-chartHost.appendChild(chart);
-wrap.appendChild(legend);
-wrap.appendChild(chartHost);
-return wrap;`;
-
-const topicsCode = `const rows = (summary.topics || []).slice(0, 10);
-const plotWidth = Math.max(280, Math.floor(width || container.clientWidth || 480));
-if (!rows.length) {
-  const p = document.createElement("p");
-  p.className = "empty-note";
-  p.textContent = "Sin áreas temáticas.";
-  return p;
-}
-return Plot.plot({
-  width: plotWidth,
-  height: 300,
-  marginLeft: 215,
-  marginRight: 40,
-  style: { background: "transparent", color: "var(--color-text)", fontFamily: "var(--font-sans)" },
-  x: { label: "Publicaciones", grid: true },
-  y: { label: null },
-  marks: [
-    Plot.barX(rows, {
-      y: "topic_name",
-      x: "works_count",
-      sort: { y: "-x" },
-      fill: "var(--color-primary)",
-      tip: true,
-      title: (d) => \`\${d.topic_name}: \${d.works_count} obras (\${Number(d.oa_rate || 0).toFixed(1)}% OA)\`
-    }),
-    Plot.ruleX([0])
-  ]
-});`;
-
-const coverageCode = `const rows = summary.sources_coverage || [];
-const plotWidth = Math.max(280, Math.floor(width || container.clientWidth || 480));
-if (!rows.length) {
-  const p = document.createElement("p");
-  p.className = "empty-note";
-  p.textContent = "Sin datos de cobertura.";
-  return p;
-}
-return Plot.plot({
-  width: plotWidth,
-  height: 300,
-  marginLeft: 130,
-  marginRight: 40,
-  style: { background: "transparent", color: "var(--color-text)", fontFamily: "var(--font-sans)" },
-  x: { label: "Registros", grid: true },
-  y: { label: null },
-  marks: [
-    Plot.barX(rows, {
-      y: "source",
-      x: "indexed_works",
-      sort: { y: "-x" },
-      fill: "var(--color-accent)",
-      tip: true,
-      title: (d) => \`\${d.source}: \${d.indexed_works} registros (\${Number(d.share_pct || 0).toFixed(1)}%)\`
-    }),
-    Plot.ruleX([0])
-  ]
-});`;
+const kpis = [
+  { id: 'kpi-works', label: 'Publicaciones', detail: 'Serie nacional 2010–2026' },
+  { id: 'kpi-oa', label: 'Abierto', detail: 'Acceso abierto nacional' },
+  { id: 'kpi-cites', label: 'Citaciones', detail: 'Promedio por publicación' },
+  { id: 'kpi-inst', label: 'Instituciones', detail: 'Centros bolivianos activos' },
+  { id: 'kpi-countries', label: 'Países', detail: 'Coautoría internacional' },
+];
 ---
 
-<BaseLayout title="Panorama" active="panorama">
-  <header class="page-header">
-    <h1>Panorama</h1>
-    <p class="page-lead">Producción científica boliviana (2010–2026) · Analítica DuckDB e interoperabilidad bibliográfica federada.</p>
-  </header>
+<EditorialLayout
+  title="Resumen"
+  subtitle="Producción científica, acceso abierto, presencia departamental y disciplinas destacadas de Bolivia."
+  activeRoute="resumen"
+>
+  <KpiStrip items={kpis} />
 
-  <section class="kpi-grid" aria-label="Indicadores nacionales">
-    <div class="kpi-item">
-      <span class="kpi-label">Publicaciones</span>
-      <span class="kpi-value" id="kpi-total-works">—</span>
-      <span class="kpi-sub" id="kpi-works-sub">2010–2026</span>
-    </div>
-    <div class="kpi-item">
-      <span class="kpi-label">Acceso abierto</span>
-      <span class="kpi-value" id="kpi-oa-rate">—</span>
-      <span class="kpi-sub" id="kpi-oa-sub">Corpus abierto</span>
-    </div>
-    <div class="kpi-item">
-      <span class="kpi-label">Citaciones</span>
-      <span class="kpi-value" id="kpi-total-citations">—</span>
-      <span class="kpi-sub" id="kpi-citations-sub">Promedio nacional</span>
-    </div>
-    <div class="kpi-item">
-      <span class="kpi-label">Instituciones</span>
-      <span class="kpi-value" id="kpi-institutions">—</span>
-      <span class="kpi-sub">Registros ROR BO</span>
-    </div>
-    <div class="kpi-item">
-      <span class="kpi-label">Países</span>
-      <span class="kpi-value" id="kpi-countries">—</span>
-      <span class="kpi-sub">Coautoría externa</span>
-    </div>
+  <section class="grid-asymmetric">
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Evolución</h2>
+          <p class="obs-card-caption">Publicaciones anuales y proporción en acceso abierto (2010–2026)</p>
+        </div>
+        <div class="obs-controls">
+          <label for="annual-metric" class="sr-only">Indicador de evolución</label>
+          <select id="annual-metric" class="obs-select">
+            <option value="works">Publicaciones y acceso abierto</option>
+            <option value="oa_rate">Proporción abierta (%)</option>
+            <option value="intl_rate">Colaboración externa (%)</option>
+          </select>
+        </div>
+      </div>
+      <div id="chart-annual" class="chart-mount" aria-label="Gráfico de evolución anual"></div>
+    </article>
+
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Mapa</h2>
+          <p class="obs-card-caption">Distribución departamental de publicaciones (9 departamentos)</p>
+        </div>
+      </div>
+      <div id="bolivia-map-home"></div>
+    </article>
   </section>
 
-  <OjsCell id="annual" title="Producción anual" code={annualCode}>
-    <div slot="controls" class="ojs-controls">
-      <label class="field-label" for="annual-from">Desde</label>
-      <select id="annual-from" class="select"></select>
-      <label class="field-label" for="annual-to">Hasta</label>
-      <select id="annual-to" class="select"></select>
-      <select id="annual-metric" class="select" aria-label="Serie anual">
-        <option value="counts">Obras y OA</option>
-        <option value="oa_rate">Tasa OA %</option>
-      </select>
-    </div>
-  </OjsCell>
-
-  <div class="grid-2">
-    <OjsCell id="topics" title="Áreas temáticas" code={topicsCode} />
-    <OjsCell id="coverage" title="Cobertura" code={coverageCode} />
-  </div>
-
-  <section class="section-block">
-    <div class="section-head">
-      <h2>Obras recientes</h2>
-      <div class="ojs-controls">
-        <input id="local-q" type="search" class="input" placeholder="Filtrar título o institución…" />
-        <label class="check-item">
-          <input id="local-oa" type="checkbox" />
-          Acceso abierto
-        </label>
+  <section class="grid-2">
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Disciplinas</h2>
+          <p class="obs-card-caption">Áreas temáticas con mayor volumen de investigación boliviana</p>
+        </div>
       </div>
-    </div>
-    <ul id="local-works" class="work-list">
-      <li class="empty-note">Cargando publicaciones…</li>
-    </ul>
-    <div class="pagination-bar" aria-label="Paginación de obras">
-      <span id="works-page-info" class="mono-meta">—</span>
-      <div class="ojs-controls">
-        <select id="works-page-size" class="select" aria-label="Obras por página">
-          <option value="10" selected>10 / pág</option>
-          <option value="20">20 / pág</option>
-          <option value="50">50 / pág</option>
-        </select>
-        <button id="works-prev" type="button" class="btn-mono">Anterior</button>
-        <button id="works-next" type="button" class="btn-mono">Siguiente</button>
+      <div id="chart-topics" class="chart-mount" aria-label="Gráfico de disciplinas científicas"></div>
+    </article>
+
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Publicaciones</h2>
+          <p class="obs-card-caption">Obras recientes con afiliación boliviana</p>
+        </div>
       </div>
-    </div>
+      <ul id="recent-works-list" class="work-list"></ul>
+    </article>
   </section>
-</BaseLayout>
+</EditorialLayout>
 
 <script>
-  import { buildWorkLinks, esc, fmtNum, fmtPct, loadSummaryData, splitSemi, updateOjsCell } from '../lib/ojs';
+  import * as Plot from '@observablehq/plot';
+  import { assetUrl, escapeHtml, loadSummary } from '../lib/data';
+  import { renderBoliviaMap } from '../lib/boliviaMap';
+  import { disciplineLabel, formatDecimal, formatInt, formatPct, oaStatusLabel } from '../lib/i18n';
 
-  function renderWorksPage(
-    works: Array<Record<string, any>>,
-    page: number,
-    pageSize: number,
-    total: number,
-    totalPages: number
-  ) {
-    const list = document.getElementById('local-works');
-    const infoEl = document.getElementById('works-page-info');
-    const prevBtn = document.getElementById('works-prev') as HTMLButtonElement | null;
-    const nextBtn = document.getElementById('works-next') as HTMLButtonElement | null;
+  const init = async () => {
+    const summary = await loadSummary();
+    const k = summary.kpis;
 
-    if (prevBtn) prevBtn.disabled = page <= 1;
-    if (nextBtn) nextBtn.disabled = page >= totalPages;
-
-    if (infoEl) {
-      if (!total || !works.length) {
-        infoEl.textContent = '0 publicaciones';
-      } else {
-        const start = (page - 1) * pageSize + 1;
-        const end = start + works.length - 1;
-        infoEl.textContent = `Mostrando ${fmtNum(start)}–${fmtNum(end)} de ${fmtNum(total)} · Página ${page} de ${totalPages}`;
-      }
-    }
-
-    if (!list) return;
-    if (!works.length) {
-      list.innerHTML = '<li class="empty-note">Sin resultados para el filtro aplicado.</li>';
-      return;
-    }
-    list.innerHTML = works.map((w) => {
-      const authors = splitSemi(w.authors).slice(0, 4).join(', ') || 'Equipo investigador';
-      const inst = w.primary_institution || splitSemi(w.institutions)[0] || '';
-      const links = buildWorkLinks(w);
-      const oaLabel = w.is_open_access ? 'Acceso abierto' : 'Acceso restringido';
-      const meta = [authors, inst, w.year, w.source || 'openalex', `${fmtNum(w.cited_by_count)} citas`, oaLabel]
-        .filter(Boolean)
-        .join(' · ');
-      return `
-        <li class="work-item">
-          <p class="work-title">${esc(w.title)}</p>
-          <div class="mono-meta">${esc(meta)}</div>
-          <div class="work-actions">
-            ${links.doiUrl ? `<a class="mono-meta" href="${esc(links.doiUrl)}" target="_blank" rel="noopener noreferrer">DOI</a>` : ''}
-            ${links.openalexUrl ? `<a class="mono-meta" href="${esc(links.openalexUrl)}" target="_blank" rel="noopener noreferrer">OpenAlex</a>` : ''}
-            ${links.pdfUrl ? `<a class="mono-meta" href="${esc(links.pdfUrl)}" target="_blank" rel="noopener noreferrer">PDF</a>` : ''}
-            ${links.googleUrl ? `<a class="mono-meta" href="${esc(links.googleUrl)}" target="_blank" rel="noopener noreferrer">Google</a>` : ''}
-            ${links.scholarUrl ? `<a class="mono-meta" href="${esc(links.scholarUrl)}" target="_blank" rel="noopener noreferrer">Google Académico</a>` : ''}
-          </div>
-        </li>
-      `;
-    }).join('');
-  }
-
-  async function initPanorama() {
-    const { mode, data } = await loadSummaryData();
-    const kpis = data.kpis || {};
-    const totalWorks = Number(kpis.total_works || 0);
-    const totalOa = Number(kpis.total_oa_works || 0);
-    const totalCit = Number(kpis.total_citations || 0);
-
-    const setTxt = (id: string, val: string) => {
+    const set = (id: string, text: string) => {
       const el = document.getElementById(id);
-      if (el) el.textContent = val;
+      if (el) el.textContent = text;
+    };
+    set('kpi-works', formatInt(k.total_works));
+    set('kpi-oa', formatPct(k.oa_rate));
+    set('kpi-cites', formatDecimal(k.avg_citations));
+    set('kpi-inst', formatInt(k.active_institutions));
+    set('kpi-countries', formatInt(k.partner_countries));
+
+    const annualEl = document.getElementById('chart-annual');
+    const metricSelect = document.getElementById('annual-metric') as HTMLSelectElement | null;
+    const topicsEl = document.getElementById('chart-topics');
+    const mapEl = document.getElementById('bolivia-map-home');
+    const recentEl = document.getElementById('recent-works-list');
+
+    const renderAnnual = () => {
+      if (!annualEl) return;
+      const mode = metricSelect?.value || 'works';
+      const width = Math.max(280, Math.floor(annualEl.clientWidth || 620));
+      const rows = summary.annual_trends || [];
+
+      let chart: SVGSVGElement | HTMLElement;
+      if (mode === 'oa_rate') {
+        chart = Plot.plot({
+          width,
+          height: 290,
+          marginLeft: 46,
+          marginRight: 16,
+          marginBottom: 34,
+          style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
+          x: { label: null, tickFormat: (d) => String(d) },
+          y: { label: '%', domain: [0, 100], grid: true },
+          marks: [
+            Plot.areaY(rows, { x: 'year', y: 'oa_rate', fill: '#EBF2F6', fillOpacity: 0.9 }),
+            Plot.lineY(rows, { x: 'year', y: 'oa_rate', stroke: '#1D4E6E', strokeWidth: 2.2 }),
+            Plot.dot(rows, { x: 'year', y: 'oa_rate', fill: '#1D4E6E', r: 3.2, tip: true }),
+          ],
+        });
+      } else if (mode === 'intl_rate') {
+        chart = Plot.plot({
+          width,
+          height: 290,
+          marginLeft: 46,
+          marginRight: 16,
+          marginBottom: 34,
+          style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
+          x: { label: null, tickFormat: (d) => String(d) },
+          y: { label: '%', domain: [0, 100], grid: true },
+          marks: [
+            Plot.areaY(rows, { x: 'year', y: 'intl_collab_rate', fill: '#FBF3E6', fillOpacity: 0.9 }),
+            Plot.lineY(rows, { x: 'year', y: 'intl_collab_rate', stroke: '#C27D2C', strokeWidth: 2.2 }),
+            Plot.dot(rows, { x: 'year', y: 'intl_collab_rate', fill: '#C27D2C', r: 3.2, tip: true }),
+          ],
+        });
+      } else {
+        chart = Plot.plot({
+          width,
+          height: 290,
+          marginLeft: 50,
+          marginRight: 16,
+          marginBottom: 34,
+          style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
+          x: { label: null, tickFormat: (d) => String(d) },
+          y: { label: null, grid: true },
+          marks: [
+            Plot.areaY(rows, { x: 'year', y: 'works_count', fill: '#EBF2F6', fillOpacity: 0.7 }),
+            Plot.lineY(rows, { x: 'year', y: 'works_count', stroke: '#1D4E6E', strokeWidth: 2.2 }),
+            Plot.lineY(rows, { x: 'year', y: 'oa_works_count', stroke: '#2E6B47', strokeWidth: 1.8, strokeDasharray: '4,3' }),
+            Plot.dot(rows, { x: 'year', y: 'works_count', fill: '#1D4E6E', r: 3, tip: true }),
+          ],
+        });
+      }
+      annualEl.replaceChildren(chart);
     };
 
-    setTxt('kpi-total-works', fmtNum(totalWorks));
-    setTxt('kpi-oa-rate', fmtPct(kpis.oa_rate || 0));
-    setTxt('kpi-oa-sub', `${fmtNum(totalOa)} obras abiertas`);
-    setTxt('kpi-total-citations', fmtNum(totalCit));
-    setTxt('kpi-citations-sub', `${Number(kpis.avg_citations || 0).toFixed(1)} citas / obra`);
-    setTxt('kpi-institutions', fmtNum(kpis.active_institutions || (data.institutions || []).length));
-    setTxt('kpi-countries', fmtNum(kpis.partner_countries || (data.collaborations || []).length));
+    const renderTopics = () => {
+      if (!topicsEl) return;
+      const width = Math.max(280, Math.floor(topicsEl.clientWidth || 540));
+      const marginLeft = Math.min(185, Math.floor(width * 0.42));
+      const rows = (summary.topics || []).slice(0, 10).map((t) => ({
+        ...t,
+        label: disciplineLabel(String(t.field_name || '')),
+      }));
 
-    const years = (data.annual_trends || []).map((r) => Number(r.year)).filter(Boolean).sort((a, b) => a - b);
-    const fromSel = document.getElementById('annual-from') as HTMLSelectElement | null;
-    const toSel = document.getElementById('annual-to') as HTMLSelectElement | null;
-    const metricSel = document.getElementById('annual-metric') as HTMLSelectElement | null;
+      const chart = Plot.plot({
+        width,
+        height: 330,
+        marginLeft,
+        marginRight: 28,
+        marginBottom: 28,
+        style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
+        x: { label: null, grid: true },
+        y: { label: null },
+        marks: [
+          Plot.barX(rows, {
+            x: 'works_count',
+            y: 'label',
+            sort: { y: '-x' },
+            fill: '#1D4E6E',
+            rx: 2,
+            tip: true,
+          }),
+        ],
+      });
+      topicsEl.replaceChildren(chart);
+    };
 
-    if (fromSel && toSel && years.length) {
-      const opts = years.map((y) => `<option value="${y}">${y}</option>`).join('');
-      fromSel.innerHTML = opts;
-      toSel.innerHTML = opts;
-      fromSel.value = String(years[0]);
-      toSel.value = String(years[years.length - 1]);
-
-      const syncAnnual = () => {
-        let y1 = Number(fromSel.value);
-        let y2 = Number(toSel.value);
-        if (y1 > y2) [y1, y2] = [y2, y1];
-        updateOjsCell('annual', { yearFrom: y1, yearTo: y2, metric: metricSel?.value || 'counts' });
-      };
-      fromSel.addEventListener('change', syncAnnual);
-      toSel.addEventListener('change', syncAnnual);
-      metricSel?.addEventListener('change', syncAnnual);
+    if (mapEl) {
+      renderBoliviaMap({
+        container: mapEl,
+        departments: summary.departments || [],
+        onSelect: (dept) => {
+          if (dept) {
+            window.location.href = `${assetUrl('instituciones/')}?dept=${encodeURIComponent(dept)}`;
+          }
+        },
+      });
     }
 
-    const baseWorks = data.recent_works || [];
-    const qInput = document.getElementById('local-q') as HTMLInputElement | null;
-    const oaCheck = document.getElementById('local-oa') as HTMLInputElement | null;
-    const sizeSel = document.getElementById('works-page-size') as HTMLSelectElement | null;
-    const prevBtn = document.getElementById('works-prev') as HTMLButtonElement | null;
-    const nextBtn = document.getElementById('works-next') as HTMLButtonElement | null;
+    if (recentEl) {
+      const works = (summary.recent_works || []).slice(0, 6);
+      recentEl.innerHTML = works
+        .map((w) => {
+          const title = escapeHtml(w.title || 'Sin título');
+          const url = String(w.oa_url || w.url || '');
+          const link = url
+            ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${title}</a>`
+            : title;
+          const topic = escapeHtml(disciplineLabel(String(w.primary_topic || '')));
+          const access = escapeHtml(oaStatusLabel(String(w.oa_status || 'closed')));
+          return `
+            <li class="work-row">
+              <p class="work-title">${link}</p>
+              <div class="work-meta">
+                <span>${escapeHtml(w.year || '')}</span>
+                <span>${escapeHtml(w.primary_institution || 'Bolivia')}</span>
+                <span>${topic}</span>
+                <span>Acceso: ${access}</span>
+                <span>${formatInt(w.cited_by_count)} citas</span>
+              </div>
+            </li>`;
+        })
+        .join('');
+    }
 
-    let currentPage = 1;
-    let totalPages = 1;
+    renderAnnual();
+    renderTopics();
+    metricSelect?.addEventListener('change', renderAnnual);
 
-    const loadWorksPage = async () => {
-      const q = (qInput?.value || '').trim();
-      const oaOnly = Boolean(oaCheck?.checked);
-      const pageSize = Number(sizeSel?.value || 10);
-
-      if (mode === 'api') {
-        try {
-          const params = new URLSearchParams({
-            q,
-            oa_only: String(oaOnly),
-            page: String(currentPage),
-            page_size: String(pageSize)
-          });
-          const res = await fetch(`/api/works?${params.toString()}`);
-          if (res.ok) {
-            const payload = await res.json();
-            currentPage = Number(payload.page || 1);
-            totalPages = Number(payload.total_pages || 1);
-            renderWorksPage(payload.works || [], currentPage, pageSize, Number(payload.total || 0), totalPages);
-            return;
-          }
-        } catch {
-          // Fallback a filtro local
-        }
-      }
-
-      const qLow = q.toLowerCase();
-      const filtered = baseWorks.filter((w) => {
-        if (oaOnly && !w.is_open_access) return false;
-        if (!qLow) return true;
-        return `${w.title || ''} ${w.primary_institution || ''} ${w.primary_topic || ''}`.toLowerCase().includes(qLow);
-      });
-      const total = filtered.length;
-      totalPages = Math.max(1, Math.ceil(total / pageSize));
-      currentPage = Math.min(Math.max(1, currentPage), totalPages);
-      const startIdx = (currentPage - 1) * pageSize;
-      renderWorksPage(filtered.slice(startIdx, startIdx + pageSize), currentPage, pageSize, total, totalPages);
-    };
-
-    const resetAndLoad = () => {
-      currentPage = 1;
-      loadWorksPage();
-    };
-
-    qInput?.addEventListener('input', resetAndLoad);
-    oaCheck?.addEventListener('change', resetAndLoad);
-    sizeSel?.addEventListener('change', resetAndLoad);
-    prevBtn?.addEventListener('click', () => {
-      if (currentPage > 1) {
-        currentPage -= 1;
-        loadWorksPage();
-      }
+    let timer: number | undefined;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        renderAnnual();
+        renderTopics();
+      }, 160);
     });
-    nextBtn?.addEventListener('click', () => {
-      if (currentPage < totalPages) {
-        currentPage += 1;
-        loadWorksPage();
-      }
-    });
+  };
 
-    await loadWorksPage();
-  }
-
-  document.addEventListener('DOMContentLoaded', initPanorama);
+  void init();
 </script>

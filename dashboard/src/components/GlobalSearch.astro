@@ -1,0 +1,202 @@
+---
+const dialogAttrs = { closedby: 'any' } as Record<string, string>;
+---
+
+<dialog
+  id="global-search-dialog"
+  class="inst-dialog"
+  aria-labelledby="global-search-title"
+  {...dialogAttrs}
+>
+  <div class="inst-dialog-header">
+    <h2 id="global-search-title" class="inst-dialog-title">Buscar</h2>
+    <button
+      type="button"
+      class="inst-dialog-close"
+      data-dialog-close
+      aria-label="Cerrar búsqueda"
+    >
+      Cerrar
+    </button>
+  </div>
+  <div class="search-input-wrap">
+    <label for="global-search-input" class="sr-only">
+      Buscar publicaciones, instituciones, países o disciplinas
+    </label>
+    <input
+      id="global-search-input"
+      type="search"
+      placeholder="Buscar publicaciones, instituciones, países o disciplinas…"
+      autocomplete="off"
+      autofocus
+      data-testid="global-search-input"
+    />
+  </div>
+  <div
+    id="global-search-status"
+    class="obs-inline-status"
+    role="status"
+    style="padding: 8px 18px 0;"
+  >
+  </div>
+  <ul
+    id="global-search-results"
+    class="search-results"
+    data-testid="global-search-results"
+  >
+  </ul>
+</dialog>
+
+<script>
+  import {
+    assetUrl,
+    attachDialogLightDismiss,
+    escapeHtml,
+    loadSummary,
+    loadWorks,
+  } from '../lib/data';
+  import { countryLabel, disciplineLabel, formatInt } from '../lib/i18n';
+
+  interface SearchEntry {
+    kind: string;
+    label: string;
+    sub: string;
+    href: string;
+    haystack: string;
+  }
+
+  const dialog = document.getElementById('global-search-dialog');
+  const trigger = document.getElementById('global-search-trigger');
+  const input = document.getElementById('global-search-input');
+  const statusEl = document.getElementById('global-search-status');
+  const resultsEl = document.getElementById('global-search-results');
+
+  if (dialog instanceof HTMLDialogElement && dialog.dataset.bound !== 'true') {
+    dialog.dataset.bound = 'true';
+    attachDialogLightDismiss(dialog);
+
+    let indexPromise: Promise<SearchEntry[]> | null = null;
+
+    const getIndex = (): Promise<SearchEntry[]> => {
+      if (!indexPromise) {
+        indexPromise = Promise.all([loadSummary(), loadWorks()]).then(([summary, worksData]) => {
+          const items: SearchEntry[] = [];
+
+          for (const inst of summary.institutions || []) {
+            const name = String(inst.name || '');
+            const dep = String(inst.department || '');
+            items.push({
+              kind: 'Institución',
+              label: name,
+              sub: `${dep} · ${formatInt(inst.works_count)} publicaciones`,
+              href: `${assetUrl('instituciones/')}?q=${encodeURIComponent(name)}`,
+              haystack: `${name} ${inst.short_name || ''} ${dep}`.toLowerCase(),
+            });
+          }
+
+          for (const col of summary.collaborations || []) {
+            const esName = countryLabel(String(col.country_name || ''));
+            items.push({
+              kind: 'País',
+              label: esName,
+              sub: `${col.region || ''} · ${formatInt(col.shared_works_count)} obras compartidas`,
+              href: `${assetUrl('colaboracion/')}?q=${encodeURIComponent(esName)}`,
+              haystack: `${esName} ${col.country_name || ''} ${col.region || ''}`.toLowerCase(),
+            });
+          }
+
+          for (const topic of summary.topics || []) {
+            const esTopic = disciplineLabel(String(topic.field_name || ''));
+            items.push({
+              kind: 'Disciplina',
+              label: esTopic,
+              sub: `${formatInt(topic.works_count)} publicaciones`,
+              href: `${assetUrl('buscador/')}?q=${encodeURIComponent(esTopic)}`,
+              haystack: `${esTopic} ${topic.field_name || ''}`.toLowerCase(),
+            });
+          }
+
+          for (const w of (worksData.works || []).slice(0, 180)) {
+            const title = String(w.title || '');
+            const topicEs = disciplineLabel(String(w.primary_topic || ''));
+            items.push({
+              kind: 'Publicación',
+              label: title,
+              sub: `${w.year || ''} · ${topicEs || 'Ciencia'} · ${formatInt(w.cited_by_count)} citas`,
+              href: `${assetUrl('buscador/')}?q=${encodeURIComponent(title.slice(0, 60))}`,
+              haystack: `${title} ${w.authors || ''} ${w.primary_institution || ''} ${topicEs}`.toLowerCase(),
+            });
+          }
+
+          return items;
+        });
+      }
+      return indexPromise;
+    };
+
+    const renderMatches = async (query: string) => {
+      if (!resultsEl || !statusEl) return;
+      const items = await getIndex();
+      const q = query.trim().toLowerCase();
+      const matches = q
+        ? items.filter((it) => it.haystack.includes(q)).slice(0, 14)
+        : items.slice(0, 10);
+
+      statusEl.textContent = q
+        ? `${matches.length} resultados para «${query.trim()}»`
+        : 'Sugerencias del observatorio';
+
+      if (matches.length === 0) {
+        resultsEl.innerHTML =
+          '<li class="search-result-item"><div style="padding:10px;color:var(--ink-muted)">No se encontraron coincidencias locales.</div></li>';
+        return;
+      }
+
+      resultsEl.innerHTML = matches
+        .map(
+          (m) => `
+          <li class="search-result-item">
+            <a href="${escapeHtml(m.href)}">
+              <span class="search-result-kind">${escapeHtml(m.kind)}</span>
+              <span class="search-result-label">${escapeHtml(m.label)}</span>
+              <span class="search-result-sub">${escapeHtml(m.sub)}</span>
+            </a>
+          </li>`
+        )
+        .join('');
+    };
+
+    const openSearch = () => {
+      if (!dialog.open) dialog.showModal();
+      if (input instanceof HTMLInputElement) {
+        input.focus();
+        void renderMatches(input.value);
+      }
+    };
+
+    trigger?.addEventListener('click', openSearch);
+
+    const closeBtn = dialog.querySelector('[data-dialog-close]');
+    closeBtn?.addEventListener('click', () => {
+      if (dialog.open) dialog.close();
+    });
+
+    input?.addEventListener('input', () => {
+      if (input instanceof HTMLInputElement) {
+        void renderMatches(input.value);
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      dialog.returnValue = '';
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (dialog.open) dialog.close();
+        else openSearch();
+      }
+    });
+  }
+</script>

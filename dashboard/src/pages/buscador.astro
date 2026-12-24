@@ -1,790 +1,296 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import EditorialLayout from '../layouts/EditorialLayout.astro';
 ---
 
-<BaseLayout title="Buscador" active="buscador">
-  <header class="page-header">
-    <h1>Buscador</h1>
-    <p class="page-lead">Consulta federada simultánea sobre 7 bases bibliográficas con perfiles institucionales y desplazamiento continuo.</p>
-  </header>
-
-  <section id="fed-profile" class="profile-panel" hidden>
-    <div class="section-head">
-      <h2 id="fed-profile-heading">Perfil</h2>
-      <button id="fed-profile-clear" type="button" class="btn-mono">Quitar</button>
-    </div>
-    <p id="fed-profile-title" class="profile-title"></p>
-    <div id="fed-profile-meta" class="mono-meta"></div>
-    <div id="fed-profile-actions" class="work-actions"></div>
-  </section>
-
-  <section class="section-block">
-    <h2>Búsqueda federada</h2>
-    <form id="fed-form" style="margin-top: 0.75rem;">
-      <div class="search-row">
-        <input id="fed-q" type="search" class="input" value="bolivia litio" placeholder="Ej. litio salar de uyuni, chagas bolivia, glaciares…" required />
-        <button type="submit" class="btn btn-primary">Buscar</button>
-        <button id="fed-google" type="button" class="btn" title="Buscar esta consulta en Google">Google</button>
-        <button id="fed-scholar" type="button" class="btn" title="Buscar esta consulta en Google Académico">Google Académico</button>
+<EditorialLayout
+  title="Buscador"
+  subtitle="Consulta local sobre publicaciones científicas bolivianas, filtrable por disciplina, modalidad de acceso abierto y tipo de obra."
+  activeRoute="buscador"
+>
+  <section class="grid-asymmetric">
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Consulta</h2>
+          <p class="obs-card-caption">Búsqueda instantánea sobre el corpus local de Bolivia</p>
+        </div>
       </div>
 
-      <div class="ojs-controls" role="group" aria-label="Bases bibliográficas">
-        <span class="field-label">Fuentes:</span>
-        <label class="check-item"><input type="checkbox" name="source" value="openalex" checked /> OpenAlex</label>
-        <label class="check-item"><input type="checkbox" name="source" value="arxiv" checked /> arXiv</label>
-        <label class="check-item"><input type="checkbox" name="source" value="crossref" checked /> Crossref</label>
-        <label class="check-item"><input type="checkbox" name="source" value="semantic_scholar" checked /> Semantic Scholar</label>
-        <label class="check-item"><input type="checkbox" name="source" value="europepmc" checked /> Europe PMC</label>
-        <label class="check-item"><input type="checkbox" name="source" value="scielo" checked /> SciELO</label>
-        <label class="check-item"><input type="checkbox" name="source" value="orcid" checked /> ORCID</label>
-      </div>
+      <form id="search-form" class="obs-controls" style="margin-bottom: 12px;">
+        <label for="q-input" class="sr-only">Término de búsqueda</label>
+        <input
+          id="q-input"
+          type="search"
+          class="obs-input"
+          style="flex: 1 1 240px;"
+          placeholder="Título, autoría, institución o tema…"
+        />
 
-      <div class="filter-row">
-        <label class="field-label" for="fed-inst">Institución</label>
-        <select id="fed-inst" class="select">
-          <option value="">Todas</option>
+        <label for="f-topic" class="sr-only">Disciplina</label>
+        <select id="f-topic" class="obs-select">
+          <option value="">Todas las disciplinas</option>
         </select>
 
-        <label class="field-label" for="fed-partner">País socio</label>
-        <select id="fed-partner" class="select">
-          <option value="">Todos</option>
+        <label for="f-access" class="sr-only">Modalidad de acceso</label>
+        <select id="f-access" class="obs-select">
+          <option value="">Cualquier acceso</option>
+          <option value="diamond">Diamante</option>
+          <option value="gold">Dorado</option>
+          <option value="green">Verde</option>
+          <option value="hybrid">Híbrido</option>
+          <option value="bronze">Bronce</option>
+          <option value="closed">Cerrado</option>
         </select>
-      </div>
 
-      <div class="filter-row">
-        <label class="check-item"><input id="fed-bo" type="checkbox" /> Solo Bolivia (BO)</label>
-        <label class="check-item"><input id="fed-oa" type="checkbox" /> Acceso abierto</label>
-        <label class="check-item"><input id="fed-offline" type="checkbox" /> Modo offline</label>
-        <label class="field-label" for="fed-y1">Desde</label>
-        <input id="fed-y1" type="number" class="input" min="1950" max="2026" placeholder="2015" style="width: 84px;" />
-        <label class="field-label" for="fed-y2">Hasta</label>
-        <input id="fed-y2" type="number" class="input" min="1950" max="2026" placeholder="2026" style="width: 84px;" />
-        <label class="field-label" for="fed-limit">Por carga</label>
-        <select id="fed-limit" class="select">
-          <option value="10" selected>10</option>
-          <option value="20">20</option>
-          <option value="30">30</option>
+        <label for="f-type" class="sr-only">Tipo de publicación</label>
+        <select id="f-type" class="obs-select">
+          <option value="">Todos los tipos</option>
         </select>
-      </div>
 
-      <div class="filter-row">
-        <span class="field-label">Ejemplos:</span>
-        <button type="button" class="query-link" data-q="litio bolivia">litio bolivia</button>
-        <button type="button" class="query-link" data-q="chagas bolivia">chagas bolivia</button>
-        <button type="button" class="query-link" data-q="lago titicaca">lago titicaca</button>
-        <button type="button" class="query-link" data-q="umsa">umsa</button>
+        <button type="button" id="btn-reset" class="obs-btn">Limpiar</button>
+      </form>
+      <p id="search-status" class="obs-inline-status" role="status">Cargando corpus local…</p>
+    </article>
+
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Modalidades</h2>
+          <p class="obs-card-caption">Distribución por acceso abierto en los resultados</p>
+        </div>
       </div>
-    </form>
+      <div id="chart-search-oa" class="chart-mount" style="min-height: 180px;"></div>
+    </article>
   </section>
 
-  <section class="section-block">
-    <div class="section-head">
-      <h2>Resultados</h2>
-      <span id="fed-summary" class="mono-meta">Sin consulta ejecutada</span>
+  <section class="obs-card">
+    <div class="obs-card-head">
+      <div>
+        <h2 class="obs-card-title">Resultados</h2>
+        <p id="results-caption" class="obs-card-caption">Obras encontradas</p>
+      </div>
+      <div class="obs-controls">
+        <label for="f-sort" class="sr-only">Ordenar resultados</label>
+        <select id="f-sort" class="obs-select">
+          <option value="citations">Más citadas</option>
+          <option value="recent">Más recientes</option>
+          <option value="title">Alfabético</option>
+        </select>
+      </div>
     </div>
-    <ul id="fed-results" class="work-list">
-      <li class="empty-note">Presione Buscar para consultar las bases seleccionadas.</li>
-    </ul>
-    <div id="fed-sentinel" class="scroll-sentinel" aria-live="polite">
-      <span id="fed-load-status" class="mono-meta"></span>
-      <button id="fed-load-more" type="button" class="btn-mono" hidden>Cargar más</button>
-    </div>
+
+    <ul id="search-works-list" class="work-list"></ul>
   </section>
-</BaseLayout>
+</EditorialLayout>
 
 <script>
-  import { buildWorkLinks, esc, fmtNum, fmtPct, loadSummaryData, safeHttpUrl, splitSemi } from '../lib/ojs';
+  import * as Plot from '@observablehq/plot';
+  import { escapeHtml, loadWorks } from '../lib/data';
+  import { disciplineLabel, formatInt, oaStatusLabel, workTypeLabel } from '../lib/i18n';
 
-  let lastWorks: Array<Record<string, any>> = [];
-  let summaryInstitutions: Array<Record<string, any>> = [];
-  let summaryCollaborations: Array<Record<string, any>> = [];
+  const OA_COLORS: Record<string, string> = {
+    Diamante: '#1D4E6E',
+    Dorado: '#C27D2C',
+    Verde: '#2E6B47',
+    Híbrido: '#538BB0',
+    Bronce: '#848C94',
+    Cerrado: '#B84A39',
+  };
 
-  let currentPage = 1;
-  let isLoading = false;
-  let hasMore = false;
-  let searchSeq = 0;
-  let totalRawReported = 0;
-  let totalDedupedReported = 0;
-  let lastCachedFlag = false;
-  const seenWorkKeys = new Set<string>();
-  const seenResearcherKeys = new Set<string>();
+  const init = async () => {
+    const payload = await loadWorks();
+    const allWorks = payload.works || [];
 
-  async function copyText(text: string, btn: HTMLButtonElement, defaultLabel: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-      btn.textContent = 'Copiado';
-      setTimeout(() => { btn.textContent = defaultLabel; }, 1600);
-    } catch {
-      btn.textContent = 'Error';
-    }
-  }
+    const qInput = document.getElementById('q-input') as HTMLInputElement | null;
+    const topicSel = document.getElementById('f-topic') as HTMLSelectElement | null;
+    const accessSel = document.getElementById('f-access') as HTMLSelectElement | null;
+    const typeSel = document.getElementById('f-type') as HTMLSelectElement | null;
+    const sortSel = document.getElementById('f-sort') as HTMLSelectElement | null;
+    const resetBtn = document.getElementById('btn-reset');
+    const statusEl = document.getElementById('search-status');
+    const captionEl = document.getElementById('results-caption');
+    const listEl = document.getElementById('search-works-list');
+    const chartEl = document.getElementById('chart-search-oa');
 
-  function buildBibtex(w: Record<string, any>): string {
-    if (w.bibtex) return w.bibtex;
-    const authors = splitSemi(w.authors);
-    const key = `${(authors[0] || 'anon').split(/\s+/).pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'anon'}${w.year || 'nd'}`;
-    return [
-      `@article{${key},`,
-      w.title ? `  title = {${w.title}},` : null,
-      authors.length ? `  author = {${authors.join(' and ')}},` : null,
-      w.year ? `  year = {${w.year}},` : null,
-      w.venue ? `  journal = {${w.venue}},` : null,
-      w.doi ? `  doi = {${w.doi}},` : null,
-      '}'
-    ].filter(Boolean).join('\n');
-  }
-
-  function yamlStr(val: unknown): string {
-    return `"${String(val ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ').trim()}"`;
-  }
-
-  function buildOdkn(w: Record<string, any>): string {
-    if (w.odkn_markdown) return w.odkn_markdown;
-    if (w.okf_markdown) return w.okf_markdown;
-    const title = String(w.title || w.id || 'Sin título').trim();
-    const authors = splitSemi(w.authors);
-    const links = buildWorkLinks(w);
-    const resourceUrl = links.doiUrl || safeHttpUrl(w.url) || safeHttpUrl(w.openalex_id) || '';
-    const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
-    const tags = ['scholarly-article', 'TLP:CLEAR'];
-    if (w.is_open_access) tags.push('open-access');
-    const sourceNames = Array.isArray(w.sources) && w.sources.length ? w.sources : [w.source || 'biblio-okf'];
-    const descParts = [
-      authors.length ? authors.slice(0, 3).join(', ') : '',
-      w.year ? String(w.year) : '',
-      w.venue ? String(w.venue) : ''
-    ].filter(Boolean);
-
-    const lines: string[] = [
-      '---',
-      'type: Reference',
-      `title: ${yamlStr(title)}`
-    ];
-    if (descParts.length) {
-      lines.push(`description: ${yamlStr(descParts.join(' · '))}`);
-    }
-    if (resourceUrl) {
-      lines.push(`resource: ${yamlStr(resourceUrl)}`);
-    }
-    lines.push('tags:');
-    for (const tag of tags) {
-      lines.push(`  - ${yamlStr(tag)}`);
-    }
-    lines.push('status: stable');
-    lines.push('generated:');
-    lines.push('  by: "biblio-okf/0.1.0"');
-    lines.push(`  at: ${yamlStr(nowIso)}`);
-    if (resourceUrl) {
-      lines.push('sources:');
-      lines.push('  - id: primary-record');
-      lines.push(`    resource: ${yamlStr(resourceUrl)}`);
-      lines.push(`    title: ${yamlStr(sourceNames.join(', '))}`);
-    }
-    lines.push('x-odkn:');
-    lines.push('  labels:');
-    lines.push(`    pref_label: ${yamlStr(title)}`);
-    lines.push('  relations:');
-    lines.push('    - predicate: skos:relatedMatch');
-    lines.push('      ref: "https://www.wikidata.org/wiki/Q591041"');
-    lines.push('---');
-    lines.push('');
-    lines.push(`# ${title}`);
-    lines.push('');
-    const metaLine = [
-      authors.length ? `Autores: ${authors.join(', ')}` : '',
-      w.year ? `Año: ${w.year}` : '',
-      w.venue ? `Revista/Fuente: ${w.venue}` : '',
-      w.doi ? `DOI: ${w.doi}` : '',
-      `Fuentes: ${sourceNames.join(', ')}`
-    ].filter(Boolean).join(' · ');
-    lines.push(resourceUrl ? `${metaLine}[^primary-record]` : metaLine);
-    if (resourceUrl) {
-      lines.push('');
-      lines.push(`[^primary-record]: ${sourceNames.join(', ')} (${resourceUrl})`);
-    }
-    return lines.join('\n');
-  }
-
-  function workDedupKey(w: Record<string, any>): string {
-    const doi = String(w.doi || '').trim().toLowerCase();
-    if (doi) return `doi:${doi}`;
-    const arxiv = String(w.arxiv_id || '').trim().toLowerCase();
-    if (arxiv) return `arxiv:${arxiv}`;
-    const title = String(w.title || w.id || '').trim().toLowerCase().replace(/\s+/g, ' ');
-    return `title:${title}:${w.year || ''}`;
-  }
-
-  function renderActiveProfile() {
-    const panel = document.getElementById('fed-profile');
-    const heading = document.getElementById('fed-profile-heading');
-    const titleEl = document.getElementById('fed-profile-title');
-    const metaEl = document.getElementById('fed-profile-meta');
-    const actionsEl = document.getElementById('fed-profile-actions');
-    if (!panel || !heading || !titleEl || !metaEl || !actionsEl) return;
-
-    const instVal = (document.getElementById('fed-inst') as HTMLSelectElement | null)?.value || '';
-    const partnerVal = (document.getElementById('fed-partner') as HTMLSelectElement | null)?.value || '';
-
-    if (instVal) {
-      const inst = summaryInstitutions.find(
-        (r) => String(r.name || '') === instVal || String(r.short_name || '') === instVal
-      );
-      panel.removeAttribute('hidden');
-      heading.textContent = 'Perfil institucional';
-      if (inst) {
-        const displayName = inst.short_name ? `${inst.short_name} — ${inst.name}` : String(inst.name || instVal);
-        titleEl.textContent = displayName;
-        metaEl.textContent = [
-          inst.department || 'Bolivia',
-          `${fmtNum(inst.works_count)} obras`,
-          `${fmtNum(inst.cited_by_count)} citas`,
-          `${Number(inst.avg_citations || 0).toFixed(1)} prom.`,
-          `${fmtPct(inst.oa_rate || 0)} OA`,
-          inst.top_discipline || ''
-        ].filter(Boolean).join(' · ');
-        const rorUrl = safeHttpUrl(inst.ror_id);
-        const oaIdMatch = String(inst.institution_id || '').match(/^(I\d+)$/i);
-        const oaInstUrl = oaIdMatch
-          ? `https://openalex.org/${oaIdMatch[1].toUpperCase()}`
-          : `https://openalex.org/institutions?page=1&filter=default.search:${encodeURIComponent(String(inst.name || instVal))}`;
-        const gUrl = `https://www.google.com/search?q=${encodeURIComponent(String(inst.name || instVal))}`;
-        const gsUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(String(inst.name || instVal))}`;
-        actionsEl.innerHTML = [
-          rorUrl ? `<a class="mono-meta" href="${esc(rorUrl)}" target="_blank" rel="noopener noreferrer">ROR</a>` : '',
-          `<a class="mono-meta" href="${esc(oaInstUrl)}" target="_blank" rel="noopener noreferrer">OpenAlex</a>`,
-          `<a class="mono-meta" href="${esc(gUrl)}" target="_blank" rel="noopener noreferrer">Google</a>`,
-          `<a class="mono-meta" href="${esc(gsUrl)}" target="_blank" rel="noopener noreferrer">Google Académico</a>`
-        ].filter(Boolean).join('');
-      } else {
-        titleEl.textContent = instVal;
-        metaEl.textContent = 'Institución boliviana seleccionada';
-        actionsEl.innerHTML = '';
-      }
-      return;
-    }
-
-    if (partnerVal) {
-      const col = summaryCollaborations.find(
-        (c) => String(c.country_code || '') === partnerVal || String(c.country_name || '') === partnerVal
-      );
-      panel.removeAttribute('hidden');
-      heading.textContent = 'Perfil colaborador';
-      if (col) {
-        titleEl.textContent = `${col.country_name} (${col.country_code})`;
-        metaEl.textContent = [
-          col.region || '',
-          `${fmtNum(col.shared_works_count)} coautorías`,
-          `${fmtNum(col.cited_by_count)} citas`,
-          `${Number(col.avg_citations || 0).toFixed(1)} prom.`,
-          `${fmtPct(col.oa_rate || 0)} OA`,
-          col.top_shared_discipline || ''
-        ].filter(Boolean).join(' · ');
-        const oaPartnerUrl = `https://openalex.org/works?page=1&filter=authorships.countries:BO,authorships.countries:${encodeURIComponent(String(col.country_code || ''))}`;
-        const gUrl = `https://www.google.com/search?q=${encodeURIComponent(`${col.country_name} Bolivia investigación científica`)}`;
-        const gsUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(`${col.country_name} Bolivia`)}`;
-        actionsEl.innerHTML = [
-          `<a class="mono-meta" href="${esc(oaPartnerUrl)}" target="_blank" rel="noopener noreferrer">OpenAlex</a>`,
-          `<a class="mono-meta" href="${esc(gUrl)}" target="_blank" rel="noopener noreferrer">Google</a>`,
-          `<a class="mono-meta" href="${esc(gsUrl)}" target="_blank" rel="noopener noreferrer">Google Académico</a>`
-        ].join('');
-      } else {
-        titleEl.textContent = partnerVal;
-        metaEl.textContent = 'País colaborador seleccionado';
-        actionsEl.innerHTML = '';
-      }
-      return;
-    }
-
-    panel.setAttribute('hidden', '');
-  }
-
-  function updateScrollStatus(loadingText = '') {
-    const statusEl = document.getElementById('fed-load-status');
-    const moreBtn = document.getElementById('fed-load-more') as HTMLButtonElement | null;
-    if (statusEl) {
-      if (loadingText) {
-        statusEl.textContent = loadingText;
-      } else if (lastWorks.length === 0) {
-        statusEl.textContent = '';
-      } else if (hasMore) {
-        statusEl.textContent = `${fmtNum(lastWorks.length)} mostrados · Desplace para cargar más`;
-      } else {
-        statusEl.textContent = `Fin de resultados · ${fmtNum(lastWorks.length)} mostrados`;
+    const topics = Array.from(
+      new Set(allWorks.map((w) => String(w.primary_topic || '')).filter(Boolean))
+    ).sort((a, b) => disciplineLabel(a).localeCompare(disciplineLabel(b), 'es'));
+    if (topicSel) {
+      for (const t of topics) {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = disciplineLabel(t);
+        topicSel.appendChild(opt);
       }
     }
-    if (moreBtn) {
-      if (hasMore && !isLoading) moreBtn.removeAttribute('hidden');
-      else moreBtn.setAttribute('hidden', '');
-    }
-  }
 
-  function appendResultsBatch(payload: Record<string, any>, isFirstPage: boolean) {
-    const summaryEl = document.getElementById('fed-summary');
-    const listEl = document.getElementById('fed-results');
-    if (!listEl) return;
-
-    const incomingWorks: Array<Record<string, any>> = payload.works || [];
-    const incomingResearchers: Array<Record<string, any>> = payload.researchers || [];
-
-    const newWorks: Array<{ work: Record<string, any>; idx: number }> = [];
-    for (const w of incomingWorks) {
-      const k = workDedupKey(w);
-      if (seenWorkKeys.has(k)) continue;
-      seenWorkKeys.add(k);
-      const idx = lastWorks.length;
-      lastWorks.push(w);
-      newWorks.push({ work: w, idx });
-    }
-
-    const newResearchers: Array<Record<string, any>> = [];
-    for (const r of incomingResearchers) {
-      const rk = String(r.orcid || r.id || r.name || '').toLowerCase();
-      if (!rk || seenResearcherKeys.has(rk)) continue;
-      seenResearcherKeys.add(rk);
-      newResearchers.push(r);
-    }
-
-    lastCachedFlag = Boolean(payload.cached);
-    totalRawReported = Math.max(totalRawReported, Number(payload.total_raw || lastWorks.length));
-    totalDedupedReported = Math.max(totalDedupedReported, Number(payload.total_deduped || lastWorks.length), lastWorks.length);
-
-    if (summaryEl) {
-      const modeText = lastCachedFlag ? 'caché/offline' : 'en vivo';
-      summaryEl.textContent = `${fmtNum(lastWorks.length)} mostrados · ${fmtNum(totalRawReported)} brutos · ${fmtNum(totalDedupedReported)} únicos · ${modeText}`;
-    }
-
-    if (isFirstPage && !newWorks.length && !newResearchers.length) {
-      listEl.innerHTML = '<li class="empty-note">Sin resultados para esa consulta.</li>';
-      return;
-    }
-
-    if (isFirstPage) {
-      listEl.innerHTML = '';
-    }
-
-    const workHtml = newWorks.map(({ work: w, idx }) => {
-      const authors = splitSemi(w.authors).slice(0, 5).join(', ') || 'Autores no especificados';
-      const sources = Array.isArray(w.sources) && w.sources.length ? w.sources.join(', ') : (w.source || 'biblio');
-      const oaText = w.is_open_access ? 'Acceso abierto' : 'Suscripción';
-      const meta = [w.year, sources, `${fmtNum(w.cited_by_count)} citaciones`, oaText, w.doi ? `DOI:${w.doi}` : null]
-        .filter(Boolean)
-        .join(' · ');
-      const links = buildWorkLinks(w);
-      return `
-        <li class="work-item">
-          <p class="work-title">${esc(w.title || w.id)}</p>
-          <div class="mono-meta">${esc(authors)}${w.venue ? ` · ${esc(w.venue)}` : ''}</div>
-          <div class="mono-meta">${esc(meta)}</div>
-          ${w.abstract ? `<p class="work-abstract">${esc(String(w.abstract).slice(0, 320))}${String(w.abstract).length > 320 ? '…' : ''}</p>` : ''}
-          <div class="work-actions">
-            ${links.doiUrl ? `<a class="mono-meta" href="${esc(links.doiUrl)}" target="_blank" rel="noopener noreferrer">DOI</a>` : ''}
-            ${links.openalexUrl ? `<a class="mono-meta" href="${esc(links.openalexUrl)}" target="_blank" rel="noopener noreferrer">OpenAlex</a>` : ''}
-            ${links.pdfUrl ? `<a class="mono-meta" href="${esc(links.pdfUrl)}" target="_blank" rel="noopener noreferrer">PDF</a>` : ''}
-            ${links.googleUrl ? `<a class="mono-meta" href="${esc(links.googleUrl)}" target="_blank" rel="noopener noreferrer">Google</a>` : ''}
-            ${links.scholarUrl ? `<a class="mono-meta" href="${esc(links.scholarUrl)}" target="_blank" rel="noopener noreferrer">Google Académico</a>` : ''}
-            <button type="button" class="btn-mono copy-bib" data-idx="${idx}">BibTeX</button>
-            <button type="button" class="btn-mono copy-odkn" data-idx="${idx}">ODKN</button>
-          </div>
-        </li>
-      `;
-    });
-
-    const resHtml = newResearchers.map((r) => {
-      const orcidUrl = safeHttpUrl(r.url || (r.orcid ? `https://orcid.org/${r.orcid}` : null));
-      const meta = ['ORCID', r.orcid, `${fmtNum(r.works_count)} obras`, `${fmtNum(r.cited_by_count)} citas`].filter(Boolean).join(' · ');
-      const gUrl = r.name ? `https://www.google.com/search?q=${encodeURIComponent(String(r.name))}` : null;
-      const gsUrl = r.name ? `https://scholar.google.com/scholar?q=${encodeURIComponent(String(r.name))}` : null;
-      return `
-        <li class="work-item">
-          <p class="work-title">${esc(r.name || r.orcid || r.id)}</p>
-          <div class="mono-meta">${esc(meta)}</div>
-          <div class="work-actions">
-            ${orcidUrl ? `<a class="mono-meta" href="${esc(orcidUrl)}" target="_blank" rel="noopener noreferrer">Perfil ORCID</a>` : ''}
-            ${gUrl ? `<a class="mono-meta" href="${esc(gUrl)}" target="_blank" rel="noopener noreferrer">Google</a>` : ''}
-            ${gsUrl ? `<a class="mono-meta" href="${esc(gsUrl)}" target="_blank" rel="noopener noreferrer">Google Académico</a>` : ''}
-          </div>
-        </li>
-      `;
-    });
-
-    const frag = document.createRange().createContextualFragment([...workHtml, ...resHtml].join(''));
-    frag.querySelectorAll<HTMLButtonElement>('.copy-bib').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const w = lastWorks[Number(btn.dataset.idx)];
-        if (w) copyText(buildBibtex(w), btn, 'BibTeX');
-      });
-    });
-    frag.querySelectorAll<HTMLButtonElement>('.copy-odkn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const w = lastWorks[Number(btn.dataset.idx)];
-        if (w) copyText(w.odkn_markdown || w.okf_markdown || buildOdkn(w), btn, 'ODKN');
-      });
-    });
-    listEl.appendChild(frag);
-  }
-
-  function reconstructInvertedAbstract(inv: Record<string, number[]> | null | undefined): string {
-    if (!inv || typeof inv !== 'object') return '';
-    const tokens: Array<[number, string]> = [];
-    for (const [word, positions] of Object.entries(inv)) {
-      if (!Array.isArray(positions)) continue;
-      for (const pos of positions) {
-        tokens.push([pos, word]);
+    const workTypes = Array.from(
+      new Set(allWorks.map((w) => String(w.work_type || '')).filter(Boolean))
+    ).sort((a, b) => workTypeLabel(a).localeCompare(workTypeLabel(b), 'es'));
+    if (typeSel) {
+      for (const wt of workTypes) {
+        const opt = document.createElement('option');
+        opt.value = wt;
+        opt.textContent = workTypeLabel(wt);
+        typeSel.appendChild(opt);
       }
     }
-    tokens.sort((a, b) => a[0] - b[0]);
-    return tokens.map((t) => t[1]).join(' ');
-  }
 
-  async function queryOpenAlexBrowserCors(
-    q: string,
-    page: number,
-    pageSize: number,
-    bo: boolean,
-    oa: boolean,
-    y1: string,
-    y2: string,
-    partnerCode: string
-  ): Promise<Record<string, any> | null> {
-    const filters: string[] = [];
-    if (bo) filters.push('authorships.institutions.country_code:BO');
-    if (partnerCode) filters.push(`authorships.countries:${partnerCode}`);
-    if (oa) filters.push('is_oa:true');
-    if (y1 && y2) filters.push(`publication_year:${y1}-${y2}`);
-    else if (y1) filters.push(`from_publication_date:${y1}-01-01`);
-    else if (y2) filters.push(`to_publication_date:${y2}-12-31`);
+    const params = new URLSearchParams(window.location.search);
+    if (qInput && params.get('q')) qInput.value = params.get('q') || '';
 
-    const params = new URLSearchParams({
-      search: q,
-      page: String(page),
-      'per-page': String(pageSize)
-    });
-    if (filters.length) params.set('filter', filters.join(','));
+    const buildCitation = (w: Record<string, any>) => {
+      const authors = String(w.authors || 'Autoría institucional').split(';').slice(0, 3).join(', ');
+      const year = w.year || 's.f.';
+      const title = w.title || 'Sin título';
+      const venue = w.venue ? ` ${w.venue}.` : '';
+      const link = w.oa_url || w.url || '';
+      return `${authors} (${year}). ${title}.${venue}${link ? ` ${link}` : ''}`;
+    };
 
-    try {
-      const res = await fetch(`https://api.openalex.org/works?${params.toString()}`, {
-        headers: { Accept: 'application/json' }
+    const render = () => {
+      const q = (qInput?.value || '').trim().toLowerCase();
+      const topic = topicSel?.value || '';
+      const access = accessSel?.value || '';
+      const wtype = typeSel?.value || '';
+      const sort = sortSel?.value || 'citations';
+
+      const filtered = allWorks.filter((w) => {
+        if (topic && String(w.primary_topic || '') !== topic) return false;
+        if (access && String(w.oa_status || '') !== access) return false;
+        if (wtype && String(w.work_type || '') !== wtype) return false;
+        if (!q) return true;
+        const topicEs = disciplineLabel(String(w.primary_topic || ''));
+        const hay = `${w.title || ''} ${w.authors || ''} ${w.primary_institution || ''} ${w.primary_topic || ''} ${topicEs} ${w.venue || ''}`.toLowerCase();
+        return hay.includes(q);
       });
-      if (!res.ok) return null;
-      const body = await res.json();
-      const totalCount = Number(body.meta?.count || 0);
-      const works = (body.results || []).map((w: Record<string, any>) => {
-        const oaIdFull = String(w.id || '');
-        const widMatch = oaIdFull.match(/W\d+/i);
-        const canonicalOa = widMatch ? `https://openalex.org/${widMatch[0].toUpperCase()}` : '';
-        const doiClean = String(w.doi || '').replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').trim();
-        const authors = (w.authorships || []).map((a: any) => a?.author?.display_name).filter(Boolean);
-        const oaInfo = w.open_access || {};
-        const bestLoc = w.best_oa_location || {};
-        return {
-          id: widMatch ? widMatch[0].toUpperCase() : oaIdFull,
-          openalex_id: canonicalOa,
-          doi: doiClean,
-          title: w.title || '',
-          abstract: reconstructInvertedAbstract(w.abstract_inverted_index),
-          authors,
-          year: w.publication_year || null,
-          venue: w?.primary_location?.source?.display_name || '',
-          is_open_access: Boolean(oaInfo.is_oa),
-          oa_url: bestLoc.pdf_url || oaInfo.oa_url || '',
-          url: canonicalOa,
-          cited_by_count: Number(w.cited_by_count || 0),
-          source: 'openalex',
-          sources: ['openalex']
-        };
+
+      filtered.sort((a, b) => {
+        if (sort === 'recent') return Number(b.year || 0) - Number(a.year || 0);
+        if (sort === 'title') return String(a.title || '').localeCompare(String(b.title || ''), 'es');
+        return Number(b.cited_by_count || 0) - Number(a.cited_by_count || 0);
       });
-      return {
-        works,
-        researchers: [],
-        total_raw: totalCount || works.length,
-        total_deduped: totalCount || works.length,
-        has_more: page * pageSize < totalCount,
-        cached: false
-      };
-    } catch {
-      return null;
-    }
-  }
 
-  async function loadNextPage() {
-    if (isLoading || !hasMore) return;
+      if (statusEl) {
+        statusEl.textContent = `${formatInt(filtered.length)} de ${formatInt(allWorks.length)} publicaciones coinciden con la consulta.`;
+      }
+      if (captionEl) {
+        captionEl.textContent = `Mostrando ${formatInt(Math.min(filtered.length, 40))} de ${formatInt(filtered.length)} obras`;
+      }
 
-    const qInput = document.getElementById('fed-q') as HTMLInputElement | null;
-    let q = qInput?.value.trim() || '';
-    const instVal = (document.getElementById('fed-inst') as HTMLSelectElement | null)?.value || '';
-    const partnerVal = (document.getElementById('fed-partner') as HTMLSelectElement | null)?.value || '';
-    const partnerObj = summaryCollaborations.find((c) => c.country_code === partnerVal);
-
-    if (!q && instVal) {
-      q = instVal;
-      if (qInput) qInput.value = q;
-    } else if (!q && partnerObj) {
-      q = `${partnerObj.country_name} Bolivia`;
-      if (qInput) qInput.value = q;
-    }
-    if (!q && !instVal) return;
-
-    const sources = Array.from(document.querySelectorAll<HTMLInputElement>('#fed-form input[name="source"]:checked')).map((el) => el.value);
-    if (!sources.length) return;
-
-    const bo = Boolean((document.getElementById('fed-bo') as HTMLInputElement | null)?.checked);
-    const oa = Boolean((document.getElementById('fed-oa') as HTMLInputElement | null)?.checked);
-    const offline = Boolean((document.getElementById('fed-offline') as HTMLInputElement | null)?.checked);
-    const y1 = (document.getElementById('fed-y1') as HTMLInputElement | null)?.value.trim() || '';
-    const y2 = (document.getElementById('fed-y2') as HTMLInputElement | null)?.value.trim() || '';
-    const pageSize = Math.max(1, Number((document.getElementById('fed-limit') as HTMLSelectElement | null)?.value || 10));
-
-    const mySeq = searchSeq;
-    const pageToFetch = currentPage;
-    isLoading = true;
-    updateScrollStatus(pageToFetch === 1 ? 'Cargando resultados…' : 'Cargando más resultados…');
-
-    try {
-      const { mode, data } = await loadSummaryData();
-      if (mySeq !== searchSeq) return;
-
-      if (mode !== 'api') {
-        if (!offline && sources.includes('openalex') && q) {
-          const liveOa = await queryOpenAlexBrowserCors(q, pageToFetch, pageSize, bo, oa, y1, y2, partnerVal);
-          if (mySeq !== searchSeq) return;
-          if (liveOa) {
-            appendResultsBatch(liveOa, pageToFetch === 1);
-            hasMore = Boolean(liveOa.has_more);
-            currentPage = pageToFetch + 1;
-            return;
-          }
+      if (chartEl) {
+        const counts = new Map<string, number>();
+        for (const w of filtered) {
+          const lbl = oaStatusLabel(String(w.oa_status || 'closed'));
+          counts.set(lbl, (counts.get(lbl) || 0) + 1);
         }
-        const qLow = q.toLowerCase();
-        const filtered = (data.recent_works || []).filter((w) => {
-          if (oa && !w.is_open_access) return false;
-          if (instVal && !`${w.primary_institution || ''} ${w.institutions || ''}`.toLowerCase().includes(instVal.toLowerCase())) return false;
-          if (partnerVal && !String(w.countries || '').toUpperCase().includes(partnerVal.toUpperCase())) return false;
-          return `${w.title || ''} ${w.primary_topic || ''} ${w.primary_institution || ''}`.toLowerCase().includes(qLow);
+        const rows = Array.from(counts.entries()).map(([label, count]) => ({ label, count }));
+        const width = Math.max(240, Math.floor(chartEl.clientWidth || 380));
+        const plot = Plot.plot({
+          width,
+          height: 185,
+          marginLeft: 82,
+          marginRight: 20,
+          marginBottom: 24,
+          style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
+          x: { label: null, grid: true },
+          y: { label: null },
+          marks: [
+            Plot.barX(rows, {
+              x: 'count',
+              y: 'label',
+              sort: { y: '-x' },
+              fill: (d) => OA_COLORS[d.label] || '#1D4E6E',
+              rx: 2,
+              tip: true,
+            }),
+          ],
         });
-        const start = (pageToFetch - 1) * pageSize;
-        const slice = filtered.slice(start, start + pageSize);
-        appendResultsBatch({
-          works: slice,
-          researchers: [],
-          total_raw: filtered.length,
-          total_deduped: filtered.length,
-          cached: true
-        }, pageToFetch === 1);
-        hasMore = start + slice.length < filtered.length;
-        currentPage = pageToFetch + 1;
-        return;
+        chartEl.replaceChildren(plot);
       }
 
-      let localInstWorks: Array<Record<string, any>> = [];
-      let localHasMore = false;
-      if (instVal) {
-        try {
-          const wParams = new URLSearchParams({
-            institution: instVal,
-            oa_only: String(oa),
-            page: String(pageToFetch),
-            page_size: String(pageSize)
-          });
-          if (q && q.toLowerCase() !== instVal.toLowerCase()) wParams.set('q', q);
-          if (y1) wParams.set('year_from', y1);
-          if (y2) wParams.set('year_to', y2);
-          const wRes = await fetch(`/api/works?${wParams.toString()}`);
-          if (wRes.ok) {
-            const wPayload = await wRes.json();
-            localInstWorks = wPayload.works || [];
-            localHasMore = pageToFetch < Number(wPayload.total_pages || 1);
-          }
-        } catch {
-          localInstWorks = [];
+      if (listEl) {
+        if (filtered.length === 0) {
+          listEl.innerHTML =
+            '<li class="work-row"><p class="obs-inline-status">No se encontraron publicaciones para los filtros seleccionados.</p></li>';
+          return;
         }
-      }
-      if (mySeq !== searchSeq) return;
 
-      const searchQuery = partnerObj && !q.toLowerCase().includes(String(partnerObj.country_name || '').toLowerCase())
-        ? `${q} ${partnerObj.country_name}`
-        : q || instVal;
+        listEl.innerHTML = filtered
+          .slice(0, 40)
+          .map((w, idx) => {
+            const title = escapeHtml(w.title || 'Sin título');
+            const href = String(w.oa_url || w.url || '');
+            const titleHtml = href
+              ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${title}</a>`
+              : title;
+            const topicEs = escapeHtml(disciplineLabel(String(w.primary_topic || '')));
+            const accessEs = escapeHtml(oaStatusLabel(String(w.oa_status || 'closed')));
+            const typeEs = escapeHtml(workTypeLabel(String(w.work_type || 'article')));
+            const authors = escapeHtml(
+              String(w.authors || '').split(';').slice(0, 4).join(', ')
+            );
+            return `
+              <li class="work-row">
+                <p class="work-title">${titleHtml}</p>
+                <div class="work-meta">
+                  <span>${escapeHtml(w.year || '')}</span>
+                  <span>${typeEs}</span>
+                  <span>${topicEs}</span>
+                  <span>Acceso: ${accessEs}</span>
+                  <span>${formatInt(w.cited_by_count)} citas</span>
+                </div>
+                ${authors ? `<div class="work-meta"><span>${authors}</span></div>` : ''}
+                <div class="work-actions">
+                  <button type="button" class="obs-btn" data-copy-idx="${idx}">Copiar cita</button>
+                </div>
+              </li>`;
+          })
+          .join('');
 
-      const params = new URLSearchParams({
-        q: searchQuery,
-        sources: sources.join(','),
-        page: String(pageToFetch),
-        page_size: String(pageSize),
-        oa_only: String(oa),
-        offline: String(offline)
-      });
-      if (bo || instVal || partnerVal) params.set('country', 'BO');
-      if (y1) params.set('year_from', y1);
-      if (y2) params.set('year_to', y2);
-
-      const res = await fetch(`/api/search?${params.toString()}`);
-      if (mySeq !== searchSeq) return;
-
-      if (res.ok) {
-        const payload = await res.json();
-        const apiWorks = payload.works || [];
-        if (localInstWorks.length) {
-          payload.works = [...localInstWorks, ...apiWorks];
-        }
-        const beforeCount = lastWorks.length;
-        appendResultsBatch(payload, pageToFetch === 1);
-        const added = lastWorks.length - beforeCount;
-        hasMore = Boolean(payload.has_more || localHasMore) && (added > 0 || pageToFetch === 1 && apiWorks.length > 0);
-        currentPage = pageToFetch + 1;
-      } else if (localInstWorks.length) {
-        appendResultsBatch({
-          works: localInstWorks,
-          researchers: [],
-          total_raw: localInstWorks.length,
-          total_deduped: localInstWorks.length,
-          cached: true
-        }, pageToFetch === 1);
-        hasMore = localHasMore;
-        currentPage = pageToFetch + 1;
-      } else {
-        hasMore = false;
-      }
-    } finally {
-      if (mySeq === searchSeq) {
-        isLoading = false;
-        updateScrollStatus();
-      }
-    }
-  }
-
-  async function resetAndSearch() {
-    searchSeq += 1;
-    currentPage = 1;
-    hasMore = true;
-    isLoading = false;
-    totalRawReported = 0;
-    totalDedupedReported = 0;
-    lastWorks = [];
-    seenWorkKeys.clear();
-    seenResearcherKeys.clear();
-
-    const listEl = document.getElementById('fed-results');
-    if (listEl) listEl.innerHTML = '<li class="empty-note">Cargando resultados…</li>';
-
-    renderActiveProfile();
-    await loadNextPage();
-
-    // If viewport still shows sentinel after page 1 and more pages exist, user can scroll or click Cargar más;
-    // re-check sentinel visibility cleanly if page 1 didn't fill the viewport.
-    const sentinel = document.getElementById('fed-sentinel');
-    if (sentinel && hasMore && !isLoading) {
-      const rect = sentinel.getBoundingClientRect();
-      if (rect.top < window.innerHeight + 120) {
-        await loadNextPage();
-      }
-    }
-  }
-
-  function openExternalSearch(baseUrl: string) {
-    const q = (document.getElementById('fed-q') as HTMLInputElement | null)?.value.trim() || 'ciencia bolivia';
-    window.open(`${baseUrl}${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
-  }
-
-  document.addEventListener('DOMContentLoaded', async () => {
-    const { data } = await loadSummaryData();
-    summaryInstitutions = data.institutions || [];
-    summaryCollaborations = data.collaborations || [];
-
-    const instSel = document.getElementById('fed-inst') as HTMLSelectElement | null;
-    if (instSel) {
-      instSel.innerHTML = '<option value="">Todas</option>' + summaryInstitutions.map((r) => {
-        const label = r.short_name ? `${r.short_name} — ${r.name}` : String(r.name || '');
-        return `<option value="${esc(r.name)}">${esc(label)}</option>`;
-      }).join('');
-    }
-
-    const partnerSel = document.getElementById('fed-partner') as HTMLSelectElement | null;
-    if (partnerSel) {
-      partnerSel.innerHTML = '<option value="">Todos</option>' + summaryCollaborations.map((c) =>
-        `<option value="${esc(c.country_code)}">${esc(c.country_name)} (${esc(c.country_code)})</option>`
-      ).join('');
-    }
-
-    const sentinel = document.getElementById('fed-sentinel');
-    if (sentinel && 'IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting && hasMore && !isLoading) {
-              loadNextPage();
+        listEl.querySelectorAll<HTMLButtonElement>('button[data-copy-idx]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const item = filtered[Number(btn.dataset.copyIdx)];
+            if (!item) return;
+            try {
+              await navigator.clipboard.writeText(buildCitation(item));
+              btn.textContent = 'Cita copiada';
+              window.setTimeout(() => {
+                btn.textContent = 'Copiar cita';
+              }, 1600);
+            } catch {
+              btn.textContent = 'No disponible';
             }
-          }
-        },
-        { rootMargin: '240px 0px' }
-      );
-      observer.observe(sentinel);
-    }
-
-    document.getElementById('fed-load-more')?.addEventListener('click', () => {
-      loadNextPage();
-    });
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const paramQ = urlParams.get('q') || '';
-    const paramInst = urlParams.get('institution') || '';
-    const paramPartner = urlParams.get('partner') || '';
-    const qEl = document.getElementById('fed-q') as HTMLInputElement | null;
-    const boEl = document.getElementById('fed-bo') as HTMLInputElement | null;
-    const oaEl = document.getElementById('fed-oa') as HTMLInputElement | null;
-    const offEl = document.getElementById('fed-offline') as HTMLInputElement | null;
-
-    if (paramQ && qEl) qEl.value = paramQ;
-    if (paramInst && instSel) {
-      if (!Array.from(instSel.options).some((o) => o.value === paramInst)) {
-        instSel.insertAdjacentHTML('beforeend', `<option value="${esc(paramInst)}">${esc(paramInst)}</option>`);
+          });
+        });
       }
-      instSel.value = paramInst;
-    }
-    if (paramPartner && partnerSel) {
-      if (!Array.from(partnerSel.options).some((o) => o.value === paramPartner)) {
-        partnerSel.insertAdjacentHTML('beforeend', `<option value="${esc(paramPartner)}">${esc(paramPartner)}</option>`);
-      }
-      partnerSel.value = paramPartner;
-    }
-    if (urlParams.get('bo') === '1' && boEl) boEl.checked = true;
-    if (urlParams.get('oa') === '1' && oaEl) oaEl.checked = true;
-    if (urlParams.get('offline') === '1' && offEl) offEl.checked = true;
+    };
 
-    instSel?.addEventListener('change', () => {
-      if (instSel.value && partnerSel) partnerSel.value = '';
-      if (instSel.value && qEl) qEl.value = instSel.value;
-      resetAndSearch();
+    document.getElementById('search-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      render();
     });
-    partnerSel?.addEventListener('change', () => {
-      if (partnerSel.value && instSel) instSel.value = '';
-      const col = summaryCollaborations.find((c) => c.country_code === partnerSel.value);
-      if (col && qEl) qEl.value = `${col.country_name} Bolivia`;
-      resetAndSearch();
-    });
-    document.getElementById('fed-profile-clear')?.addEventListener('click', () => {
-      if (instSel) instSel.value = '';
-      if (partnerSel) partnerSel.value = '';
-      resetAndSearch();
+    qInput?.addEventListener('input', render);
+    topicSel?.addEventListener('change', render);
+    accessSel?.addEventListener('change', render);
+    typeSel?.addEventListener('change', render);
+    sortSel?.addEventListener('change', render);
+    resetBtn?.addEventListener('click', () => {
+      if (qInput) qInput.value = '';
+      if (topicSel) topicSel.value = '';
+      if (accessSel) accessSel.value = '';
+      if (typeSel) typeSel.value = '';
+      render();
     });
 
-    document.getElementById('fed-form')?.addEventListener('submit', (ev) => {
-      ev.preventDefault();
-      resetAndSearch();
-    });
-    document.getElementById('fed-google')?.addEventListener('click', () => {
-      openExternalSearch('https://www.google.com/search?q=');
-    });
-    document.getElementById('fed-scholar')?.addEventListener('click', () => {
-      openExternalSearch('https://scholar.google.com/scholar?q=');
-    });
-    document.querySelectorAll<HTMLButtonElement>('.query-link[data-q]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (qEl) qEl.value = btn.dataset.q || '';
-        resetAndSearch();
-      });
-    });
+    render();
 
-    if (paramInst || paramPartner || paramQ) {
-      await resetAndSearch();
-    }
-  });
+    let timer: number | undefined;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(render, 160);
+    });
+  };
+
+  void init();
 </script>

@@ -1,24 +1,16 @@
 {
-  "name": "ciencia-bolivia-dashboard",
-  "version": "0.1.0",
-  "description": "Observatorio minimalista Astro + OJS de Ciencia Abierta en Bolivia (ODKN v0.4 / OKF v0.3)",
+  "name": "ciencia-bolivia-explorer",
+  "version": "0.3.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "astro dev --host 127.0.0.1 --port 4321",
     "build": "astro build",
-    "build:pages": "ASTRO_SITE=https://andres-chirinos.github.io ASTRO_BASE=/ciencia/ astro build",
-    "build:odkn": "astro build && rm -rf node_modules",
-    "build:okf": "astro build && rm -rf node_modules",
     "preview": "astro preview --host 127.0.0.1 --port 4321"
   },
   "dependencies": {
     "@observablehq/plot": "^0.6.17",
     "astro": "^5.4.2",
-    "d3": "^7.9.0",
-    "js-yaml": "^4.1.0"
-  },
-  "devDependencies": {
-    "@types/node": "^22.13.10",
-    "typescript": "^5.8.2"
+    "d3": "^7.9.0"
   }
 }

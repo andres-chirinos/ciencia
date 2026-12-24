@@ -1,0 +1,261 @@
+---
+import EditorialLayout from '../layouts/EditorialLayout.astro';
+---
+
+<EditorialLayout
+  title="Datos"
+  subtitle="Conjuntos temáticos abiertos de ciencia en Bolivia listos para consulta en línea y descarga directa."
+  activeRoute="datos"
+>
+  <section class="grid-asymmetric">
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Conjuntos</h2>
+          <p class="obs-card-caption">Seleccione un conjunto temático para inspeccionar y descargar</p>
+        </div>
+      </div>
+
+      <div id="dataset-tabs" class="obs-tabs" role="tablist" aria-label="Conjuntos temáticos"></div>
+      <div id="dataset-detail"></div>
+    </article>
+
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Cobertura</h2>
+          <p class="obs-card-caption">Registros disponibles por conjunto temático</p>
+        </div>
+      </div>
+      <div id="chart-datasets" class="chart-mount" style="min-height: 210px;"></div>
+    </article>
+  </section>
+
+  <section class="obs-card">
+    <div class="obs-card-head">
+      <div>
+        <h2 class="obs-card-title">Vista</h2>
+        <p id="preview-caption" class="obs-card-caption">Tabla interactiva del conjunto activo</p>
+      </div>
+      <div class="obs-controls">
+        <label for="preview-filter" class="sr-only">Filtrar registros</label>
+        <input
+          id="preview-filter"
+          type="search"
+          class="obs-input"
+          placeholder="Filtrar filas visibles…"
+        />
+        <a id="download-csv-btn" class="obs-btn obs-btn-primary" href="#" download>
+          Descargar tabla
+        </a>
+      </div>
+    </div>
+
+    <div id="preview-sort-status" class="sr-only" role="status"></div>
+    <div class="table-region" tabindex="0" role="region" aria-labelledby="preview-table-caption">
+      <table id="preview-table" class="obs-table">
+        <caption id="preview-table-caption" class="sr-only">
+          Vista previa del conjunto temático seleccionado
+        </caption>
+        <thead id="preview-thead"></thead>
+        <tbody id="preview-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</EditorialLayout>
+
+<script>
+  import * as Plot from '@observablehq/plot';
+  import {
+    assetUrl,
+    enhanceSortableTable,
+    escapeHtml,
+    loadDatasetsCatalog,
+    type DatasetEntry,
+  } from '../lib/data';
+  import {
+    countryLabel,
+    disciplineLabel,
+    formatInt,
+    formatPct,
+    oaStatusLabel,
+  } from '../lib/i18n';
+
+  const formatCell = (value: string, type: string): { display: string; sortVal: string } => {
+    if (type === 'number') {
+      const n = Number(value);
+      return { display: formatInt(n), sortVal: String(Number.isFinite(n) ? n : 0) };
+    }
+    if (type === 'percent') {
+      const n = Number(value);
+      return { display: formatPct(n), sortVal: String(Number.isFinite(n) ? n : 0) };
+    }
+    if (type === 'country') {
+      const es = countryLabel(value);
+      return { display: es, sortVal: es };
+    }
+    if (type === 'discipline') {
+      const es = disciplineLabel(value);
+      return { display: es, sortVal: es };
+    }
+    if (type === 'oa_status') {
+      const es = oaStatusLabel(value);
+      return { display: es, sortVal: es };
+    }
+    return { display: value, sortVal: value };
+  };
+
+  const init = async () => {
+    const catalog = await loadDatasetsCatalog();
+    const datasets = catalog.datasets || [];
+
+    const tabsEl = document.getElementById('dataset-tabs');
+    const detailEl = document.getElementById('dataset-detail');
+    const chartEl = document.getElementById('chart-datasets');
+    const captionEl = document.getElementById('preview-caption');
+    const filterInput = document.getElementById('preview-filter') as HTMLInputElement | null;
+    const dlBtn = document.getElementById('download-csv-btn') as HTMLAnchorElement | null;
+    const theadEl = document.getElementById('preview-thead');
+    const tbodyEl = document.getElementById('preview-tbody');
+    const tableEl = document.getElementById('preview-table') as HTMLTableElement | null;
+    const statusEl = document.getElementById('preview-sort-status');
+
+    let activeIndex = 0;
+
+    const renderChart = () => {
+      if (!chartEl) return;
+      const width = Math.max(260, Math.floor(chartEl.clientWidth || 420));
+      const plot = Plot.plot({
+        width,
+        height: 220,
+        marginLeft: 108,
+        marginRight: 24,
+        marginBottom: 26,
+        style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
+        x: { label: null, grid: true },
+        y: { label: null },
+        marks: [
+          Plot.barX(datasets, {
+            x: 'rows_count',
+            y: 'title',
+            sort: { y: '-x' },
+            fill: (d, i) => (i === activeIndex ? '#1D4E6E' : '#9DC0D7'),
+            rx: 2,
+            tip: true,
+          }),
+        ],
+      });
+      chartEl.replaceChildren(plot);
+    };
+
+    const renderActiveDataset = () => {
+      const ds: DatasetEntry | undefined = datasets[activeIndex];
+      if (!ds) return;
+
+      if (tabsEl) {
+        tabsEl.innerHTML = datasets
+          .map(
+            (item, i) => `
+            <button
+              type="button"
+              role="tab"
+              class="obs-tab"
+              aria-selected="${i === activeIndex ? 'true' : 'false'}"
+              data-ds-idx="${i}"
+            >${escapeHtml(item.title)}</button>`
+          )
+          .join('');
+        tabsEl.querySelectorAll<HTMLButtonElement>('button[data-ds-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeIndex = Number(btn.dataset.dsIdx);
+            if (filterInput) filterInput.value = '';
+            renderActiveDataset();
+            renderChart();
+          });
+        });
+      }
+
+      if (detailEl) {
+        const kb = Math.max(1, Math.round(ds.size_bytes / 1024));
+        detailEl.innerHTML = `
+          <p style="margin:0 0 6px;font-weight:600;color:var(--ink)">${escapeHtml(ds.subtitle)}</p>
+          <p style="margin:0 0 10px;color:var(--ink-muted);font-size:0.9rem">${escapeHtml(ds.description)}</p>
+          <div class="work-meta">
+            <span>Período: ${escapeHtml(ds.period)}</span>
+            <span>${formatInt(ds.rows_count)} filas</span>
+            <span>${formatInt(ds.columns_count)} columnas completas en descarga</span>
+            <span>${formatInt(kb)} KB</span>
+          </div>`;
+      }
+
+      if (dlBtn) {
+        dlBtn.href = assetUrl(ds.download_csv);
+        dlBtn.setAttribute('download', `${ds.slug}.csv`);
+      }
+
+      if (theadEl) {
+        theadEl.innerHTML = `<tr>${ds.visible_columns
+          .map((col) => {
+            const isNum = col.type === 'number' || col.type === 'percent';
+            return `
+              <th scope="col" class="${isNum ? 'num' : ''}" data-type="${isNum ? 'number' : 'text'}">
+                <button type="button" commandfor="preview-table" command="--sort" aria-description="Ordenable">
+                  ${escapeHtml(col.label)} <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>`;
+          })
+          .join('')}</tr>`;
+      }
+
+      renderRows(ds);
+    };
+
+    const renderRows = (ds: DatasetEntry) => {
+      if (!tbodyEl) return;
+      const q = (filterInput?.value || '').trim().toLowerCase();
+      const matched = q
+        ? ds.rows.filter((r) =>
+            ds.visible_columns.some((col) => {
+              const formatted = formatCell(String(r[col.key] ?? ''), col.type);
+              return formatted.display.toLowerCase().includes(q);
+            })
+          )
+        : ds.rows;
+
+      if (captionEl) {
+        captionEl.textContent = `${ds.title}: mostrando ${formatInt(Math.min(matched.length, 60))} de ${formatInt(matched.length)} filas`;
+      }
+
+      tbodyEl.innerHTML = matched
+        .slice(0, 60)
+        .map(
+          (row) =>
+            `<tr>${ds.visible_columns
+              .map((col) => {
+                const isNum = col.type === 'number' || col.type === 'percent';
+                const { display, sortVal } = formatCell(String(row[col.key] ?? ''), col.type);
+                return `<td class="${isNum ? 'num' : ''}" data-value="${escapeHtml(sortVal)}">${escapeHtml(display)}</td>`;
+              })
+              .join('')}</tr>`
+        )
+        .join('');
+    };
+
+    if (tableEl) enhanceSortableTable(tableEl, statusEl);
+    renderActiveDataset();
+    renderChart();
+
+    filterInput?.addEventListener('input', () => {
+      const ds = datasets[activeIndex];
+      if (ds) renderRows(ds);
+    });
+
+    let timer: number | undefined;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(renderChart, 160);
+    });
+  };
+
+  void init();
+</script>
