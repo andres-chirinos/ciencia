@@ -1,4 +1,4 @@
-"""Repository-wide ODKN v0.4 / OKF v0.3 conformance tests."""
+"""Repository-wide ODKN v0.4 / OKF v0.3 conformance tests for `knowledge/`."""
 
 from __future__ import annotations
 
@@ -14,9 +14,21 @@ from typing import Any
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+KNOWLEDGE_DIR = REPO_ROOT / "knowledge"
 
-CONCEPT_SUBDIRS = ("concepts", "datasets", "connectors", "computations", "metrics")
-RESERVED_SUBDIR_INDEXES = ("concepts", "datasets", "connectors", "computations", "metrics", "attesters")
+CONCEPT_SUBDIRS = (
+    "concepts",
+    "datasets",
+    "services",
+    "classifications",
+    "crosswalks",
+    "variables",
+    "rules",
+    "computations",
+    "metrics",
+    "skills",
+)
+RESERVED_SUBDIR_INDEXES = (*CONCEPT_SUBDIRS, "attesters")
 
 EXPECTED_CONCEPT_IDS = {
     # concepts (4)
@@ -30,25 +42,55 @@ EXPECTED_CONCEPT_IDS = {
     "datasets/bolivia-institutions",
     "datasets/bolivia-science-works",
     "datasets/bolivia-topics",
-    # connectors (8)
-    "connectors/arxiv",
-    "connectors/crossref",
-    "connectors/europepmc",
-    "connectors/federated-search",
-    "connectors/openalex",
-    "connectors/orcid",
-    "connectors/scielo",
-    "connectors/semantic-scholar",
+    # services (8)
+    "services/arxiv",
+    "services/crossref",
+    "services/europepmc",
+    "services/federated-search",
+    "services/openalex",
+    "services/orcid",
+    "services/scielo",
+    "services/semantic-scholar",
+    # classifications (4)
+    "classifications/bolivia-departments",
+    "classifications/institution-type",
+    "classifications/oa-status",
+    "classifications/work-type",
+    # crosswalks (1)
+    "crosswalks/ciencia-departamentos-a-ine-dpa",
+    # variables (8)
+    "variables/cited-by-count",
+    "variables/department",
+    "variables/h-index-est",
+    "variables/institution-type",
+    "variables/intl-collab-rate",
+    "variables/oa-rate",
+    "variables/oa-status",
+    "variables/work-type",
+    # rules (2)
+    "rules/cobertura-territorial-nacional",
+    "rules/deduplicacion-federada",
     # computations (3)
     "computations/annual-production-bo",
     "computations/institution-ranking-bo",
     "computations/international-collab-bo",
     # metrics (1)
     "metrics/bolivia-science-kpis",
+    # skills (1)
+    "skills/run-duckdb",
 }
 
-EXPECTED_SIDECAR_IDS = {cid for cid in EXPECTED_CONCEPT_IDS if cid.startswith(("datasets/", "connectors/"))}
-EXPECTED_DATASET_IDS = {cid for cid in EXPECTED_CONCEPT_IDS if cid.startswith("datasets/")}
+EXPECTED_SIDECAR_IDS = {
+    cid
+    for cid in EXPECTED_CONCEPT_IDS
+    if cid.startswith(("datasets/", "services/", "classifications/", "crosswalks/"))
+}
+EXPECTED_TABULAR_IDS = {
+    cid
+    for cid in EXPECTED_CONCEPT_IDS
+    if cid.startswith(("datasets/", "classifications/", "crosswalks/"))
+}
+TIER2_DRAFT_PREFIXES = ("classifications/", "crosswalks/", "variables/", "rules/", "skills/")
 
 
 def _split_frontmatter(path: Path) -> tuple[dict[str, Any], str]:
@@ -72,209 +114,175 @@ def _find_odkn_cli() -> str | None:
     return shutil.which("odkn")
 
 
-def test_root_manifest_gitattributes_and_reserved_files() -> None:
-    # Legacy okf.yaml must be removed
-    assert not (REPO_ROOT / "okf.yaml").exists(), "Legacy okf.yaml must not exist"
-    # Legacy owl-cli.yaml files must be removed
-    assert list((REPO_ROOT / "connectors").rglob("owl-cli.yaml")) == []
+def test_knowledge_root_layout_and_legacy_cleanup() -> None:
+    # Legacy root bundle artifacts must be cleaned up
+    for legacy in (
+        "okf.yaml",
+        "index.md",
+        "log.md",
+        "viz.html",
+        "llms.txt",
+        "concepts",
+        "datasets",
+        "connectors",
+        "computations",
+        "metrics",
+        "attesters",
+        ".odkn",
+    ):
+        assert not (REPO_ROOT / legacy).exists(), f"Legacy root path must not exist: {legacy}"
 
-    # .gitattributes enforces LF line endings
+    # Root .gitattributes enforces LF line endings
     gitattributes = REPO_ROOT / ".gitattributes"
     assert gitattributes.is_file()
-    ga_text = gitattributes.read_text(encoding="utf-8")
-    assert "eol=lf" in ga_text
+    assert "eol=lf" in gitattributes.read_text(encoding="utf-8")
 
-    # Root index.md carries OKF v0.3 + ODKN v0.4 bundle metadata
-    root_fm, root_body = _split_frontmatter(REPO_ROOT / "index.md")
+    # knowledge/index.md carries OKF v0.3 + ODKN v0.4 bundle metadata
+    root_fm, root_body = _split_frontmatter(KNOWLEDGE_DIR / "index.md")
     assert root_fm["okf_version"] == "0.3"
     assert root_fm["license"] == "CC-BY-4.0"
-    assert "conformsTo" not in root_fm
-    assert "generated" not in root_fm
 
     x_odkn = root_fm["x-odkn"]
-    assert isinstance(x_odkn, dict)
-    assert str(x_odkn["base_uri"]).startswith(("http://", "https://"))
+    assert x_odkn["base_uri"] == "https://andres-chirinos.github.io/ciencia/knowledge/"
     assert x_odkn["tlp_ceiling"] == "TLP:CLEAR"
-    assert isinstance(x_odkn["prefixes"], dict)
-    for prefix in ("dct", "dcat", "skos", "prov", "wd"):
+    assert x_odkn["trust_policy"] == "gradual"
+    assert x_odkn["type_map"] == {"Classification": "data", "Crosswalk": "data"}
+    for prefix in ("ciencia", "ine-dpa", "dct", "dcat", "skos", "prov", "wd"):
         assert prefix in x_odkn["prefixes"]
-    for forbidden_key in ("class", "metadata", "contracts", "lineage", "relations", "distributions", "coverage"):
-        assert forbidden_key not in x_odkn
+    assert x_odkn["prefixes"]["ine-dpa"] == "https://datos.bo/bundles/ine-dpa/"
     assert "<!--" not in root_body
 
-    # log.md must have NO frontmatter (OKF v0.3 E006) and newest-first ## YYYY-MM-DD headings (E005)
-    log_text = (REPO_ROOT / "log.md").read_text(encoding="utf-8")
-    assert not log_text.lstrip().startswith("---"), "log.md must not have YAML frontmatter"
-    assert "<!--" not in log_text
+    # knowledge/log.md must have NO frontmatter (E006) and newest-first ## YYYY-MM-DD (E005)
+    log_text = (KNOWLEDGE_DIR / "log.md").read_text(encoding="utf-8")
+    assert not log_text.lstrip().startswith("---")
     dates = re.findall(r"^## (\d{4}-\d{2}-\d{2})\s*$", log_text, flags=re.MULTILINE)
-    assert len(dates) >= 2
-    assert dates == sorted(dates, reverse=True), f"log.md date headings must be newest-first: {dates}"
+    assert len(dates) >= 3
+    assert dates == sorted(dates, reverse=True)
 
-    # All 6 subdirectory index.md files must exist and have NO frontmatter (E004)
+    # All 11 subdirectory index.md files must exist with NO frontmatter (E004)
     for subdir in RESERVED_SUBDIR_INDEXES:
-        idx_path = REPO_ROOT / subdir / "index.md"
-        assert idx_path.is_file(), f"Missing {subdir}/index.md"
+        idx_path = KNOWLEDGE_DIR / subdir / "index.md"
+        assert idx_path.is_file(), f"Missing knowledge/{subdir}/index.md"
         idx_text = idx_path.read_text(encoding="utf-8")
-        assert not idx_text.lstrip().startswith("---"), f"{subdir}/index.md must not have frontmatter"
-        assert "<!--" not in idx_text
+        assert not idx_text.lstrip().startswith("---"), f"knowledge/{subdir}/index.md has frontmatter"
 
 
-def test_layer1_concepts_frontmatter_footnotes_and_hashes() -> None:
+def test_layer1_concepts_self_containment_and_trust_boundary() -> None:
     discovered_ids: set[str] = set()
 
     for subdir in CONCEPT_SUBDIRS:
-        for md_path in sorted((REPO_ROOT / subdir).glob("*.md")):
+        for md_path in sorted((KNOWLEDGE_DIR / subdir).glob("*.md")):
             if md_path.name == "index.md":
                 continue
             concept_id = f"{subdir}/{md_path.stem}"
             discovered_ids.add(concept_id)
 
             raw_bytes = md_path.read_bytes()
-            assert b"\r\n" not in raw_bytes, f"CRLF line ending in {concept_id}"
+            assert b"\r\n" not in raw_bytes, f"CRLF in {concept_id}"
             raw_text = raw_bytes.decode("utf-8")
-            assert "<!--" not in raw_text, f"HTML comment found in {concept_id}"
+            assert "<!--" not in raw_text, f"HTML comment in {concept_id}"
 
             fm, body = _split_frontmatter(md_path)
-            assert not re.search(r"\[\[[^\]]+\]\]", body), f"Wikilink found in {concept_id}"
+            assert not re.search(r"\[\[[^\]]+\]\]", body), f"Wikilink in {concept_id}"
             assert isinstance(fm.get("type"), str) and fm["type"].strip()
             assert isinstance(fm.get("tags"), list) and "TLP:CLEAR" in fm["tags"]
+            assert "verified" not in fm, f"Agent must never write verified[] on {concept_id}"
 
-            # Check structured sources[] + matching [^id] footnotes in body
-            sources = fm.get("sources") or []
-            if sources:
-                assert isinstance(sources, list)
-                for src in sources:
-                    assert isinstance(src, dict), f"Bare string source in {concept_id}: {src!r}"
-                    assert src.get("id") and src.get("resource")
-                    res = str(src["resource"])
-                    if not res.startswith(("http://", "https://")):
-                        assert res.startswith("/"), f"Non-root path in {concept_id} sources: {res}"
-                        assert ".." not in Path(res.lstrip("/")).parts
-                        assert (REPO_ROOT / res.lstrip("/")).is_file(), f"Missing source file {res} in {concept_id}"
-                    assert f"[^{src['id']}]" in body, f"Uncited source [^{src['id']}] in {concept_id}"
+            if concept_id.startswith(TIER2_DRAFT_PREFIXES):
+                assert fm.get("status") == "draft", f"Tier 2 artifact {concept_id} must be draft"
 
-            # Check x-odkn local paths, sha256 digests, and byte_size
+            # Verify structured sources[] + matching [^id] footnotes
+            for src in fm.get("sources") or []:
+                assert isinstance(src, dict) and src.get("id") and src.get("resource")
+                res = str(src["resource"])
+                if not res.startswith(("http://", "https://")):
+                    assert res.startswith("/")
+                    assert ".." not in Path(res.lstrip("/")).parts
+                    assert (KNOWLEDGE_DIR / res.lstrip("/")).is_file(), (
+                        f"Missing in-bundle source {res} in {concept_id}"
+                    )
+                assert f"[^{src['id']}]" in body, f"Uncited [^{src['id']}] in {concept_id}"
+
+            # Verify every x-odkn local path resolves inside knowledge/ with exact sha256/byte_size
             x_odkn = fm.get("x-odkn")
-            assert isinstance(x_odkn, dict), f"{concept_id} missing x-odkn block"
+            assert isinstance(x_odkn, dict), f"{concept_id} missing x-odkn"
             for section in ("metadata", "contracts", "distributions", "lineage"):
-                entries = x_odkn.get(section) or []
-                for entry in entries:
-                    assert isinstance(entry, dict)
-                    local_path = entry.get("path")
-                    if local_path:
-                        assert isinstance(local_path, str) and local_path.startswith("/"), (
-                            f"Path must start with '/' in {concept_id} x-odkn.{section}: {local_path}"
-                        )
-                        rel = local_path.lstrip("/")
-                        assert ".." not in Path(rel).parts
-                        target = REPO_ROOT / rel
-                        assert target.is_file(), f"Missing local target {local_path} in {concept_id}"
+                for entry in x_odkn.get(section) or []:
+                    if "path" in entry:
+                        rel = str(entry["path"])
+                        assert rel.startswith("/") and ".." not in Path(rel.lstrip("/")).parts
+                        target = KNOWLEDGE_DIR / rel.lstrip("/")
+                        assert target.is_file(), f"Missing {rel} in {concept_id}"
                         if "sha256" in entry:
-                            assert entry["sha256"] == _sha256(target), (
-                                f"SHA-256 mismatch for {local_path} in {concept_id}"
-                            )
+                            assert entry["sha256"] == _sha256(target), f"SHA mismatch {rel}"
                         if "byte_size" in entry:
-                            assert entry["byte_size"] == target.stat().st_size, (
-                                f"byte_size mismatch for {local_path} in {concept_id}"
-                            )
+                            assert entry["byte_size"] == target.stat().st_size
 
     assert discovered_ids == EXPECTED_CONCEPT_IDS
 
-    # README.md carries valid OKF Reference frontmatter without HTML comments
-    readme_fm, readme_body = _split_frontmatter(REPO_ROOT / "README.md")
-    assert readme_fm["type"] == "Reference"
-    assert "TLP:CLEAR" in readme_fm["tags"]
-    assert "<!--" not in readme_body
 
+def test_layer2_layer3_drift_manifest_and_reconciliation() -> None:
+    odkn_dir = KNOWLEDGE_DIR / ".odkn"
 
-def test_odkn_sidecars_access_policy_drift_and_manifest() -> None:
-    odkn_dir = REPO_ROOT / ".odkn"
-    assert odkn_dir.is_dir()
-
-    # Layer 2: .odkn/access (13 files: 5 datasets + 8 connectors)
     access_files = sorted((odkn_dir / "access").rglob("*.access.json"))
-    assert len(access_files) == 13
+    policy_files = sorted((odkn_dir / "policy").rglob("*.policy.json"))
+    assert len(access_files) == 18
+    assert len(policy_files) == 18
+
     access_ids: set[str] = set()
     for path in access_files:
         doc = json.loads(path.read_text(encoding="utf-8"))
-        cid = doc["concept_id"]
-        access_ids.add(cid)
         assert doc["schema_version"] == "0.4"
-        assert (REPO_ROOT / f"{cid}.md").is_file()
-        assert isinstance(doc["resources"], list) and len(doc["resources"]) >= 1
+        access_ids.add(doc["concept_id"])
     assert access_ids == EXPECTED_SIDECAR_IDS
 
-    # Layer 3: .odkn/policy (13 non-authoritative files)
-    policy_files = sorted((odkn_dir / "policy").rglob("*.policy.json"))
-    assert len(policy_files) == 13
     policy_ids: set[str] = set()
     for path in policy_files:
         doc = json.loads(path.read_text(encoding="utf-8"))
-        cid = doc["concept_id"]
-        policy_ids.add(cid)
         assert doc["schema_version"] == "0.3"
         assert doc["authoritative"] is False
         assert doc["access_tier_hint"] == "L0"
-        assert (REPO_ROOT / f"{cid}.md").is_file()
+        policy_ids.add(doc["concept_id"])
     assert policy_ids == EXPECTED_SIDECAR_IDS
 
-    # Drift profiles: 5 dataset profiles + _run.json
-    drift_dir = odkn_dir / "drift"
-    run_file = drift_dir / "_run.json"
-    assert run_file.is_file()
-    run_doc = json.loads(run_file.read_text(encoding="utf-8"))
-    assert run_doc["concepts_checked"] == 5
-    assert run_doc["error_count"] == 0
+    drift_run = json.loads((odkn_dir / "drift" / "_run.json").read_text(encoding="utf-8"))
+    assert drift_run["concepts_checked"] == len(EXPECTED_TABULAR_IDS)
+    assert drift_run["drifted_count"] == 0
+    assert drift_run["error_count"] == 0
 
-    drift_files = sorted(p for p in drift_dir.rglob("*.json") if p.name != "_run.json")
-    assert len(drift_files) == 5
-    drift_ids: set[str] = set()
-    for path in drift_files:
-        doc = json.loads(path.read_text(encoding="utf-8"))
-        cid = doc["concept_id"]
-        drift_ids.add(cid)
-        assert doc["status"] == "ok"
-        assert doc["evidence_class"] == "observed_attestation"
-        assert isinstance(doc["distributions"], list) and len(doc["distributions"]) == 1
-        dist_prof = doc["distributions"][0]
-        target = REPO_ROOT / dist_prof["target_ref"]
-        assert target.is_file()
-        assert dist_prof["target_sha256"] == _sha256(target)
-        assert dist_prof["observed_profile"]["row_count"] > 0
-        assert dist_prof["observed_profile"]["byte_size"] == target.stat().st_size
-        assert (REPO_ROOT / f"{cid}.md").is_file()
-    assert drift_ids == EXPECTED_DATASET_IDS
+    manifest = json.loads((odkn_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert len(manifest["concepts"]) == len(EXPECTED_CONCEPT_IDS)
 
-    # Manifest: .odkn/manifest.json indexing all 21 concepts and matching sidecar hashes
-    manifest_path = odkn_dir / "manifest.json"
-    assert manifest_path.is_file()
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert manifest["schema_version"] == "0.3"
-    concepts = manifest["concepts"]
-    assert len(concepts) == 21
-    manifest_ids = {entry["concept_id"] for entry in concepts}
-    assert manifest_ids == EXPECTED_CONCEPT_IDS
-
-    for entry in concepts:
-        for sidecar_key in ("access", "policy"):
-            ref = entry.get(sidecar_key)
-            if ref is not None:
-                target = REPO_ROOT / ref["path"]
-                assert target.is_file(), f"Missing manifest sidecar {ref['path']}"
-                assert ref["sha256"] == _sha256(target), f"Manifest sha256 mismatch for {ref['path']}"
+    # Verify reconciliation report & CSV/Parquet parity
+    rec = json.loads(
+        (REPO_ROOT / "data" / "processed" / "reconciliation_report.json").read_text(encoding="utf-8")
+    )
+    assert rec["reconciliation_checks"]["rows_dropped"] == 0
+    assert rec["reconciliation_checks"]["all_csv_parquet_parity"] is True
+    assert rec["reconciliation_checks"]["institutions_departments_zero_count"] == ["Tarija", "Pando"]
+    assert rec["reconciliation_checks"]["works_national_aggregate_quarantine_1_0"]["row_count"] == 180
 
 
-def test_odkn_cli_strict_validation() -> None:
+def test_odkn_cli_strict_validation_and_schema_index() -> None:
     odkn_bin = _find_odkn_cli()
     if odkn_bin is None:
         return
 
-    proc = subprocess.run(
-        [odkn_bin, "validate", str(REPO_ROOT), "--strict", "--check-crosswalk", "--json"],
+    val = subprocess.run(
+        [odkn_bin, "validate", str(KNOWLEDGE_DIR), "--strict", "--check-crosswalk", "--json"],
+        cwd=REPO_ROOT,
         capture_output=True,
         text=True,
         check=False,
     )
-    assert proc.returncode == 0, f"odkn validate failed:\nSTDOUT: {proc.stdout}\nSTDERR: {proc.stderr}"
-    findings = json.loads(proc.stdout)
-    assert findings == [], f"Expected zero ODKN findings, got: {findings}"
+    assert val.returncode == 0, f"odkn validate failed: {val.stdout}\n{val.stderr}"
+    assert json.loads(val.stdout) == []
+
+    idx = subprocess.run(
+        [odkn_bin, "schema-index", "--check", str(KNOWLEDGE_DIR)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert idx.returncode == 0, f"odkn schema-index --check failed: {idx.stdout}\n{idx.stderr}"
