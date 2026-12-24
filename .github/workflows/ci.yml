@@ -2,9 +2,12 @@ name: CI
 
 on:
   push:
-    branches: ["main"]
+    branches: [main]
   pull_request:
-    branches: ["main"]
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   test-and-build:
@@ -13,46 +16,53 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python 3.13
+      - name: Setup Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.12"
+
+      - name: Install Python package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Install ODKN validator CLI
+        run: |
+          pip install "git+https://github.com/andres-chirinos/odkn.git#subdirectory=usecases/odkn/python"
+
+      - name: Lint Python with Ruff
+        run: ruff check src scripts tests dashboard/server.py knowledge/attesters
+
+      - name: Validate ODKN knowledge package (strict + crosswalk + schema-index + pack)
+        run: |
+          odkn validate knowledge --strict --check-crosswalk --json > /tmp/odkn_validate.json
+          cat /tmp/odkn_validate.json
+          python3 -c "import json; data = json.load(open('/tmp/odkn_validate.json', encoding='utf-8')); assert data == [], f'ODKN validation issues: {data}'"
+          odkn schema-index --check knowledge
+          odkn pack knowledge -o /tmp/ciencia-knowledge.tar.gz
+
+      - name: Sync read-only domain data for editorial explorer
+        run: python3 scripts/sync_pages_assets.py
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
-          cache-dependency-path: "dashboard/package-lock.json"
+          cache-dependency-path: dashboard/package-lock.json
 
-      - name: Install Python dependencies
-        run: |
-          python3 -m pip install --no-cache-dir -e ".[dev]"
-
-      - name: Run Ruff lint
-        run: ruff check src scripts tests dashboard/server.py attesters
-
-      - name: Validate ODKN v0.4 / OKF v0.3 bundle
-        run: |
-          python3 -m pip install --no-cache-dir "git+https://github.com/andres-chirinos/odkn.git#subdirectory=usecases/odkn/python"
-          out="$(odkn validate . --strict --check-crosswalk --json)"
-          echo "$out"
-          python3 -c 'import json, sys; data = json.loads(sys.argv[1]); assert data == [], f"Expected [], got {data}"' "$out"
-
-      - name: Sync GitHub Pages static assets
-        run: python3 scripts/sync_pages_assets.py
-
-      - name: Install Astro dependencies and verify root + subpath builds
+      - name: Build Astro editorial explorer (GitHub Pages subpath and root)
         working-directory: dashboard
-        env:
-          ASTRO_TELEMETRY_DISABLED: "1"
         run: |
           npm ci --no-audit --no-fund
-          ASTRO_SITE="https://andres-chirinos.github.io" ASTRO_BASE="/ciencia/" npm run build
-          ASTRO_BASE="/" npm run build
+          SITE_URL="https://andres-chirinos.github.io" BASE_PATH="/ciencia/" npm run build
+          BASE_PATH="/" npm run build
           rm -rf node_modules
 
-      - name: Run full pytest suite
+      - name: Publish ODKN knowledge package into dist
+        run: cp -R knowledge dashboard/dist/knowledge
+
+      - name: Run unit, integration, and ODKN conformance tests
         env:
           PYTHONPATH: src
         run: pytest -v

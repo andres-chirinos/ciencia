@@ -1,17 +1,17 @@
-name: Deploy Astro Explorer to GitHub Pages
+name: Deploy Explorer to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches:
+      - main
+    paths:
+      - 'dashboard/**'
+      - 'knowledge/**'
+      - 'data/processed/**'
+      - 'scripts/sync_pages_assets.py'
+      - 'pyproject.toml'
+      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
-    inputs:
-      refresh_data:
-        description: "Re-harvest Bolivia science data from OpenAlex before building"
-        required: false
-        default: false
-        type: boolean
-  schedule:
-    - cron: "0 6 * * 1"
 
 permissions:
   contents: read
@@ -19,7 +19,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
 
 jobs:
@@ -29,48 +29,38 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python 3.13
+      - name: Setup Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.12"
+
+      - name: Sync read-only domain data into dashboard/public/data
+        run: python3 scripts/sync_pages_assets.py
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
-          cache-dependency-path: "dashboard/package-lock.json"
-
-      - name: Refresh Bolivia science data from OpenAlex (optional / weekly)
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data == true)
-        run: |
-          python3 -m pip install --no-cache-dir httpx pandas pyarrow pyyaml
-          python3 scripts/harvest_bolivia.py --mode auto --out-dir data/
-
-      - name: Sync static data and ODKN v0.4 / OKF v0.3 catalog assets
-        env:
-          ASTRO_SITE: ${{ vars.PAGES_SITE || 'https://andres-chirinos.github.io' }}
-          ASTRO_BASE: ${{ vars.PAGES_BASE || '/ciencia/' }}
-        run: |
-          python3 -m pip install --no-cache-dir pyyaml
-          python3 scripts/sync_pages_assets.py
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
 
       - name: Install dashboard dependencies
         working-directory: dashboard
         run: npm ci --no-audit --no-fund
 
-      - name: Build static Astro + OJS site for GitHub Pages
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build Astro editorial explorer
         working-directory: dashboard
         env:
-          ASTRO_TELEMETRY_DISABLED: "1"
-          ASTRO_SITE: ${{ vars.PAGES_SITE || 'https://andres-chirinos.github.io' }}
-          ASTRO_BASE: ${{ vars.PAGES_BASE || '/ciencia/' }}
-        run: |
-          echo "Building with ASTRO_SITE=$ASTRO_SITE ASTRO_BASE=$ASTRO_BASE"
-          npm run build
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: npm run build
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - name: Publish ODKN knowledge package alongside site
+        run: cp -R knowledge dashboard/dist/knowledge
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
