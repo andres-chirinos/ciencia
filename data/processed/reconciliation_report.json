@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-24T23:38:25Z",
+  "generated_at": "2026-12-24T23:52:18Z",
   "policy": "zero_silent_drops",
   "datasets": {
     "bolivia_annual": {
@@ -263,8 +263,8 @@
   },
   "dashboard_summary": {
     "path": "data/processed/dashboard_summary.json",
-    "bytes": 93294,
-    "sha256": "4b2b6bd5900784ae2021b577214d8eb17a352553db8efba269c3b0f400867565"
+    "bytes": 93251,
+    "sha256": "543e285aefcb963d470e83f5a390ea5c8f235a7a711746fb568b250692166f0f"
   },
   "reconciliation_checks": {
     "rows_dropped": 0,

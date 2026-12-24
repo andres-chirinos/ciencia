@@ -256,10 +256,12 @@ def _build_dashboard_summary(datasets_dir: Path, existing_summary_path: Path | N
     collab_df = pd.read_csv(datasets_dir / "bolivia_collaborations.csv")
     topics_df = pd.read_csv(datasets_dir / "bolivia_topics.csv")
 
-    for df in (works_df, inst_df, collab_df, topics_df):
+    for df in (annual_df, works_df, inst_df, collab_df, topics_df):
         for col in df.columns:
-            if df[col].dtype == object:
-                df[col] = df[col].fillna("")
+            if df[col].dtype == object or col in {"arxiv_id", "pmid", "doi", "oa_url", "url", "abstract"}:
+                df[col] = df[col].astype(object).fillna("").astype(str)
+            else:
+                df[col] = df[col].where(pd.notna(df[col]), None)
 
     existing_prov: dict[str, Any] = {}
     if existing_summary_path and existing_summary_path.exists():
@@ -419,7 +421,9 @@ def build_processed_data() -> dict[str, Any]:
     )
     summary = _build_dashboard_summary(DATASETS_DIR, existing_summary)
     summary_path = PROCESSED_DIR / "dashboard_summary.json"
-    summary_bytes = (json.dumps(summary, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    summary_bytes = (
+        json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    ).encode("utf-8")
     summary_path.write_bytes(summary_bytes)
 
     # Audit domain coverage & explicit 1:0 national-aggregate quarantine
@@ -460,7 +464,9 @@ def build_processed_data() -> dict[str, Any]:
     }
 
     report_path = PROCESSED_DIR / "reconciliation_report.json"
-    report_bytes = (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    report_bytes = (
+        json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    ).encode("utf-8")
     report_path.write_bytes(report_bytes)
     return report
 
