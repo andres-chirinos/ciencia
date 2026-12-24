@@ -1,0 +1,295 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-24T23:38:25Z",
+  "policy": "zero_silent_drops",
+  "datasets": {
+    "bolivia_annual": {
+      "csv_path": "data/processed/datasets/bolivia_annual.csv",
+      "parquet_path": "data/processed/datasets/bolivia_annual.parquet",
+      "rows": 17,
+      "columns": [
+        "year",
+        "works_count",
+        "oa_works_count",
+        "closed_works_count",
+        "oa_rate",
+        "cited_by_count",
+        "avg_citations",
+        "intl_collab_works",
+        "intl_collab_rate",
+        "active_institutions"
+      ],
+      "column_count": 10,
+      "csv_bytes": 952,
+      "csv_sha256": "35070cd7a51ce388c915137953483fdc23f4ba6f8a253415713bf8bdea8704d2",
+      "parquet_bytes": 7413,
+      "parquet_sha256": "47c8f63cb4778019c4a75bec2f1016ae9681a6cbe09e769c50c1a791033b76d8",
+      "utf8_no_bom": true,
+      "lf_only": true,
+      "csv_parquet_parity": true
+    },
+    "bolivia_works": {
+      "csv_path": "data/processed/datasets/bolivia_works.csv",
+      "parquet_path": "data/processed/datasets/bolivia_works.parquet",
+      "rows": 180,
+      "columns": [
+        "id",
+        "openalex_id",
+        "doi",
+        "arxiv_id",
+        "pmid",
+        "title",
+        "abstract",
+        "authors",
+        "institutions",
+        "primary_institution",
+        "department",
+        "countries",
+        "year",
+        "publication_date",
+        "venue",
+        "primary_topic",
+        "topics",
+        "is_open_access",
+        "oa_status",
+        "oa_url",
+        "url",
+        "cited_by_count",
+        "language",
+        "work_type",
+        "source",
+        "sources"
+      ],
+      "column_count": 26,
+      "csv_bytes": 196751,
+      "csv_sha256": "958fdebee1dc10f5f4817917b81c952973a64f85bc1858a2ed9c2fc1b4842676",
+      "parquet_bytes": 123929,
+      "parquet_sha256": "8c321b4f85f72c9031920c8f98d747984df7842ab6d34a4ea82ed4b823f35c1a",
+      "utf8_no_bom": true,
+      "lf_only": true,
+      "csv_parquet_parity": true
+    },
+    "bolivia_institutions": {
+      "csv_path": "data/processed/datasets/bolivia_institutions.csv",
+      "parquet_path": "data/processed/datasets/bolivia_institutions.parquet",
+      "rows": 25,
+      "columns": [
+        "institution_id",
+        "name",
+        "short_name",
+        "ror_id",
+        "city",
+        "department",
+        "country_code",
+        "institution_type",
+        "works_count",
+        "oa_works_count",
+        "oa_rate",
+        "cited_by_count",
+        "avg_citations",
+        "h_index_est",
+        "top_discipline",
+        "rank"
+      ],
+      "column_count": 16,
+      "csv_bytes": 4658,
+      "csv_sha256": "ae68cc1f5c3e553d682255c00d0e3b53c68626128a3138b270dde963d1b72e2b",
+      "parquet_bytes": 13085,
+      "parquet_sha256": "1a0ccbeeef8832bbcd260621d3ffbcc342ea559d4bf0796ae568d15f2646b199",
+      "utf8_no_bom": true,
+      "lf_only": true,
+      "csv_parquet_parity": true
+    },
+    "bolivia_collaborations": {
+      "csv_path": "data/processed/datasets/bolivia_collaborations.csv",
+      "parquet_path": "data/processed/datasets/bolivia_collaborations.parquet",
+      "rows": 20,
+      "columns": [
+        "country_code",
+        "country_name",
+        "region",
+        "shared_works_count",
+        "oa_shared_works_count",
+        "oa_rate",
+        "cited_by_count",
+        "avg_citations",
+        "share_of_intl_pct",
+        "top_shared_discipline"
+      ],
+      "column_count": 10,
+      "csv_bytes": 1904,
+      "csv_sha256": "803c61fa2a89d6971f3e468244afa3dbd17aea8def9cf5cc08ca13f065420c7e",
+      "parquet_bytes": 7989,
+      "parquet_sha256": "f594601a67980b642eeab534ea5e8b67cfcc0a3f66854822132a5811dd5545b5",
+      "utf8_no_bom": true,
+      "lf_only": true,
+      "csv_parquet_parity": true
+    },
+    "bolivia_topics": {
+      "csv_path": "data/processed/datasets/bolivia_topics.csv",
+      "parquet_path": "data/processed/datasets/bolivia_topics.parquet",
+      "rows": 15,
+      "columns": [
+        "topic_id",
+        "topic_name",
+        "field_name",
+        "works_count",
+        "oa_works_count",
+        "oa_rate",
+        "cited_by_count",
+        "avg_citations",
+        "share_pct",
+        "growth_2015_2025_pct"
+      ],
+      "column_count": 10,
+      "csv_bytes": 1415,
+      "csv_sha256": "c4a06715ef59d4899342774c47708a801c155c7c49f42b4c1dbe5755fd6f0fd3",
+      "parquet_bytes": 7820,
+      "parquet_sha256": "48eb9a331e492c294fee2424660d6a7f5956a4824cf8e556c39869438a1afa22",
+      "utf8_no_bom": true,
+      "lf_only": true,
+      "csv_parquet_parity": true
+    }
+  },
+  "classifications": {
+    "bolivia_departments": {
+      "csv_path": "data/processed/classifications/bolivia_departments.csv",
+      "parquet_path": "data/processed/classifications/bolivia_departments.parquet",
+      "rows": 9,
+      "columns": [
+        "code",
+        "label_es",
+        "sigla",
+        "ine_dpa_code",
+        "valid_from",
+        "valid_to"
+      ],
+      "column_count": 6,
+      "csv_bytes": 323,
+      "csv_sha256": "9bf9d60b8d88fc2b0490dd589932ef838111847887743af3ff01d9e3f0714af8",
+      "parquet_bytes": 3879,
+      "parquet_sha256": "b27a53e790dcd19b0212d1dcc990dfac57368b2c8c8cfd3889a49f4f13dfbf19",
+      "utf8_no_bom": true,
+      "lf_only": true,
+      "csv_parquet_parity": true
+    },
+    "oa_status": {
+      "csv_path": "data/processed/classifications/oa_status.csv",
+      "parquet_path": "data/processed/classifications/oa_status.parquet",
+      "rows": 6,
+      "columns": [
+        "code",
+        "label_es",
+        "label_en",
+        "is_open_access",
+        "description_es",
+        "valid_from",
+        "valid_to"
+      ],
+      "column_count": 7,
+      "csv_bytes": 790,
+      "csv_sha256": "7775c90ae9546f5dddfe3e74a3433aba0dc914a725aa4fdc9b22850a78083b4c",
+      "parquet_bytes": 5102,
+      "parquet_sha256": "6ad9db85df51ce9da27d9975612965cdcbb0ddaa6079769237b78d222510fd6d",
+      "utf8_no_bom": true,
+      "lf_only": true,
+      "csv_parquet_parity": true
+    },
+    "institution_type": {
+      "csv_path": "data/processed/classifications/institution_type.csv",
+      "parquet_path": "data/processed/classifications/institution_type.parquet",
+      "rows": 4,
+      "columns": [
+        "code",
+        "label_es",
+        "label_en",
+        "description_es",
+        "valid_from",
+        "valid_to"
+      ],
+      "column_count": 6,
+      "csv_bytes": 510,
+      "csv_sha256": "17e7c0e34a813b8a861d5d080a45ff1e46a95b71e5b49c7e191386678ff4443f",
+      "parquet_bytes": 4405,
+      "parquet_sha256": "88cbcce81b7d3c24016da1a8733dfa61356abf49eace2fb2715a3e695aa120a5",
+      "utf8_no_bom": true,
+      "lf_only": true,
+      "csv_parquet_parity": true
+    },
+    "work_type": {
+      "csv_path": "data/processed/classifications/work_type.csv",
+      "parquet_path": "data/processed/classifications/work_type.parquet",
+      "rows": 11,
+      "columns": [
+        "code",
+        "label_es",
+        "label_en",
+        "description_es",
+        "valid_from",
+        "valid_to"
+      ],
+      "column_count": 6,
+      "csv_bytes": 1149,
+      "csv_sha256": "7ba63019d22c6176c23b997b5b89c9062fa1f294670ea0d252d74233252ab611",
+      "parquet_bytes": 4872,
+      "parquet_sha256": "051685c61f5a5ed598005310ec7aeca7b8317d59f2abb9bdd03d8de75d862ce4",
+      "utf8_no_bom": true,
+      "lf_only": true,
+      "csv_parquet_parity": true
+    }
+  },
+  "crosswalks": {
+    "ciencia_departamentos_a_ine_dpa": {
+      "csv_path": "data/processed/crosswalks/ciencia_departamentos_a_ine_dpa.csv",
+      "parquet_path": "data/processed/crosswalks/ciencia_departamentos_a_ine_dpa.parquet",
+      "rows": 10,
+      "columns": [
+        "source_code",
+        "target_code",
+        "valid_from",
+        "valid_to",
+        "cardinality",
+        "rule_ref"
+      ],
+      "column_count": 6,
+      "csv_bytes": 383,
+      "csv_sha256": "5a129971ddeb8b07149fcc4b18bb20909457b78cc46f949f8c9d2bc2c24b83e1",
+      "parquet_bytes": 4001,
+      "parquet_sha256": "4bfb4af642c842e86f19c6e01de8d9ad30ba6f1ad438872bd36ab27c00b8e1fa",
+      "utf8_no_bom": true,
+      "lf_only": true,
+      "csv_parquet_parity": true
+    }
+  },
+  "dashboard_summary": {
+    "path": "data/processed/dashboard_summary.json",
+    "bytes": 93294,
+    "sha256": "4b2b6bd5900784ae2021b577214d8eb17a352553db8efba269c3b0f400867565"
+  },
+  "reconciliation_checks": {
+    "rows_dropped": 0,
+    "all_csv_utf8_no_bom": true,
+    "all_csv_lf_only": true,
+    "all_csv_parquet_parity": true,
+    "institutions_departments_present": [
+      "Beni",
+      "Chuquisaca",
+      "Cochabamba",
+      "La Paz",
+      "Oruro",
+      "Potosí",
+      "Santa Cruz"
+    ],
+    "institutions_departments_zero_count": [
+      "Tarija",
+      "Pando"
+    ],
+    "works_national_aggregate_quarantine_1_0": {
+      "field": "department",
+      "raw_value": "Bolivia",
+      "row_count": 180,
+      "crosswalk": "ciencia_departamentos_a_ine_dpa",
+      "rule_ref": "/rules/cobertura-territorial-nacional.md"
+    }
+  }
+}

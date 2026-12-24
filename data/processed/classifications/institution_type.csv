@@ -1,0 +1,5 @@
+code,label_es,label_en,description_es,valid_from,valid_to
+education,Universidad,Education,Universidad o institución de educación superior con producción académica.,2010-01-01,
+government,Estatal,Government,Entidad pública o ministerio con investigación técnica o científica.,2010-01-01,
+archive,Repositorio,Archive,"Museo, archivo, biblioteca o colección científica nacional.",2010-01-01,
+other,Otra,Other,"Centro, fundación o red de investigación fuera de las categorías anteriores.",2010-01-01,

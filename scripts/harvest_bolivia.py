@@ -28,7 +28,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_OUT_DIR = REPO_ROOT / "data"
+DEFAULT_OUT_DIR = REPO_ROOT / "data" / "processed" / "datasets"
 USER_AGENT = "BiblioOKF-BoliviaHarvester/0.1 (+https://github.com/andres-chirinos/ciencia)"
 
 OPENALEX_WORKS_URL = "https://api.openalex.org/works"

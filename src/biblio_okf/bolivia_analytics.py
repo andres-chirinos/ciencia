@@ -17,7 +17,7 @@ from typing import Any, Self
 import duckdb
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DATA_DIR = REPO_ROOT / "data"
+DEFAULT_DATA_DIR = REPO_ROOT / "data" / "processed" / "datasets"
 
 TABLE_FILES: dict[str, str] = {
     "works": "bolivia_works",
@@ -142,9 +142,12 @@ class BoliviaScienceAnalytics:
 
     def get_summary(self) -> dict[str, Any]:
         """Return full national summary (from dashboard_summary.json or computed dynamically)."""
-        summary_file = self.data_dir / "dashboard_summary.json"
-        if summary_file.exists():
-            return json.loads(summary_file.read_text(encoding="utf-8"))
+        for summary_file in (
+            self.data_dir / "dashboard_summary.json",
+            self.data_dir.parent / "dashboard_summary.json",
+        ):
+            if summary_file.exists():
+                return json.loads(summary_file.read_text(encoding="utf-8"))
 
         annual = self.get_annual_trends()
         institutions = self.get_institutions(limit=25)
