@@ -1,0 +1,24 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "services/orcid",
+  "resources": [
+    {
+      "id": "orcid-api",
+      "access_kind": "data-service",
+      "endpoint_uri": "https://pub.orcid.org/v3.0/expanded-search/",
+      "conforms_to": "openapi:3.1",
+      "resource_selector": "expanded-search",
+      "supported_formats": [
+        "application/json"
+      ],
+      "capabilities": [
+        "pagination",
+        "fulltext-search"
+      ],
+      "contract_ref": "services/orcid/openapi.yaml",
+      "max_features_hint": 200,
+      "read_only": true,
+      "connector_id": "biblio-orcid"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-24T23:41:37Z",
+  "concept_id": "classifications/work-type",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 1149,
+        "observed_temporal": {
+          "end": "2010-01-01",
+          "start": "2010-01-01"
+        },
+        "profiled_at": "2026-12-24T23:41:37Z",
+        "row_count": 11
+      },
+      "target_ref": "classifications/work-type/work_type.csv",
+      "target_sha256": "7ba63019d22c6176c23b997b5b89c9062fa1f294670ea0d252d74233252ab611"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

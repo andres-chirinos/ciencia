@@ -1,0 +1,11 @@
+source_code,target_code,valid_from,valid_to,cardinality,rule_ref
+Chuquisaca,01,2010-01-01,,1:1,
+La Paz,02,2010-01-01,,1:1,
+Cochabamba,03,2010-01-01,,1:1,
+Oruro,04,2010-01-01,,1:1,
+Potosí,05,2010-01-01,,1:1,
+Tarija,06,2010-01-01,,1:1,
+Santa Cruz,07,2010-01-01,,1:1,
+Beni,08,2010-01-01,,1:1,
+Pando,09,2010-01-01,,1:1,
+Bolivia,,2010-01-01,,1:0,/rules/cobertura-territorial-nacional.md

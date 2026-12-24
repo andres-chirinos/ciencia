@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "datasets/bolivia-annual",
+  "resources": [
+    {
+      "id": "bolivia-annual-csv",
+      "access_kind": "tabular-descriptor",
+      "distribution_ref": "datasets/bolivia-annual/bolivia_annual.csv",
+      "contract_ref": "datasets/bolivia-annual/datapackage.yaml",
+      "connector_id": "duckdb-tabular",
+      "max_bytes_hint": 52428800
+    }
+  ]
+}

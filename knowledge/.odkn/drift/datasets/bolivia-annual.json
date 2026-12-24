@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-24T23:41:37Z",
+  "concept_id": "datasets/bolivia-annual",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 952,
+        "profiled_at": "2026-12-24T23:41:37Z",
+        "row_count": 17
+      },
+      "target_ref": "datasets/bolivia-annual/bolivia_annual.csv",
+      "target_sha256": "35070cd7a51ce388c915137953483fdc23f4ba6f8a253415713bf8bdea8704d2"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

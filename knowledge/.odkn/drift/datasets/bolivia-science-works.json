@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-24T23:41:37Z",
+  "concept_id": "datasets/bolivia-science-works",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 196751,
+        "profiled_at": "2026-12-24T23:41:37Z",
+        "row_count": 180
+      },
+      "target_ref": "datasets/bolivia-science-works/bolivia_works.csv",
+      "target_sha256": "958fdebee1dc10f5f4817917b81c952973a64f85bc1858a2ed9c2fc1b4842676"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

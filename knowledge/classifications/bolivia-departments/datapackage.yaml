@@ -1,0 +1,65 @@
+name: bolivia-departments
+title: Clasificación de departamentos de Bolivia (INE-DPA 01–09)
+description: Vocabulario controlado de los 9 departamentos oficiales del Estado Plurinacional de Bolivia
+  alineado a los códigos INE-DPA 01–09, incluyendo Tarija (06) y Pando (09).
+version: 1.1.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: bolivia_departments_csv
+  path: bolivia_departments.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: code
+      type: string
+      title: Código departamental
+      constraints:
+        required: true
+        unique: true
+    - name: label_es
+      type: string
+      title: Nombre oficial del departamento
+    - name: sigla
+      type: string
+      title: Sigla de tres letras
+    - name: ine_dpa_code
+      type: string
+      title: Código oficial INE-DPA (01-09)
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia (vacío si vigente)
+- name: bolivia_departments_parquet
+  path: bolivia_departments.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: code
+      type: string
+      title: Código departamental
+      constraints:
+        required: true
+        unique: true
+    - name: label_es
+      type: string
+      title: Nombre oficial del departamento
+    - name: sigla
+      type: string
+      title: Sigla de tres letras
+    - name: ine_dpa_code
+      type: string
+      title: Código oficial INE-DPA (01-09)
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia (vacío si vigente)

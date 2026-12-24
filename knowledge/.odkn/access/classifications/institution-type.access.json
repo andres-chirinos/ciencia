@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "classifications/institution-type",
+  "resources": [
+    {
+      "id": "institution-type-csv",
+      "access_kind": "tabular-descriptor",
+      "distribution_ref": "classifications/institution-type/institution_type.csv",
+      "contract_ref": "classifications/institution-type/datapackage.yaml",
+      "connector_id": "duckdb-tabular",
+      "max_bytes_hint": 1048576
+    }
+  ]
+}

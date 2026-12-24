@@ -1,0 +1,65 @@
+name: institution-type
+title: Clasificación de tipos de institución científica
+description: Vocabulario controlado de categorías organizacionales de instituciones bolivianas (universidad,
+  estatal, repositorio y otra) armonizado con ROR y OpenAlex.
+version: 1.1.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: institution_type_csv
+  path: institution_type.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: code
+      type: string
+      title: Código de tipo institucional
+      constraints:
+        required: true
+        unique: true
+    - name: label_es
+      type: string
+      title: Etiqueta en español
+    - name: label_en
+      type: string
+      title: Etiqueta en inglés
+    - name: description_es
+      type: string
+      title: Descripción
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia
+- name: institution_type_parquet
+  path: institution_type.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: code
+      type: string
+      title: Código de tipo institucional
+      constraints:
+        required: true
+        unique: true
+    - name: label_es
+      type: string
+      title: Etiqueta en español
+    - name: label_en
+      type: string
+      title: Etiqueta en inglés
+    - name: description_es
+      type: string
+      title: Descripción
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia

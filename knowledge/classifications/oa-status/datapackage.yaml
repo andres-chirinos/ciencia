@@ -1,0 +1,71 @@
+name: oa-status
+title: Clasificación de modalidades de acceso abierto
+description: Vocabulario controlado de los seis estados de acceso abierto utilizados en el corpus científico
+  boliviano (diamante, dorado, verde, híbrido, bronce y cerrado).
+version: 1.1.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: oa_status_csv
+  path: oa_status.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: code
+      type: string
+      title: Código de estado
+      constraints:
+        required: true
+        unique: true
+    - name: label_es
+      type: string
+      title: Etiqueta en español
+    - name: label_en
+      type: string
+      title: Etiqueta en inglés
+    - name: is_open_access
+      type: boolean
+      title: Indicador booleano de acceso abierto
+    - name: description_es
+      type: string
+      title: Definición editorial
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia
+- name: oa_status_parquet
+  path: oa_status.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: code
+      type: string
+      title: Código de estado
+      constraints:
+        required: true
+        unique: true
+    - name: label_es
+      type: string
+      title: Etiqueta en español
+    - name: label_en
+      type: string
+      title: Etiqueta en inglés
+    - name: is_open_access
+      type: boolean
+      title: Indicador booleano de acceso abierto
+    - name: description_es
+      type: string
+      title: Definición editorial
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia

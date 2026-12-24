@@ -1,0 +1,24 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "services/semantic-scholar",
+  "resources": [
+    {
+      "id": "semantic-scholar-api",
+      "access_kind": "data-service",
+      "endpoint_uri": "https://api.semanticscholar.org/graph/v1/paper/search",
+      "conforms_to": "openapi:3.1",
+      "resource_selector": "paper/search",
+      "supported_formats": [
+        "application/json"
+      ],
+      "capabilities": [
+        "pagination",
+        "fulltext-search"
+      ],
+      "contract_ref": "services/semantic-scholar/openapi.yaml",
+      "max_features_hint": 200,
+      "read_only": true,
+      "connector_id": "biblio-semantic-scholar"
+    }
+  ]
+}
