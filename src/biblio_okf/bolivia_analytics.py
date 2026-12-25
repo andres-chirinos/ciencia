@@ -27,6 +27,14 @@ TABLE_FILES: dict[str, str] = {
     "annual": "bolivia_annual",
 }
 
+OPTIONAL_TABLE_FILES: dict[str, str] = {
+    "dept_disciplines": "bolivia_dept_disciplines",
+    "inst_disciplines": "bolivia_inst_disciplines",
+    "inst_collaborations": "bolivia_inst_collaborations",
+    "source_coverage": "bolivia_source_coverage",
+    "institution_audit": "bolivia_institution_audit",
+}
+
 ALLOWED_INSTITUTION_SORTS: dict[str, str] = {
     "works_count": "works_count DESC",
     "cited_by_count": "cited_by_count DESC",
@@ -34,6 +42,10 @@ ALLOWED_INSTITUTION_SORTS: dict[str, str] = {
     "oa_rate": "oa_rate DESC",
     "avg_citations": "avg_citations DESC",
     "h_index_est": "h_index_est DESC",
+    "intl_collab_rate": "intl_collab_rate DESC",
+    "orcid_researchers_count": "orcid_researchers_count DESC",
+    "scielo_works_count": "scielo_works_count DESC",
+    "corpus_works_count": "corpus_works_count DESC",
     "name": "name ASC",
     "rank": "rank ASC",
 }
@@ -93,6 +105,7 @@ class BoliviaScienceAnalytics:
         self._lock = threading.RLock()
         self._conn = duckdb.connect(database=":memory:")
         self._loaded_sources: dict[str, str] = {}
+        self._optional_tables: set[str] = set()
         self._load_tables()
 
     def _load_tables(self) -> None:
@@ -117,6 +130,24 @@ class BoliviaScienceAnalytics:
                     raise FileNotFoundError(
                         f"Missing dataset file for '{table_name}': expected {parquet_path} or {csv_path}"
                     )
+
+            for table_name, file_stem in OPTIONAL_TABLE_FILES.items():
+                parquet_path = self.data_dir / f"{file_stem}.parquet"
+                csv_path = self.data_dir / f"{file_stem}.csv"
+                if parquet_path.exists():
+                    safe_path = str(parquet_path).replace("'", "''")
+                    self._conn.execute(
+                        f"CREATE TABLE {table_name} AS SELECT * FROM read_parquet('{safe_path}')"
+                    )
+                    self._loaded_sources[table_name] = str(parquet_path)
+                    self._optional_tables.add(table_name)
+                elif csv_path.exists():
+                    safe_path = str(csv_path).replace("'", "''")
+                    self._conn.execute(
+                        f"CREATE TABLE {table_name} AS SELECT * FROM read_csv_auto('{safe_path}', header=true)"
+                    )
+                    self._loaded_sources[table_name] = str(csv_path)
+                    self._optional_tables.add(table_name)
 
             # Lock down external file/HTTP access inside DuckDB after in-memory load.
             self._conn.execute("SET enable_external_access = false")
@@ -227,6 +258,78 @@ class BoliviaScienceAnalytics:
         return self._query_dicts(
             "SELECT * FROM topics ORDER BY works_count DESC LIMIT ?",
             [safe_limit],
+        )
+
+    def get_dept_disciplines(
+        self, codigo_ine_dep: str = "", limit: int = 200
+    ) -> list[dict[str, Any]]:
+        """Return Department x Discipline specialization matrix when loaded."""
+        if "dept_disciplines" not in self._optional_tables:
+            return []
+        safe_limit = max(1, min(int(limit), 500))
+        dep_clean = (codigo_ine_dep or "").strip()
+        if dep_clean:
+            return self._query_dicts(
+                "SELECT * FROM dept_disciplines WHERE codigo_ine_dep = ? ORDER BY works_count DESC LIMIT ?",
+                [dep_clean, safe_limit],
+            )
+        return self._query_dicts(
+            "SELECT * FROM dept_disciplines ORDER BY codigo_ine_dep ASC, works_count DESC LIMIT ?",
+            [safe_limit],
+        )
+
+    def get_inst_disciplines(
+        self, institution_id: str = "", limit: int = 200
+    ) -> list[dict[str, Any]]:
+        """Return Institution x Discipline breakdown when loaded."""
+        if "inst_disciplines" not in self._optional_tables:
+            return []
+        safe_limit = max(1, min(int(limit), 1000))
+        inst_clean = (institution_id or "").strip()
+        if inst_clean:
+            return self._query_dicts(
+                "SELECT * FROM inst_disciplines WHERE institution_id = ? ORDER BY works_count DESC LIMIT ?",
+                [inst_clean, safe_limit],
+            )
+        return self._query_dicts(
+            "SELECT * FROM inst_disciplines ORDER BY works_count DESC LIMIT ?",
+            [safe_limit],
+        )
+
+    def get_inst_collaborations(
+        self, institution_id: str = "", country_code: str = "", limit: int = 200
+    ) -> list[dict[str, Any]]:
+        """Return Institution x Partner Country collaborations when loaded."""
+        if "inst_collaborations" not in self._optional_tables:
+            return []
+        clauses: list[str] = []
+        params: list[Any] = []
+        if (institution_id or "").strip():
+            clauses.append("institution_id = ?")
+            params.append(institution_id.strip())
+        if (country_code or "").strip():
+            clauses.append("country_code = ?")
+            params.append(country_code.strip().upper())
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        safe_limit = max(1, min(int(limit), 1000))
+        params.append(safe_limit)
+        return self._query_dicts(
+            f"SELECT * FROM inst_collaborations {where_sql} ORDER BY shared_works_count DESC LIMIT ?",
+            params,
+        )
+
+    def get_source_coverage(self) -> list[dict[str, Any]]:
+        """Return multi-source bibliographic coverage metrics when loaded."""
+        if "source_coverage" not in self._optional_tables:
+            return []
+        return self._query_dicts("SELECT * FROM source_coverage ORDER BY works_total DESC")
+
+    def get_institution_audit(self) -> list[dict[str, Any]]:
+        """Return institutional forensic audit table when loaded."""
+        if "institution_audit" not in self._optional_tables:
+            return []
+        return self._query_dicts(
+            "SELECT * FROM institution_audit ORDER BY audit_status ASC, raw_works_count DESC"
         )
 
     def search_local_works(

@@ -1,0 +1,8 @@
+code,label_es,label_en,source_role,service_path,homepage_ref,valid_from,valid_to
+openalex,OpenAlex,OpenAlex,primary_index,/services/openalex.md,https://openalex.org/,2010-01-01,
+crossref,Crossref,Crossref,doi_metadata,/services/crossref.md,https://www.crossref.org/,2010-01-01,
+europepmc,Europe PMC,Europe PMC,biomedical,/services/europepmc.md,https://europepmc.org/,2010-01-01,
+scielo,SciELO Bolivia,SciELO Bolivia,regional_journal,/services/scielo.md,http://www.scielo.org.bo/,2010-01-01,
+arxiv,arXiv,arXiv,preprint,/services/arxiv.md,https://arxiv.org/,2010-01-01,
+semantic_scholar,Semantic Scholar,Semantic Scholar,citation_graph,/services/semantic-scholar.md,https://www.semanticscholar.org/,2010-01-01,
+orcid,ORCID,ORCID,researcher_registry,/services/orcid.md,https://orcid.org/,2010-01-01,

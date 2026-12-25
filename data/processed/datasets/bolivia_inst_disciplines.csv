@@ -1,0 +1,299 @@
+institution_id,short_name,codigo_ine_dep,department,field_id,field_name,works_count,oa_works_count,oa_rate,cited_by_count,inst_share_pct
+I122147150,UMSA,02,La Paz,11,Agricultural and Biological Sciences,5652,3465,61.31,80686,72.35
+I122147150,UMSA,02,La Paz,23,Environmental Science,579,355,61.31,8266,7.41
+I122147150,UMSA,02,La Paz,12,Arts and Humanities,498,305,61.24,7114,6.38
+I122147150,UMSA,02,La Paz,33,Social Sciences,452,277,61.28,6455,5.79
+I122147150,UMSA,02,La Paz,19,Earth and Planetary Sciences,219,134,61.19,3129,2.81
+I122147150,UMSA,02,La Paz,27,Medicine,161,99,61.49,2305,2.07
+I122147150,UMSA,02,La Paz,31,Physics and Astronomy,146,89,60.96,2091,1.88
+I122147150,UMSA,02,La Paz,13,"Biochemistry, Genetics and Molecular Biology",104,64,61.54,1482,1.33
+I3133389274,UMSS,03,Cochabamba,23,Environmental Science,905,735,81.22,15101,28.9
+I3133389274,UMSS,03,Cochabamba,27,Medicine,851,691,81.2,14187,27.15
+I3133389274,UMSS,03,Cochabamba,11,Agricultural and Biological Sciences,835,678,81.2,13925,26.65
+I3133389274,UMSS,03,Cochabamba,33,Social Sciences,398,323,81.16,6636,12.7
+I3133389274,UMSS,03,Cochabamba,13,"Biochemistry, Genetics and Molecular Biology",78,63,80.77,1306,2.5
+I3133389274,UMSS,03,Cochabamba,22,Engineering,66,54,81.82,1097,2.1
+I917866944,UCB,02,La Paz,33,Social Sciences,1090,930,85.32,11861,46.73
+I917866944,UCB,02,La Paz,12,Arts and Humanities,767,654,85.27,8348,32.89
+I917866944,UCB,02,La Paz,20,"Economics, Econometrics and Finance",179,153,85.47,1949,7.68
+I917866944,UCB,02,La Paz,11,Agricultural and Biological Sciences,117,100,85.47,1275,5.02
+I917866944,UCB,02,La Paz,14,"Business, Management and Accounting",115,98,85.22,1251,4.93
+I917866944,UCB,02,La Paz,32,Psychology,64,55,85.94,698,2.75
+I4210131263,Univalle,03,Cochabamba,33,Social Sciences,254,233,91.73,626,27.12
+I4210131263,Univalle,03,Cochabamba,22,Engineering,189,173,91.53,464,20.1
+I4210131263,Univalle,03,Cochabamba,27,Medicine,168,154,91.67,414,17.92
+I4210131263,Univalle,03,Cochabamba,14,"Business, Management and Accounting",161,148,91.93,397,17.19
+I4210131263,Univalle,03,Cochabamba,35,Dentistry,141,129,91.49,347,15.01
+I4210131263,Univalle,03,Cochabamba,16,Chemistry,25,23,92.0,62,2.66
+I4210126780,USFX,01,Chuquisaca,33,Social Sciences,274,248,90.51,1720,29.5
+I4210126780,USFX,01,Chuquisaca,11,Agricultural and Biological Sciences,211,191,90.52,1326,22.75
+I4210126780,USFX,01,Chuquisaca,23,Environmental Science,160,145,90.62,1006,17.25
+I4210126780,USFX,01,Chuquisaca,27,Medicine,137,124,90.51,860,14.75
+I4210126780,USFX,01,Chuquisaca,14,"Business, Management and Accounting",90,81,90.0,568,9.75
+I4210126780,USFX,01,Chuquisaca,12,Arts and Humanities,30,27,90.0,189,3.25
+I4210126780,USFX,01,Chuquisaca,24,Immunology and Microbiology,26,24,92.31,160,2.75
+I104362916,UAGRM,07,Santa Cruz,11,Agricultural and Biological Sciences,376,319,84.84,11317,43.65
+I104362916,UAGRM,07,Santa Cruz,23,Environmental Science,328,278,84.76,9886,38.13
+I104362916,UAGRM,07,Santa Cruz,13,"Biochemistry, Genetics and Molecular Biology",44,37,84.09,1331,5.13
+I104362916,UAGRM,07,Santa Cruz,27,Medicine,40,34,85.0,1198,4.62
+I104362916,UAGRM,07,Santa Cruz,12,Arts and Humanities,35,30,85.71,1065,4.11
+I104362916,UAGRM,07,Santa Cruz,33,Social Sciences,22,19,86.36,666,2.57
+I104362916,UAGRM,07,Santa Cruz,20,"Economics, Econometrics and Finance",15,13,86.67,466,1.8
+I4210131140,UPB,03,Cochabamba,33,Social Sciences,199,146,73.37,1835,24.29
+I4210131140,UPB,03,Cochabamba,20,"Economics, Econometrics and Finance",161,118,73.29,1479,19.58
+I4210131140,UPB,03,Cochabamba,22,Engineering,139,102,73.38,1283,16.98
+I4210131140,UPB,03,Cochabamba,19,Earth and Planetary Sciences,135,99,73.33,1247,16.51
+I4210131140,UPB,03,Cochabamba,23,Environmental Science,102,75,73.53,944,12.5
+I4210131140,UPB,03,Cochabamba,17,Computer Science,33,24,72.73,303,4.01
+I4210131140,UPB,03,Cochabamba,21,Energy,29,21,72.41,267,3.54
+I4210131140,UPB,03,Cochabamba,14,"Business, Management and Accounting",21,15,71.43,196,2.59
+I4210087861,Museo Noel Kempff,07,Santa Cruz,11,Agricultural and Biological Sciences,424,342,80.66,20035,58.42
+I4210087861,Museo Noel Kempff,07,Santa Cruz,23,Environmental Science,273,220,80.59,12874,37.54
+I4210087861,Museo Noel Kempff,07,Santa Cruz,19,Earth and Planetary Sciences,18,15,83.33,836,2.44
+I4210087861,Museo Noel Kempff,07,Santa Cruz,12,Arts and Humanities,12,10,83.33,551,1.61
+I96355252,UTO,04,Oruro,33,Social Sciences,169,154,91.12,915,32.97
+I96355252,UTO,04,Oruro,11,Agricultural and Biological Sciences,102,93,91.18,553,19.93
+I96355252,UTO,04,Oruro,23,Environmental Science,78,71,91.03,422,15.22
+I96355252,UTO,04,Oruro,14,"Business, Management and Accounting",45,41,91.11,241,8.7
+I96355252,UTO,04,Oruro,22,Engineering,33,30,90.91,181,6.52
+I96355252,UTO,04,Oruro,25,Materials Science,32,29,90.62,171,6.16
+I96355252,UTO,04,Oruro,27,Medicine,24,22,91.67,131,4.71
+I96355252,UTO,04,Oruro,13,"Biochemistry, Genetics and Molecular Biology",17,15,88.24,90,3.26
+I96355252,UTO,04,Oruro,20,"Economics, Econometrics and Finance",13,12,92.31,70,2.54
+I4210126354,Ministerio de Salud,02,La Paz,27,Medicine,359,289,80.5,9887,77.43
+I4210126354,Ministerio de Salud,02,La Paz,24,Immunology and Microbiology,61,49,80.33,1676,13.12
+I4210126354,Ministerio de Salud,02,La Paz,26,Mathematics,18,14,77.78,503,3.94
+I4210126354,Ministerio de Salud,02,La Paz,29,Nursing,15,12,80.0,402,3.15
+I4210126354,Ministerio de Salud,02,La Paz,33,Social Sciences,11,9,81.82,302,2.36
+I4210140168,UPDS,07,Santa Cruz,33,Social Sciences,216,214,99.07,353,56.19
+I4210140168,UPDS,07,Santa Cruz,14,"Business, Management and Accounting",104,103,99.04,170,26.99
+I4210140168,UPDS,07,Santa Cruz,32,Psychology,17,17,100.0,28,4.42
+I4210140168,UPDS,07,Santa Cruz,17,Computer Science,15,15,100.0,25,3.98
+I4210140168,UPDS,07,Santa Cruz,36,Health Professions,12,12,100.0,19,3.1
+I4210140168,UPDS,07,Santa Cruz,27,Medicine,10,10,100.0,17,2.65
+I4210140168,UPDS,07,Santa Cruz,23,Environmental Science,10,10,100.0,17,2.65
+I4210160257,UPEA,02,La Paz,33,Social Sciences,177,167,94.35,425,47.68
+I4210160257,UPEA,02,La Paz,11,Agricultural and Biological Sciences,121,114,94.21,290,32.49
+I4210160257,UPEA,02,La Paz,14,"Business, Management and Accounting",35,33,94.29,83,9.28
+I4210160257,UPEA,02,La Paz,27,Medicine,27,25,92.59,64,7.17
+I4210160257,UPEA,02,La Paz,28,Neuroscience,13,12,92.31,30,3.38
+I4210095536,Unifranz,02,La Paz,27,Medicine,221,196,88.69,4736,61.7
+I4210095536,Unifranz,02,La Paz,35,Dentistry,35,31,88.57,747,9.73
+I4210095536,Unifranz,02,La Paz,33,Social Sciences,30,27,90.0,653,8.51
+I4210095536,Unifranz,02,La Paz,26,Mathematics,22,19,86.36,467,6.08
+I4210095536,Unifranz,02,La Paz,24,Immunology and Microbiology,18,16,88.89,397,5.17
+I4210095536,Unifranz,02,La Paz,36,Health Professions,14,12,85.71,303,3.95
+I4210095536,Unifranz,02,La Paz,32,Psychology,10,9,90.0,210,2.74
+I4210095536,Unifranz,02,La Paz,11,Agricultural and Biological Sciences,8,7,87.5,163,2.13
+I4210163056,UNITEPC,03,Cochabamba,27,Medicine,158,158,100.0,193,46.4
+I4210163056,UNITEPC,03,Cochabamba,35,Dentistry,68,68,100.0,82,19.82
+I4210163056,UNITEPC,03,Cochabamba,33,Social Sciences,43,43,100.0,52,12.61
+I4210163056,UNITEPC,03,Cochabamba,11,Agricultural and Biological Sciences,26,26,100.0,32,7.66
+I4210163056,UNITEPC,03,Cochabamba,24,Immunology and Microbiology,23,23,100.0,28,6.76
+I4210163056,UNITEPC,03,Cochabamba,36,Health Professions,23,23,100.0,28,6.76
+I4210141465,IRD Bolivia,02,La Paz,27,Medicine,140,63,45.0,6142,43.84
+I4210141465,IRD Bolivia,02,La Paz,23,Environmental Science,55,25,45.45,2421,17.28
+I4210141465,IRD Bolivia,02,La Paz,11,Agricultural and Biological Sciences,31,14,45.16,1362,9.72
+I4210141465,IRD Bolivia,02,La Paz,24,Immunology and Microbiology,24,11,45.83,1059,7.56
+I4210141465,IRD Bolivia,02,La Paz,19,Earth and Planetary Sciences,23,10,43.48,1029,7.34
+I4210141465,IRD Bolivia,02,La Paz,13,"Biochemistry, Genetics and Molecular Biology",20,9,45.0,877,6.26
+I4210141465,IRD Bolivia,02,La Paz,30,"Pharmacology, Toxicology and Pharmaceutics",17,8,47.06,726,5.18
+I4210141465,IRD Bolivia,02,La Paz,33,Social Sciences,9,4,44.44,393,2.81
+I4210136363,UABJB,08,Beni,23,Environmental Science,154,144,93.51,6703,51.09
+I4210136363,UABJB,08,Beni,11,Agricultural and Biological Sciences,123,115,93.5,5358,40.84
+I4210136363,UABJB,08,Beni,30,"Pharmacology, Toxicology and Pharmaceutics",9,8,88.89,397,3.03
+I4210136363,UABJB,08,Beni,19,Earth and Planetary Sciences,7,7,100.0,309,2.35
+I4210136363,UABJB,08,Beni,12,Arts and Humanities,3,3,100.0,132,1.01
+I4210136363,UABJB,08,Beni,33,Social Sciences,3,3,100.0,110,0.84
+I4210136363,UABJB,08,Beni,27,Medicine,3,3,100.0,110,0.84
+I4210087195,UPSA,07,Santa Cruz,33,Social Sciences,102,93,91.18,1196,34.75
+I4210087195,UPSA,07,Santa Cruz,32,Psychology,81,74,91.36,948,27.54
+I4210087195,UPSA,07,Santa Cruz,12,Arts and Humanities,58,53,91.38,685,19.92
+I4210087195,UPSA,07,Santa Cruz,18,Decision Sciences,29,26,89.66,335,9.75
+I4210087195,UPSA,07,Santa Cruz,27,Medicine,24,22,91.67,277,8.05
+I4210145171,UCEBOL,07,Santa Cruz,27,Medicine,185,175,94.59,374,68.63
+I4210145171,UCEBOL,07,Santa Cruz,36,Health Professions,23,22,95.65,46,8.5
+I4210145171,UCEBOL,07,Santa Cruz,35,Dentistry,19,18,94.74,39,7.19
+I4210145171,UCEBOL,07,Santa Cruz,32,Psychology,16,15,93.75,32,5.88
+I4210145171,UCEBOL,07,Santa Cruz,11,Agricultural and Biological Sciences,11,10,90.91,21,3.92
+I4210145171,UCEBOL,07,Santa Cruz,24,Immunology and Microbiology,9,9,100.0,18,3.27
+I4210145171,UCEBOL,07,Santa Cruz,28,Neuroscience,7,7,100.0,14,2.61
+I3132485222,UATF,05,Potosí,19,Earth and Planetary Sciences,80,66,82.5,1528,32.81
+I3132485222,UATF,05,Potosí,33,Social Sciences,72,59,81.94,1383,29.69
+I3132485222,UATF,05,Potosí,23,Environmental Science,29,24,82.76,558,11.98
+I3132485222,UATF,05,Potosí,14,"Business, Management and Accounting",19,16,84.21,364,7.81
+I3132485222,UATF,05,Potosí,12,Arts and Humanities,19,16,84.21,364,7.81
+I3132485222,UATF,05,Potosí,28,Neuroscience,8,7,87.5,146,3.12
+I3132485222,UATF,05,Potosí,22,Engineering,6,5,83.33,121,2.6
+I3132485222,UATF,05,Potosí,13,"Biochemistry, Genetics and Molecular Biology",5,4,80.0,97,2.08
+I3132485222,UATF,05,Potosí,32,Psychology,5,4,80.0,97,2.08
+I4210120507,PROINPA,03,Cochabamba,11,Agricultural and Biological Sciences,210,160,76.19,5284,87.97
+I4210120507,PROINPA,03,Cochabamba,13,"Biochemistry, Genetics and Molecular Biology",23,18,78.26,589,9.8
+I4210120507,PROINPA,03,Cochabamba,33,Social Sciences,5,4,80.0,134,2.23
+I4210143082,UDABOL,07,Santa Cruz,27,Medicine,173,164,94.8,509,75.23
+I4210143082,UDABOL,07,Santa Cruz,36,Health Professions,17,16,94.12,50,7.34
+I4210143082,UDABOL,07,Santa Cruz,33,Social Sciences,17,16,94.12,50,7.34
+I4210143082,UDABOL,07,Santa Cruz,13,"Biochemistry, Genetics and Molecular Biology",8,8,100.0,25,3.67
+I4210143082,UDABOL,07,Santa Cruz,20,"Economics, Econometrics and Finance",8,8,100.0,25,3.67
+I4210143082,UDABOL,07,Santa Cruz,28,Neuroscience,6,6,100.0,19,2.75
+I4210132365,UAB,03,Cochabamba,32,Psychology,58,47,81.03,123,26.71
+I4210132365,UAB,03,Cochabamba,27,Medicine,46,37,80.43,98,21.23
+I4210132365,UAB,03,Cochabamba,33,Social Sciences,43,35,81.4,92,19.86
+I4210132365,UAB,03,Cochabamba,12,Arts and Humanities,31,25,80.65,66,14.38
+I4210132365,UAB,03,Cochabamba,24,Immunology and Microbiology,18,15,83.33,38,8.22
+I4210132365,UAB,03,Cochabamba,29,Nursing,7,6,85.71,16,3.42
+I4210132365,UAB,03,Cochabamba,14,"Business, Management and Accounting",7,6,85.71,16,3.42
+I4210132365,UAB,03,Cochabamba,36,Health Professions,6,5,83.33,13,2.74
+I4210157082,UPAL,03,Cochabamba,27,Medicine,100,98,98.0,192,50.0
+I4210157082,UPAL,03,Cochabamba,33,Social Sciences,50,49,98.0,96,25.0
+I4210157082,UPAL,03,Cochabamba,35,Dentistry,17,17,100.0,32,8.33
+I4210157082,UPAL,03,Cochabamba,36,Health Professions,13,13,100.0,25,6.48
+I4210157082,UPAL,03,Cochabamba,14,"Business, Management and Accounting",9,9,100.0,18,4.63
+I4210157082,UPAL,03,Cochabamba,11,Agricultural and Biological Sciences,6,6,100.0,11,2.78
+I4210157082,UPAL,03,Cochabamba,32,Psychology,6,6,100.0,11,2.78
+I4210124494,IBIF,07,Santa Cruz,11,Agricultural and Biological Sciences,95,61,64.21,15364,49.69
+I4210124494,IBIF,07,Santa Cruz,23,Environmental Science,87,56,64.37,14031,45.38
+I4210124494,IBIF,07,Santa Cruz,19,Earth and Planetary Sciences,6,4,66.67,952,3.08
+I4210124494,IBIF,07,Santa Cruz,12,Arts and Humanities,2,1,50.0,317,1.03
+I4210124494,IBIF,07,Santa Cruz,33,Social Sciences,2,1,50.0,254,0.82
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,11,Agricultural and Biological Sciences,69,55,79.71,1498,40.42
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,23,Environmental Science,68,54,79.41,1463,39.49
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,19,Earth and Planetary Sciences,26,21,80.77,563,15.19
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,30,"Pharmacology, Toxicology and Pharmaceutics",6,5,83.33,130,3.5
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,27,Medicine,2,2,100.0,52,1.4
+I4390039314,EMI,02,La Paz,33,Social Sciences,103,99,96.12,519,65.85
+I4390039314,EMI,02,La Paz,12,Arts and Humanities,15,14,93.33,77,9.76
+I4390039314,EMI,02,La Paz,17,Computer Science,11,11,100.0,58,7.32
+I4390039314,EMI,02,La Paz,11,Agricultural and Biological Sciences,11,11,100.0,58,7.32
+I4390039314,EMI,02,La Paz,20,"Economics, Econometrics and Finance",8,8,100.0,38,4.88
+I4390039314,EMI,02,La Paz,27,Medicine,4,4,100.0,19,2.44
+I4390039314,EMI,02,La Paz,23,Environmental Science,4,4,100.0,19,2.44
+I4210164842,UAP,09,Pando,33,Social Sciences,53,47,88.68,417,34.33
+I4210164842,UAP,09,Pando,11,Agricultural and Biological Sciences,42,37,88.1,327,26.87
+I4210164842,UAP,09,Pando,23,Environmental Science,40,36,90.0,318,26.12
+I4210164842,UAP,09,Pando,27,Medicine,9,8,88.89,73,5.97
+I4210164842,UAP,09,Pando,35,Dentistry,3,3,100.0,27,2.24
+I4210164842,UAP,09,Pando,30,"Pharmacology, Toxicology and Pharmaceutics",3,3,100.0,27,2.24
+I4210164842,UAP,09,Pando,19,Earth and Planetary Sciences,3,3,100.0,27,2.24
+I4210119552,UAJMS,06,Tarija,27,Medicine,39,33,84.62,505,28.0
+I4210119552,UAJMS,06,Tarija,33,Social Sciences,30,26,86.67,390,21.6
+I4210119552,UAJMS,06,Tarija,22,Engineering,21,18,85.71,274,15.2
+I4210119552,UAJMS,06,Tarija,23,Environmental Science,15,13,86.67,202,11.2
+I4210119552,UAJMS,06,Tarija,14,"Business, Management and Accounting",9,8,88.89,116,6.4
+I4210119552,UAJMS,06,Tarija,24,Immunology and Microbiology,9,8,88.89,116,6.4
+I4210119552,UAJMS,06,Tarija,11,Agricultural and Biological Sciences,4,3,75.0,58,3.2
+I4210119552,UAJMS,06,Tarija,17,Computer Science,4,3,75.0,58,3.2
+I4210119552,UAJMS,06,Tarija,32,Psychology,3,3,100.0,43,2.4
+I4210119552,UAJMS,06,Tarija,19,Earth and Planetary Sciences,3,3,100.0,43,2.4
+I4405263528,Faunagua,03,Cochabamba,23,Environmental Science,89,72,80.9,1425,69.71
+I4405263528,Faunagua,03,Cochabamba,11,Agricultural and Biological Sciences,34,28,82.35,541,26.47
+I4405263528,Faunagua,03,Cochabamba,13,"Biochemistry, Genetics and Molecular Biology",5,4,80.0,78,3.82
+I4210092057,USFA,02,La Paz,33,Social Sciences,91,91,100.0,137,81.29
+I4210092057,USFA,02,La Paz,27,Medicine,9,9,100.0,13,7.91
+I4210092057,USFA,02,La Paz,32,Psychology,8,8,100.0,12,7.19
+I4210092057,USFA,02,La Paz,14,"Business, Management and Accounting",4,4,100.0,6,3.6
+I4210128405,CENETROP,07,Santa Cruz,27,Medicine,90,57,63.33,3635,82.63
+I4210128405,CENETROP,07,Santa Cruz,24,Immunology and Microbiology,8,5,62.5,306,6.95
+I4210128405,CENETROP,07,Santa Cruz,11,Agricultural and Biological Sciences,6,4,66.67,238,5.41
+I4210128405,CENETROP,07,Santa Cruz,13,"Biochemistry, Genetics and Molecular Biology",4,3,75.0,170,3.86
+I4210128405,CENETROP,07,Santa Cruz,12,Arts and Humanities,1,1,100.0,51,1.16
+I4405267954,UNE,07,Santa Cruz,27,Medicine,81,79,97.53,131,75.82
+I4405267954,UNE,07,Santa Cruz,36,Health Professions,9,9,100.0,15,8.79
+I4405267954,UNE,07,Santa Cruz,13,"Biochemistry, Genetics and Molecular Biology",8,8,100.0,13,7.69
+I4405267954,UNE,07,Santa Cruz,29,Nursing,5,5,100.0,8,4.4
+I4405267954,UNE,07,Santa Cruz,33,Social Sciences,4,4,100.0,6,3.3
+I4210162984,ANCB,02,La Paz,33,Social Sciences,58,45,77.59,793,54.74
+I4210162984,ANCB,02,La Paz,12,Arts and Humanities,17,13,76.47,233,16.06
+I4210162984,ANCB,02,La Paz,23,Environmental Science,12,9,75.0,169,11.68
+I4210162984,ANCB,02,La Paz,19,Earth and Planetary Sciences,5,4,80.0,74,5.11
+I4210162984,ANCB,02,La Paz,11,Agricultural and Biological Sciences,5,4,80.0,63,4.38
+I4210162984,ANCB,02,La Paz,27,Medicine,3,2,66.67,42,2.92
+I4210162984,ANCB,02,La Paz,14,"Business, Management and Accounting",3,2,66.67,42,2.92
+I4210162984,ANCB,02,La Paz,31,Physics and Astronomy,2,2,100.0,32,2.19
+I4210127263,UNSXX,05,Potosí,33,Social Sciences,36,33,91.67,181,38.2
+I4210127263,UNSXX,05,Potosí,23,Environmental Science,18,17,94.44,90,19.1
+I4210127263,UNSXX,05,Potosí,11,Agricultural and Biological Sciences,12,11,91.67,58,12.36
+I4210127263,UNSXX,05,Potosí,35,Dentistry,11,10,90.91,53,11.24
+I4210127263,UNSXX,05,Potosí,32,Psychology,6,6,100.0,32,6.74
+I4210127263,UNSXX,05,Potosí,25,Materials Science,5,5,100.0,27,5.62
+I4210127263,UNSXX,05,Potosí,22,Engineering,4,4,100.0,21,4.49
+I4210127263,UNSXX,05,Potosí,17,Computer Science,2,2,100.0,11,2.25
+I4387152755,INIAF,02,La Paz,11,Agricultural and Biological Sciences,78,69,88.46,833,88.3
+I4387152755,INIAF,02,La Paz,13,"Biochemistry, Genetics and Molecular Biology",9,8,88.89,99,10.53
+I4387152755,INIAF,02,La Paz,23,Environmental Science,1,1,100.0,11,1.17
+I4405259717,FCBC,07,Santa Cruz,23,Environmental Science,44,36,81.82,1497,70.32
+I4405259717,FCBC,07,Santa Cruz,11,Agricultural and Biological Sciences,16,13,81.25,549,25.81
+I4405259717,FCBC,07,Santa Cruz,19,Earth and Planetary Sciences,2,2,100.0,55,2.58
+I4405259717,FCBC,07,Santa Cruz,33,Social Sciences,1,1,100.0,27,1.29
+I4210108761,UTEPSA,07,Santa Cruz,33,Social Sciences,30,29,96.67,44,47.06
+I4210108761,UTEPSA,07,Santa Cruz,32,Psychology,11,10,90.91,17,17.65
+I4210108761,UTEPSA,07,Santa Cruz,14,"Business, Management and Accounting",11,10,90.91,17,17.65
+I4210108761,UTEPSA,07,Santa Cruz,23,Environmental Science,6,6,100.0,8,8.82
+I4210108761,UTEPSA,07,Santa Cruz,20,"Economics, Econometrics and Finance",4,4,100.0,6,5.88
+I4210108761,UTEPSA,07,Santa Cruz,13,"Biochemistry, Genetics and Molecular Biology",2,2,100.0,3,2.94
+I4387152697,Hospital Fray Quebracho,06,Tarija,27,Medicine,38,38,100.0,121,66.28
+I4387152697,Hospital Fray Quebracho,06,Tarija,18,Decision Sciences,3,3,100.0,11,5.81
+I4387152697,Hospital Fray Quebracho,06,Tarija,30,"Pharmacology, Toxicology and Pharmaceutics",3,3,100.0,11,5.81
+I4387152697,Hospital Fray Quebracho,06,Tarija,36,Health Professions,3,3,100.0,11,5.81
+I4387152697,Hospital Fray Quebracho,06,Tarija,33,Social Sciences,3,3,100.0,9,4.65
+I4387152697,Hospital Fray Quebracho,06,Tarija,14,"Business, Management and Accounting",3,3,100.0,9,4.65
+I4387152697,Hospital Fray Quebracho,06,Tarija,24,Immunology and Microbiology,2,2,100.0,6,3.49
+I4387152697,Hospital Fray Quebracho,06,Tarija,26,Mathematics,2,2,100.0,6,3.49
+I4210146466,Observatorio San Calixto,02,La Paz,19,Earth and Planetary Sciences,42,23,54.76,1759,77.42
+I4210146466,Observatorio San Calixto,02,La Paz,22,Engineering,3,2,66.67,147,6.45
+I4210146466,Observatorio San Calixto,02,La Paz,11,Agricultural and Biological Sciences,3,2,66.67,132,5.81
+I4210146466,Observatorio San Calixto,02,La Paz,17,Computer Science,2,1,50.0,88,3.87
+I4210146466,Observatorio San Calixto,02,La Paz,23,Environmental Science,1,1,100.0,59,2.58
+I4210146466,Observatorio San Calixto,02,La Paz,33,Social Sciences,1,1,100.0,59,2.58
+I4210146466,Observatorio San Calixto,02,La Paz,31,Physics and Astronomy,1,1,100.0,29,1.29
+I4210126835,UEB,07,Santa Cruz,20,"Economics, Econometrics and Finance",9,8,88.89,8,16.67
+I4210126835,UEB,07,Santa Cruz,33,Social Sciences,9,8,88.89,8,16.67
+I4210126835,UEB,07,Santa Cruz,27,Medicine,8,8,100.0,7,14.29
+I4210126835,UEB,07,Santa Cruz,22,Engineering,5,5,100.0,4,9.52
+I4210126835,UEB,07,Santa Cruz,12,Arts and Humanities,4,4,100.0,3,7.14
+I4210126835,UEB,07,Santa Cruz,14,"Business, Management and Accounting",4,4,100.0,3,7.14
+I4210126835,UEB,07,Santa Cruz,11,Agricultural and Biological Sciences,4,4,100.0,3,7.14
+I4210126835,UEB,07,Santa Cruz,29,Nursing,3,3,100.0,2,4.76
+I4210126835,UEB,07,Santa Cruz,32,Psychology,3,3,100.0,2,4.76
+I4210126835,UEB,07,Santa Cruz,17,Computer Science,1,1,100.0,1,2.38
+I4210126835,UEB,07,Santa Cruz,15,Chemical Engineering,1,1,100.0,1,2.38
+I4210126835,UEB,07,Santa Cruz,35,Dentistry,1,1,100.0,1,2.38
+I4405266327,INESAD,02,La Paz,20,"Economics, Econometrics and Finance",21,19,90.48,266,41.18
+I4405266327,INESAD,02,La Paz,33,Social Sciences,10,9,90.0,129,20.0
+I4405266327,INESAD,02,La Paz,11,Agricultural and Biological Sciences,7,6,85.71,91,14.12
+I4405266327,INESAD,02,La Paz,23,Environmental Science,6,6,100.0,69,10.59
+I4405266327,INESAD,02,La Paz,27,Medicine,4,4,100.0,46,7.06
+I4405266327,INESAD,02,La Paz,32,Psychology,2,2,100.0,30,4.71
+I4405266327,INESAD,02,La Paz,29,Nursing,1,1,100.0,15,2.35
+I4210105456,Fundación TIERRA,02,La Paz,33,Social Sciences,27,20,74.07,297,54.17
+I4210105456,Fundación TIERRA,02,La Paz,11,Agricultural and Biological Sciences,5,4,80.0,61,11.11
+I4210105456,Fundación TIERRA,02,La Paz,22,Engineering,4,3,75.0,46,8.33
+I4210105456,Fundación TIERRA,02,La Paz,23,Environmental Science,3,2,66.67,38,6.94
+I4210105456,Fundación TIERRA,02,La Paz,21,Energy,3,2,66.67,38,6.94
+I4210105456,Fundación TIERRA,02,La Paz,19,Earth and Planetary Sciences,3,2,66.67,30,5.56
+I4210105456,Fundación TIERRA,02,La Paz,12,Arts and Humanities,3,2,66.67,30,5.56
+I4210105456,Fundación TIERRA,02,La Paz,27,Medicine,1,1,100.0,8,1.39
+I4210166115,MUSEF,02,La Paz,12,Arts and Humanities,27,24,88.89,161,63.54
+I4210166115,MUSEF,02,La Paz,33,Social Sciences,14,12,85.71,82,32.29
+I4210166115,MUSEF,02,La Paz,19,Earth and Planetary Sciences,1,1,100.0,5,2.08
+I4210166115,MUSEF,02,La Paz,27,Medicine,1,1,100.0,3,1.04
+I4210166115,MUSEF,02,La Paz,20,"Economics, Econometrics and Finance",1,1,100.0,3,1.04
+I4210124358,Universidad Nur,07,Santa Cruz,33,Social Sciences,25,20,80.0,371,59.38
+I4210124358,Universidad Nur,07,Santa Cruz,23,Environmental Science,9,7,77.78,137,21.88
+I4210124358,Universidad Nur,07,Santa Cruz,12,Arts and Humanities,3,2,66.67,49,7.81
+I4210124358,Universidad Nur,07,Santa Cruz,11,Agricultural and Biological Sciences,3,2,66.67,39,6.25
+I4210124358,Universidad Nur,07,Santa Cruz,31,Physics and Astronomy,1,1,100.0,10,1.56
+I4210124358,Universidad Nur,07,Santa Cruz,14,"Business, Management and Accounting",1,1,100.0,10,1.56
+I4210124358,Universidad Nur,07,Santa Cruz,18,Decision Sciences,1,1,100.0,10,1.56
+I3132034505,UNSLP,02,La Paz,27,Medicine,18,16,88.89,119,45.65
+I3132034505,UNSLP,02,La Paz,12,Arts and Humanities,14,12,85.71,90,34.78
+I3132034505,UNSLP,02,La Paz,20,"Economics, Econometrics and Finance",5,4,80.0,34,13.04
+I3132034505,UNSLP,02,La Paz,28,Neuroscience,1,1,100.0,6,2.17
+I3132034505,UNSLP,02,La Paz,18,Decision Sciences,1,1,100.0,6,2.17
+I3132034505,UNSLP,02,La Paz,13,"Biochemistry, Genetics and Molecular Biology",1,1,100.0,6,2.17
+I4210154090,SENAMHI,02,La Paz,23,Environmental Science,15,12,80.0,1598,66.18
+I4210154090,SENAMHI,02,La Paz,19,Earth and Planetary Sciences,6,5,83.33,604,25.0
+I4210154090,SENAMHI,02,La Paz,33,Social Sciences,1,1,100.0,106,4.41
+I4210154090,SENAMHI,02,La Paz,11,Agricultural and Biological Sciences,1,1,100.0,71,2.94
+I4210154090,SENAMHI,02,La Paz,22,Engineering,1,1,100.0,36,1.47
+I4405260363,FAUTAPO,06,Tarija,11,Agricultural and Biological Sciences,3,2,66.67,24,100.0
