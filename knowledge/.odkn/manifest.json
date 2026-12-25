@@ -1,7 +1,19 @@
 {
   "schema_version": "0.3",
-  "generated_at": "2026-12-25T00:11:56Z",
+  "generated_at": "2026-12-25T01:48:45Z",
   "concepts": [
+    {
+      "concept_id": "classifications/bibliographic-sources",
+      "access": {
+        "path": ".odkn/access/classifications/bibliographic-sources.access.json",
+        "sha256": "22863e7787d8d3493f3cf200bbd516f01613d6459f48b1f7b9233dc4c8717cd6"
+      },
+      "policy": {
+        "path": ".odkn/policy/classifications/bibliographic-sources.policy.json",
+        "sha256": "feeed14f5173b352b626069a4d32a9ece06e85b862622a5dda49f838a6dd49e6"
+      },
+      "attestations": []
+    },
     {
       "concept_id": "classifications/bolivia-departments",
       "access": {
@@ -39,6 +51,30 @@
       "attestations": []
     },
     {
+      "concept_id": "classifications/partner-regions",
+      "access": {
+        "path": ".odkn/access/classifications/partner-regions.access.json",
+        "sha256": "eb76484c339a04ede6438d43df5816ea6a7ad5928fc4d53af5f21422b973c72a"
+      },
+      "policy": {
+        "path": ".odkn/policy/classifications/partner-regions.policy.json",
+        "sha256": "6c3f2d7412219cdd84aac037b058e6d507e6977f640d833a200f40e3e78aaffb"
+      },
+      "attestations": []
+    },
+    {
+      "concept_id": "classifications/scientific-fields",
+      "access": {
+        "path": ".odkn/access/classifications/scientific-fields.access.json",
+        "sha256": "6cbd5e1b37defb1ef641d55347303fa2ea40d43ffde7f71f473e4d18b8a36873"
+      },
+      "policy": {
+        "path": ".odkn/policy/classifications/scientific-fields.policy.json",
+        "sha256": "e3e21007887aaee3bd4315aab5373798aeb6ff2d0ef092f22b7f60196d00ef14"
+      },
+      "attestations": []
+    },
+    {
       "concept_id": "classifications/work-type",
       "access": {
         "path": ".odkn/access/classifications/work-type.access.json",
@@ -57,6 +93,18 @@
       "attestations": []
     },
     {
+      "concept_id": "computations/dept-discipline-matrix-bo",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
+      "concept_id": "computations/institution-profile-bo",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
       "concept_id": "computations/institution-ranking-bo",
       "access": null,
       "policy": null,
@@ -64,6 +112,18 @@
     },
     {
       "concept_id": "computations/international-collab-bo",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
+      "concept_id": "computations/source-corroboration-bo",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
+      "concept_id": "computations/works-territorial-coverage-bo",
       "access": null,
       "policy": null,
       "attestations": []
@@ -105,6 +165,30 @@
       "attestations": []
     },
     {
+      "concept_id": "crosswalks/ciencia-disciplinas-a-openalex",
+      "access": {
+        "path": ".odkn/access/crosswalks/ciencia-disciplinas-a-openalex.access.json",
+        "sha256": "1cef97e6205ad5a980851980b093c1376339513d22ef663a78691ba68f0bd26d"
+      },
+      "policy": {
+        "path": ".odkn/policy/crosswalks/ciencia-disciplinas-a-openalex.policy.json",
+        "sha256": "a9ab2e08285384c87671e73daf113d4dd95c9b9c80329ab145cde485c542c59f"
+      },
+      "attestations": []
+    },
+    {
+      "concept_id": "crosswalks/ciencia-instituciones-a-ror",
+      "access": {
+        "path": ".odkn/access/crosswalks/ciencia-instituciones-a-ror.access.json",
+        "sha256": "282961c4dd0df5858827858ade54bfcc45f472ee2898699253f549c244fe0b4c"
+      },
+      "policy": {
+        "path": ".odkn/policy/crosswalks/ciencia-instituciones-a-ror.policy.json",
+        "sha256": "d5f1edcf968daf438136a4dcbb272749826d31ebfb05c1f25f8b921dcb03468e"
+      },
+      "attestations": []
+    },
+    {
       "concept_id": "datasets/bolivia-annual",
       "access": {
         "path": ".odkn/access/datasets/bolivia-annual.access.json",
@@ -125,6 +209,54 @@
       "policy": {
         "path": ".odkn/policy/datasets/bolivia-collaborations.policy.json",
         "sha256": "e287172b17dc7f0d8599bf2fa746c13a6e2a9157903e219591810c0be1030199"
+      },
+      "attestations": []
+    },
+    {
+      "concept_id": "datasets/bolivia-dept-disciplines",
+      "access": {
+        "path": ".odkn/access/datasets/bolivia-dept-disciplines.access.json",
+        "sha256": "7c1d7a2d10c0ea979fe62e414e524f9af66df04f905d9c4c8b0d0dc22fd42c1a"
+      },
+      "policy": {
+        "path": ".odkn/policy/datasets/bolivia-dept-disciplines.policy.json",
+        "sha256": "0791c839032638ac39d7de18a8ac8f2a603d34d5a8de2b918153bee43700bf85"
+      },
+      "attestations": []
+    },
+    {
+      "concept_id": "datasets/bolivia-inst-collaborations",
+      "access": {
+        "path": ".odkn/access/datasets/bolivia-inst-collaborations.access.json",
+        "sha256": "48e63c7258500b80a28116f873297a36258d78b79a10c44720b0c0b0efcb9f96"
+      },
+      "policy": {
+        "path": ".odkn/policy/datasets/bolivia-inst-collaborations.policy.json",
+        "sha256": "996a4b87c55ac48cc92772d8f725abef8b3f04f0c62a4cc08789607ade06339e"
+      },
+      "attestations": []
+    },
+    {
+      "concept_id": "datasets/bolivia-inst-disciplines",
+      "access": {
+        "path": ".odkn/access/datasets/bolivia-inst-disciplines.access.json",
+        "sha256": "d06f23b0b6bb13b8c52d69d20db99f9bf352964dbaf5c725d73b9653e628041a"
+      },
+      "policy": {
+        "path": ".odkn/policy/datasets/bolivia-inst-disciplines.policy.json",
+        "sha256": "3d800706654566ca9ea8ea4b3f562215dbbf602061da18fd4722f5af917618e5"
+      },
+      "attestations": []
+    },
+    {
+      "concept_id": "datasets/bolivia-institution-audit",
+      "access": {
+        "path": ".odkn/access/datasets/bolivia-institution-audit.access.json",
+        "sha256": "70434017d6ba36451fbac38d368005e15361708e4c661e25fca6c36057aa8b0a"
+      },
+      "policy": {
+        "path": ".odkn/policy/datasets/bolivia-institution-audit.policy.json",
+        "sha256": "67c9c433495a698f4426b8c16ea8ca9497d2278f9fa1fb0707c3c9a1e3a9319f"
       },
       "attestations": []
     },
@@ -153,6 +285,18 @@
       "attestations": []
     },
     {
+      "concept_id": "datasets/bolivia-source-coverage",
+      "access": {
+        "path": ".odkn/access/datasets/bolivia-source-coverage.access.json",
+        "sha256": "29396a32aedfbeabce49195ec0ac8b8daffb266b3b5571dbf129bde5ea058a58"
+      },
+      "policy": {
+        "path": ".odkn/policy/datasets/bolivia-source-coverage.policy.json",
+        "sha256": "9330a764408037076958169a81659ec0e13aff15104a8f770f0d0273dff53ded"
+      },
+      "attestations": []
+    },
+    {
       "concept_id": "datasets/bolivia-topics",
       "access": {
         "path": ".odkn/access/datasets/bolivia-topics.access.json",
@@ -171,13 +315,37 @@
       "attestations": []
     },
     {
+      "concept_id": "rules/afiliacion-institucional-no-mapeada",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
+      "concept_id": "rules/clasificacion-disciplinar-abierta",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
       "concept_id": "rules/cobertura-territorial-nacional",
       "access": null,
       "policy": null,
       "attestations": []
     },
     {
+      "concept_id": "rules/corroboracion-multifuente",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
       "concept_id": "rules/cuarentena-homonimo-unandes",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
+      "concept_id": "rules/cuarentena-homonimos-institucionales",
       "access": null,
       "policy": null,
       "attestations": []
@@ -291,7 +459,25 @@
       "attestations": []
     },
     {
+      "concept_id": "variables/bibliographic-source",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
       "concept_id": "variables/cited-by-count",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
+      "concept_id": "variables/codigo-ine-dep",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
+      "concept_id": "variables/corroboration-count",
       "access": null,
       "policy": null,
       "attestations": []
@@ -328,6 +514,24 @@
     },
     {
       "concept_id": "variables/oa-status",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
+      "concept_id": "variables/rca-specialization",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
+      "concept_id": "variables/ror-id",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
+      "concept_id": "variables/scientific-field",
       "access": null,
       "policy": null,
       "attestations": []

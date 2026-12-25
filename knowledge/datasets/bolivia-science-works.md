@@ -1,23 +1,25 @@
 ---
 type: Dataset
-title: Corpus de publicaciones científicas de Bolivia (2000–2026)
-description: Registro bibliográfico de 168 publicaciones científicas verificadas con afiliación boliviana
-  armonizadas entre OpenAlex y arXiv, tras cuarentena de 12 homónimos de UNANDES.
+title: Corpus de publicaciones científicas de Bolivia (1996–2026)
+description: Registro bibliográfico enriquecido (38 columnas) de 505 publicaciones científicas bolivianas
+  verificadas con 67.33% de corroboración multifuente (340/505), 341 obras con atribución departamental
+  9/9 y 164 en cobertura nacional explícita 1:0.
 resource: /datasets/bolivia-science-works/bolivia_works.csv
 tags:
 - bolivia
 - publications
 - open-access
 - bibliography
+- multisource
 - TLP:CLEAR
 status: stable
 generated:
   by: process:bolivia-science-harvester
-  at: '2026-11-29T17:28:29Z'
+  at: '2026-12-25T01:37:20Z'
 sources:
 - id: dp-bolivia-science-works
   resource: /datasets/bolivia-science-works/datapackage.yaml
-  title: Data Package Frictionless de Corpus de publicaciones científicas de Bolivia (2000–2026)
+  title: Data Package Frictionless de Corpus de publicaciones científicas de Bolivia (1996–2026)
 x-odkn:
   labels:
     pref_label:
@@ -25,8 +27,8 @@ x-odkn:
       en: Bolivia scholarly publications corpus
   coverage:
     temporal:
-      start: '2000-11-13'
-      end: '2026-12-01'
+      start: '1996-01-01'
+      end: '2026-12-23'
       accrual_periodicity: P1W
     spatial_bbox:
     - -69.64
@@ -36,33 +38,45 @@ x-odkn:
   metadata:
   - standard: datapackage/2.0
     path: /datasets/bolivia-science-works/datapackage.yaml
-    sha256: 3d259339323166c54924614dfd8edcfbf9fd77884685dd55cd93625212cf95fb
+    sha256: e124bf1fbd5de6bd7f1eed08344e6f326800e5ae07d10adb547dd37c8a266e76
     license: CC-BY-4.0
     publisher:
       name: Ciencia Abierta Bolivia
   contracts:
   - standard: tableschema/datapackage
     path: /datasets/bolivia-science-works/datapackage.yaml
-    sha256: 3d259339323166c54924614dfd8edcfbf9fd77884685dd55cd93625212cf95fb
+    sha256: e124bf1fbd5de6bd7f1eed08344e6f326800e5ae07d10adb547dd37c8a266e76
     format: yaml
   distributions:
   - path: /datasets/bolivia-science-works/bolivia_works.csv
-    sha256: c5ac00e4895145cefde1e816e8bc830f9d50e82159280bfbf57eba2112758e14
+    sha256: df051e1c8a63d3ed8bcf284533e46f7579b00dc950627427701ef95877bba595
     media_type: text/csv
     format: csv
-    byte_size: 184165
+    byte_size: 725498
   - path: /datasets/bolivia-science-works/bolivia_works.parquet
-    sha256: 7365ba5ee1964d0a41aec59fe31aca92d81fe553629bfb889b8f666cecaad4c2
+    sha256: 3cb5b74879096c05d11d42003f8af7f37fd4d27fb27715c87f0efcb333ec0d36
     media_type: application/vnd.apache.parquet
     format: parquet
-    byte_size: 117068
+    byte_size: 384121
   lineage:
   - relation: prov:wasGeneratedBy
-    ref: https://github.com/andres-chirinos/ciencia/blob/main/scripts/harvest_bolivia.py
+    ref: https://github.com/andres-chirinos/ciencia/blob/main/scripts/enrich_multisource_bolivia.py
     engine: python
-    job: harvest_bolivia
+    job: enrich_multisource_bolivia
   - relation: prov:wasDerivedFrom
     path: /services/openalex.md
+  - relation: prov:wasDerivedFrom
+    path: /services/crossref.md
+  - relation: prov:wasDerivedFrom
+    path: /services/europepmc.md
+  - relation: prov:wasDerivedFrom
+    path: /services/scielo.md
+  - relation: prov:wasDerivedFrom
+    path: /services/arxiv.md
+  - relation: prov:wasDerivedFrom
+    path: /services/semantic-scholar.md
+  - relation: prov:wasDerivedFrom
+    path: /services/orcid.md
   relations:
   - predicate: dct:spatial
     path: /concepts/bolivia.md
@@ -73,15 +87,19 @@ x-odkn:
   - predicate: skos:related
     path: /rules/cobertura-territorial-nacional.md
   - predicate: skos:related
-    path: /rules/cuarentena-homonimo-unandes.md
+    path: /rules/cuarentena-homonimos-institucionales.md
+  - predicate: skos:related
+    path: /rules/corroboracion-multifuente.md
   - predicate: skos:related
     path: /rules/deduplicacion-federada.md
   - predicate: skos:relatedMatch
     ref: wd:Q591041
 ---
 
-# Corpus de publicaciones científicas de Bolivia (2000–2026)
+# Corpus de publicaciones científicas de Bolivia (1996–2026)
 
-Base curada de 168 publicaciones verificadas con afiliación boliviana documentadas mediante contrato Frictionless[^dp-bolivia-science-works] (12 registros homónimos de Universidad de los Andes Colombia/Venezuela/Chile fueron aislados conforme a la [regla de cuarentena UNANDES](../rules/cuarentena-homonimo-unandes.md)). Los valores de `department` registran el literal nacional `"Bolivia"` y se vinculan con `1:0` explícito mediante la [regla de cobertura territorial](../rules/cobertura-territorial-nacional.md).
+Base curada de 505 publicaciones verificadas (38 columnas) documentada mediante contrato Frictionless[^dp-bolivia-science-works], integrando OpenAlex, Crossref, Europe PMC, SciELO Bolivia (86 artículos diamante), arXiv (51 preimpresiones limpias), Semantic Scholar y ORCID (**340/505 = 67.33%** corroboradas en múltiples fuentes).
 
-- Variables asociadas: [`oa_status`](../variables/oa-status.md), [`work_type`](../variables/work-type.md), [`cited_by_count`](../variables/cited-by-count.md)
+- **Cobertura territorial**: 341 publicaciones atribuidas a los 9 departamentos INE-DPA (`01`–`09`) y 164 registros con etiqueta nacional `"Bolivia"` tratados explícitamente como `1:0` según [cobertura-territorial-nacional](../rules/cobertura-territorial-nacional.md).
+- **Cuarentena auditable**: 16 obras homónimas institucionales y 8 falsos positivos de arXiv aislados conforme a [cuarentena-homonimos-institucionales](../rules/cuarentena-homonimos-institucionales.md).
+- **Variables asociadas**: [`oa_status`](../variables/oa-status.md), [`work_type`](../variables/work-type.md), [`cited_by_count`](../variables/cited-by-count.md), [`corroboration_count`](../variables/corroboration-count.md), [`codigo_ine_dep`](../variables/codigo-ine-dep.md), [`scientific_field`](../variables/scientific-field.md).

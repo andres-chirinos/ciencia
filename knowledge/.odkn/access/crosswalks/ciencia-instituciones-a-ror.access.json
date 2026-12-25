@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "crosswalks/ciencia-instituciones-a-ror",
+  "resources": [
+    {
+      "id": "ciencia-instituciones-a-ror-csv",
+      "access_kind": "tabular-descriptor",
+      "distribution_ref": "crosswalks/ciencia-instituciones-a-ror/ciencia_instituciones_a_ror.csv",
+      "contract_ref": "crosswalks/ciencia-instituciones-a-ror/datapackage.yaml",
+      "connector_id": "duckdb-tabular",
+      "max_bytes_hint": 1048576
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "datasets/bolivia-institution-audit",
+  "resources": [
+    {
+      "id": "bolivia-institution-audit-csv",
+      "access_kind": "tabular-descriptor",
+      "distribution_ref": "datasets/bolivia-institution-audit/bolivia_institution_audit.csv",
+      "contract_ref": "datasets/bolivia-institution-audit/datapackage.yaml",
+      "connector_id": "duckdb-tabular",
+      "max_bytes_hint": 52428800
+    }
+  ]
+}

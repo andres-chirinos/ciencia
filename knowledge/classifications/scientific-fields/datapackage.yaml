@@ -1,0 +1,71 @@
+name: scientific-fields
+title: Clasificación de campos científicos (OpenAlex 11–36)
+description: Vocabulario controlado de los 26 campos disciplinares amplios de OpenAlex (códigos 11 a 36)
+  con etiquetas bilingües español/inglés, gran dominio y URI de referencia.
+version: 2.0.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: scientific_fields_csv
+  path: scientific_fields.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: code
+      type: string
+      title: Código numérico de campo OpenAlex (11-36)
+      constraints:
+        required: true
+        unique: true
+    - name: label_es
+      type: string
+      title: Etiqueta disciplinar en español
+    - name: label_en
+      type: string
+      title: Etiqueta disciplinar en inglés
+    - name: domain_es
+      type: string
+      title: Gran dominio científico en español
+    - name: openalex_ref
+      type: string
+      title: URI canónico del campo en OpenAlex
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia
+- name: scientific_fields_parquet
+  path: scientific_fields.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: code
+      type: string
+      title: Código numérico de campo OpenAlex (11-36)
+      constraints:
+        required: true
+        unique: true
+    - name: label_es
+      type: string
+      title: Etiqueta disciplinar en español
+    - name: label_en
+      type: string
+      title: Etiqueta disciplinar en inglés
+    - name: domain_es
+      type: string
+      title: Gran dominio científico en español
+    - name: openalex_ref
+      type: string
+      title: URI canónico del campo en OpenAlex
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia

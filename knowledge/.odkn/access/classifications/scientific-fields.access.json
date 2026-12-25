@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "classifications/scientific-fields",
+  "resources": [
+    {
+      "id": "scientific-fields-csv",
+      "access_kind": "tabular-descriptor",
+      "distribution_ref": "classifications/scientific-fields/scientific_fields.csv",
+      "contract_ref": "classifications/scientific-fields/datapackage.yaml",
+      "connector_id": "duckdb-tabular",
+      "max_bytes_hint": 1048576
+    }
+  ]
+}

@@ -11,8 +11,8 @@ tags:
 - TLP:CLEAR
 status: draft
 generated:
-  by: antigravity/ciencia-odkn-builder-0.2
-  at: '2026-12-24T23:30:00Z'
+  by: antigravity/ciencia-odkn-builder-0.3
+  at: '2026-12-25T01:45:00Z'
 sources:
 - id: dp-institution-type
   resource: /classifications/institution-type/datapackage.yaml
@@ -25,14 +25,14 @@ x-odkn:
   metadata:
   - standard: datapackage/2.0
     path: /classifications/institution-type/datapackage.yaml
-    sha256: f1bf609965e610f36f9b36cb2bfa46a233599576114f04cd419546e189155091
+    sha256: 4b68c8ca7a53c2f21519d41ae274de84dfe20685d5b6dc4de89ac0affcf8c7f8
     license: CC-BY-4.0
     publisher:
       name: Ciencia Abierta Bolivia
   contracts:
   - standard: tableschema/datapackage
     path: /classifications/institution-type/datapackage.yaml
-    sha256: f1bf609965e610f36f9b36cb2bfa46a233599576114f04cd419546e189155091
+    sha256: 4b68c8ca7a53c2f21519d41ae274de84dfe20685d5b6dc4de89ac0affcf8c7f8
     format: yaml
   distributions:
   - path: /classifications/institution-type/institution_type.csv

@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-25T01:48:18Z",
+  "concept_id": "datasets/bolivia-source-coverage",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 892,
+        "profiled_at": "2026-12-25T01:48:18Z",
+        "row_count": 7
+      },
+      "target_ref": "datasets/bolivia-source-coverage/bolivia_source_coverage.csv",
+      "target_sha256": "acc53a6ea60634c43eb7fd97defecebcab4a17ddc185d5e25a1178555259e6b8"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

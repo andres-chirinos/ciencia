@@ -1,15 +1,15 @@
 {
-  "checked_at": "2026-12-25T00:11:55Z",
+  "checked_at": "2026-12-25T01:48:18Z",
   "concept_id": "datasets/bolivia-collaborations",
   "distributions": [
     {
       "observed_profile": {
-        "byte_size": 1904,
-        "profiled_at": "2026-12-25T00:11:55Z",
-        "row_count": 20
+        "byte_size": 2344,
+        "profiled_at": "2026-12-25T01:48:18Z",
+        "row_count": 25
       },
       "target_ref": "datasets/bolivia-collaborations/bolivia_collaborations.csv",
-      "target_sha256": "803c61fa2a89d6971f3e468244afa3dbd17aea8def9cf5cc08ca13f065420c7e"
+      "target_sha256": "a0cb551bd87b2a18eef62fa0af3a81d763ca6621f9a5a425975ceb03e9ff95f9"
     }
   ],
   "evidence_class": "observed_attestation",

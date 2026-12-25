@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-25T01:48:18Z",
+  "concept_id": "classifications/scientific-fields",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 2866,
+        "observed_temporal": {
+          "end": "2010-01-01",
+          "start": "2010-01-01"
+        },
+        "profiled_at": "2026-12-25T01:48:18Z",
+        "row_count": 26
+      },
+      "target_ref": "classifications/scientific-fields/scientific_fields.csv",
+      "target_sha256": "983aec4113ee1c5c63e9162792e6cdf463b7457d4ac2aa48803013e6fc628d28"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

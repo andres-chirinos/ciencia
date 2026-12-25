@@ -1,8 +1,8 @@
 ---
 type: Dataset
 title: Serie anual de producción científica de Bolivia (2010–2026)
-description: Serie temporal anual con totales de publicaciones, acceso abierto, citas, colaboración internacional
-  e instituciones activas en Bolivia.
+description: Serie temporal anual homonym-free con 19,975 publicaciones verificadas (2010–2026), 80.42%
+  de acceso abierto, 360,141 citas y 48.54% de colaboración internacional.
 resource: /datasets/bolivia-annual/bolivia_annual.csv
 tags:
 - bolivia
@@ -13,7 +13,7 @@ tags:
 status: stable
 generated:
   by: process:bolivia-science-harvester
-  at: '2026-11-29T17:28:29Z'
+  at: '2026-12-25T01:37:20Z'
 sources:
 - id: dp-bolivia-annual
   resource: /datasets/bolivia-annual/datapackage.yaml
@@ -36,31 +36,31 @@ x-odkn:
   metadata:
   - standard: datapackage/2.0
     path: /datasets/bolivia-annual/datapackage.yaml
-    sha256: 5c3e0cad663a5abacd54421f4ee7e7d6e7817bcc2340932f6c2f73816ddf6ce4
+    sha256: 79c9a6eaae492f26791db2414ce37b94ed0d3eee8f8108fc794f9957b5b44e8a
     license: CC-BY-4.0
     publisher:
       name: Ciencia Abierta Bolivia
   contracts:
   - standard: tableschema/datapackage
     path: /datasets/bolivia-annual/datapackage.yaml
-    sha256: 5c3e0cad663a5abacd54421f4ee7e7d6e7817bcc2340932f6c2f73816ddf6ce4
+    sha256: 79c9a6eaae492f26791db2414ce37b94ed0d3eee8f8108fc794f9957b5b44e8a
     format: yaml
   distributions:
   - path: /datasets/bolivia-annual/bolivia_annual.csv
-    sha256: 35070cd7a51ce388c915137953483fdc23f4ba6f8a253415713bf8bdea8704d2
+    sha256: 69e9d5d4d2c8f66a64cae3336e50189341d03297f4250b6d609023ee3c80fd7b
     media_type: text/csv
     format: csv
-    byte_size: 952
+    byte_size: 956
   - path: /datasets/bolivia-annual/bolivia_annual.parquet
-    sha256: 47c8f63cb4778019c4a75bec2f1016ae9681a6cbe09e769c50c1a791033b76d8
+    sha256: 0934fad760c2f91709ad040caeff1d79c2bc2e82999b4d51af7cfa949eca9d7a
     media_type: application/vnd.apache.parquet
     format: parquet
-    byte_size: 7413
+    byte_size: 7691
   lineage:
   - relation: prov:wasGeneratedBy
-    ref: https://github.com/andres-chirinos/ciencia/blob/main/scripts/harvest_bolivia.py
+    ref: https://github.com/andres-chirinos/ciencia/blob/main/scripts/build_processed_data.py
     engine: python
-    job: harvest_bolivia
+    job: build_processed_data
   - relation: prov:wasDerivedFrom
     path: /services/openalex.md
   relations:
@@ -76,6 +76,6 @@ x-odkn:
 
 # Serie anual de producción científica de Bolivia (2010–2026)
 
-Serie agregada anual del sistema científico boliviano entre 2010 y 2026, respaldada por su contrato Frictionless[^dp-bolivia-annual]. Sirve de fuente directa para el cómputo atestiguado de [producción anual](../computations/annual-production-bo.md) y los [indicadores clave](../metrics/bolivia-science-kpis.md).
+Serie agregada anual del sistema científico boliviano entre 2010 y 2026 (17 filas; 19,975 obras limpias, 80.42% en acceso abierto, 48.54% de colaboración internacional y 360,141 citas acumuladas), respaldada por su contrato Frictionless[^dp-bolivia-annual]. Sirve de fuente directa para el cómputo atestiguado de [producción anual](../computations/annual-production-bo.md) y los [indicadores clave](../metrics/bolivia-science-kpis.md).
 
 - Variables asociadas: [`oa_rate`](../variables/oa-rate.md), [`intl_collab_rate`](../variables/intl-collab-rate.md)

@@ -1,0 +1,109 @@
+name: bolivia-inst-collaborations
+title: Colaboración internacional por institución científica de Bolivia
+description: Matriz institución por país socio con 555 vínculos verificados, armonizada con códigos departamentales
+  INE-DPA y regiones partner-regions.
+version: 2.0.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: bolivia_inst_collaborations_csv
+  path: bolivia_inst_collaborations.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: institution_id
+      type: string
+      description: Identificador OpenAlex de la institución (FK bolivia_institutions)
+      constraints:
+        required: true
+    - name: short_name
+      type: string
+      description: Sigla o nombre corto institucional
+    - name: codigo_ine_dep
+      type: string
+      description: Código oficial INE-DPA del departamento (01-09)
+    - name: department
+      type: string
+      description: Departamento sede de la institución
+    - name: country_code
+      type: string
+      description: Código ISO-2 del país socio
+      constraints:
+        required: true
+    - name: country_name
+      type: string
+      description: Nombre del país socio en español
+    - name: region_code
+      type: string
+      description: Código macro-regional (FK partner-regions)
+    - name: region
+      type: string
+      description: Nombre de la región en español
+    - name: shared_works_count
+      type: integer
+      description: Publicaciones coautoradas entre la institución y el país socio
+    - name: oa_shared_works_count
+      type: integer
+      description: Publicaciones compartidas en acceso abierto
+    - name: oa_rate
+      type: number
+      description: Tasa de acceso abierto de la colaboración institucional (%)
+    - name: cited_by_count
+      type: integer
+      description: Citas acumuladas en publicaciones compartidas
+    - name: inst_collab_share_pct
+      type: number
+      description: Participación del país socio en las colaboraciones de la institución (%)
+- name: bolivia_inst_collaborations_parquet
+  path: bolivia_inst_collaborations.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: institution_id
+      type: string
+      description: Identificador OpenAlex de la institución (FK bolivia_institutions)
+      constraints:
+        required: true
+    - name: short_name
+      type: string
+      description: Sigla o nombre corto institucional
+    - name: codigo_ine_dep
+      type: string
+      description: Código oficial INE-DPA del departamento (01-09)
+    - name: department
+      type: string
+      description: Departamento sede de la institución
+    - name: country_code
+      type: string
+      description: Código ISO-2 del país socio
+      constraints:
+        required: true
+    - name: country_name
+      type: string
+      description: Nombre del país socio en español
+    - name: region_code
+      type: string
+      description: Código macro-regional (FK partner-regions)
+    - name: region
+      type: string
+      description: Nombre de la región en español
+    - name: shared_works_count
+      type: integer
+      description: Publicaciones coautoradas entre la institución y el país socio
+    - name: oa_shared_works_count
+      type: integer
+      description: Publicaciones compartidas en acceso abierto
+    - name: oa_rate
+      type: number
+      description: Tasa de acceso abierto de la colaboración institucional (%)
+    - name: cited_by_count
+      type: integer
+      description: Citas acumuladas en publicaciones compartidas
+    - name: inst_collab_share_pct
+      type: number
+      description: Participación del país socio en las colaboraciones de la institución (%)

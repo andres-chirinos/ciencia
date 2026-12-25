@@ -29,6 +29,8 @@ x-odkn:
   relations:
   - predicate: skos:related
     path: /concepts/scientific-publication.md
+  - predicate: skos:related
+    path: /classifications/bibliographic-sources.md
   - predicate: skos:exactMatch
     ref: wd:Q51044
 ---
@@ -38,3 +40,4 @@ x-odkn:
 Conector hacia el registro público de investigadores e identificadores persistentes ORCID. La especificación de contrato OpenAPI 3.1 reside en `./orcid/openapi.yaml` y su documentación de referencia está registrada en `ORCID Public API Documentation`[^orcid-docs].
 
 - Concepto relacionado: [Publicación Científica](../concepts/scientific-publication.md)
+- Clasificación de fuentes: [Fuentes bibliográficas](../classifications/bibliographic-sources.md)

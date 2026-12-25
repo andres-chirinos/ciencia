@@ -29,6 +29,8 @@ x-odkn:
   relations:
   - predicate: skos:related
     path: /concepts/scientific-publication.md
+  - predicate: skos:related
+    path: /classifications/bibliographic-sources.md
   - predicate: skos:exactMatch
     ref: wd:Q5412157
 ---
@@ -38,3 +40,4 @@ x-odkn:
 Conector hacia la base abierta de literatura biomédica y ciencias de la vida Europe PMC. La especificación de contrato OpenAPI 3.1 reside en `./europepmc/openapi.yaml` y su documentación de referencia está registrada en `Europe PMC RESTful Web Service`[^europepmc-docs].
 
 - Concepto relacionado: [Publicación Científica](../concepts/scientific-publication.md)
+- Clasificación de fuentes: [Fuentes bibliográficas](../classifications/bibliographic-sources.md)

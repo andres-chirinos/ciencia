@@ -28,12 +28,16 @@ x-odkn:
     path: /classifications/work-type.md
   - predicate: skos:related
     path: /datasets/bolivia-science-works.md
+  - predicate: skos:related
+    path: /rules/corroboracion-multifuente.md
 ---
 
 # Publicación Científica
 
-Unidad bibliográfica básica del corpus nacional, armonizada entre fuentes abiertas (OpenAlex, arXiv, Crossref, Europe PMC, SciELO y Semantic Scholar) siguiendo la regla de deduplicación federada.
+Unidad bibliográfica básica del corpus nacional, armonizada y corroborada entre fuentes abiertas (OpenAlex, Crossref, Europe PMC, SciELO Bolivia, arXiv, Semantic Scholar y ORCID) siguiendo las reglas de deduplicación federada y corroboración multifuente.
 
 - [Dataset de publicaciones](../datasets/bolivia-science-works.md)
+- [Cobertura por fuente](../datasets/bolivia-source-coverage.md)
 - [Clasificación de tipos de obra](../classifications/work-type.md)
 - [Regla de deduplicación](../rules/deduplicacion-federada.md)
+- [Regla de corroboración multifuente](../rules/corroboracion-multifuente.md)

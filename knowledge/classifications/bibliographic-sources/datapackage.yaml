@@ -1,0 +1,77 @@
+name: bibliographic-sources
+title: Clasificación de fuentes bibliográficas federadas
+description: Vocabulario controlado de las 7 fuentes bibliográficas y registros integrados (OpenAlex,
+  Crossref, Europe PMC, SciELO Bolivia, arXiv, Semantic Scholar y ORCID) vinculados a sus servicios OpenAPI.
+version: 2.0.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: bibliographic_sources_csv
+  path: bibliographic_sources.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: code
+      type: string
+      title: Código canónico de la fuente
+      constraints:
+        required: true
+        unique: true
+    - name: label_es
+      type: string
+      title: Nombre en español
+    - name: label_en
+      type: string
+      title: Nombre en inglés
+    - name: source_role
+      type: string
+      title: Rol funcional de la fuente
+    - name: service_path
+      type: string
+      title: Ruta interna al servicio OpenAPI
+    - name: homepage_ref
+      type: string
+      title: URL oficial de la fuente
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia
+- name: bibliographic_sources_parquet
+  path: bibliographic_sources.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: code
+      type: string
+      title: Código canónico de la fuente
+      constraints:
+        required: true
+        unique: true
+    - name: label_es
+      type: string
+      title: Nombre en español
+    - name: label_en
+      type: string
+      title: Nombre en inglés
+    - name: source_role
+      type: string
+      title: Rol funcional de la fuente
+    - name: service_path
+      type: string
+      title: Ruta interna al servicio OpenAPI
+    - name: homepage_ref
+      type: string
+      title: URL oficial de la fuente
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia

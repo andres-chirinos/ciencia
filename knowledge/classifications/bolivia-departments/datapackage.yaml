@@ -2,7 +2,7 @@ name: bolivia-departments
 title: Clasificación de departamentos de Bolivia (INE-DPA 01–09)
 description: Vocabulario controlado de los 9 departamentos oficiales del Estado Plurinacional de Bolivia
   alineado a los códigos INE-DPA 01–09, incluyendo Tarija (06) y Pando (09).
-version: 1.1.0
+version: 2.0.0
 licenses:
 - name: CC-BY-4.0
   title: Creative Commons Attribution 4.0 International

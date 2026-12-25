@@ -28,7 +28,7 @@ attester:
   resource: /attesters/sql_equality.py
 generated:
   by: biblio-okf/0.1.0
-  at: '2026-11-29T17:28:29Z'
+  at: '2026-12-25T01:37:20Z'
 sources:
 - id: bolivia-annual-table
   resource: /datasets/bolivia-annual/bolivia_annual.csv

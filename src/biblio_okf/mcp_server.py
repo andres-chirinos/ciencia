@@ -122,21 +122,36 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
     },
     {
         "name": "bolivia_science_query",
-        "description": "Query the DuckDB-backed Bolivia Science Observatory using structured presets (summary, annual_trends, institutions, collaborations, topics, search_works) or safe read-only SELECT/WITH SQL.",
+        "description": "Query the DuckDB-backed Bolivia Science Observatory using structured presets (summary, annual_trends, institutions, collaborations, topics, search_works, dept_disciplines, inst_disciplines, inst_collaborations, source_coverage, institution_audit) or safe read-only SELECT/WITH SQL.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "preset": {
                     "type": "string",
-                    "enum": ["summary", "annual_trends", "institutions", "collaborations", "topics", "search_works"],
+                    "enum": [
+                        "summary",
+                        "annual_trends",
+                        "institutions",
+                        "collaborations",
+                        "topics",
+                        "search_works",
+                        "dept_disciplines",
+                        "inst_disciplines",
+                        "inst_collaborations",
+                        "source_coverage",
+                        "institution_audit",
+                    ],
                     "description": "Analytical preset to run.",
                 },
                 "sql": {
                     "type": "string",
-                    "description": "Read-only SELECT/WITH SQL over tables: works, institutions, collaborations, topics, annual.",
+                    "description": "Read-only SELECT/WITH SQL over tables: works, institutions, collaborations, topics, annual, dept_disciplines, inst_disciplines, inst_collaborations, source_coverage, institution_audit.",
                 },
                 "query": {"type": "string", "description": "Keyword filter for search_works preset."},
                 "institution": {"type": "string", "description": "Institution filter for search_works preset."},
+                "institution_id": {"type": "string", "description": "OpenAlex institution_id filter for inst_disciplines / inst_collaborations presets."},
+                "codigo_ine_dep": {"type": "string", "description": "INE-DPA department code (01-09) filter for dept_disciplines preset."},
+                "country_code": {"type": "string", "description": "ISO-2 partner country code filter for inst_collaborations preset."},
                 "topic": {"type": "string", "description": "Topic filter for search_works preset."},
                 "year_from": {"type": "integer", "description": "Minimum year filter."},
                 "year_to": {"type": "integer", "description": "Maximum year filter."},
@@ -295,6 +310,13 @@ class BiblioMCPServer:
             "description": "Progressive disclosure root index of the ODKN v0.4 / OKF v0.3 bundle.",
             "mimeType": "text/markdown",
         })
+        if (self.bundle_root / "log.md").is_file():
+            resources.append({
+                "uri": f"{CANONICAL_RESOURCE_PREFIX}log.md",
+                "name": "Bolivia Open Science Bundle Changelog (log.md)",
+                "description": "Chronological newest-first changelog of the ODKN v0.4 / OKF v0.3 knowledge bundle.",
+                "mimeType": "text/markdown",
+            })
 
         section_specs: tuple[tuple[str, str, str], ...] = (
             ("concepts", "ODKN Concept", "OKF v0.3 / ODKN v0.4 SKOS concept definition for"),
@@ -590,9 +612,35 @@ class BiblioMCPServer:
                 limit=limit,
             )
             return _tool_result({"mode": "preset", "preset": "search_works", "rows": rows, "count": len(rows)})
+        if selected == "dept_disciplines":
+            rows = self.analytics.get_dept_disciplines(
+                codigo_ine_dep=str(args.get("codigo_ine_dep") or ""),
+                limit=limit,
+            )
+            return _tool_result({"mode": "preset", "preset": "dept_disciplines", "rows": rows, "count": len(rows)})
+        if selected == "inst_disciplines":
+            rows = self.analytics.get_inst_disciplines(
+                institution_id=str(args.get("institution_id") or ""),
+                limit=limit,
+            )
+            return _tool_result({"mode": "preset", "preset": "inst_disciplines", "rows": rows, "count": len(rows)})
+        if selected == "inst_collaborations":
+            rows = self.analytics.get_inst_collaborations(
+                institution_id=str(args.get("institution_id") or ""),
+                country_code=str(args.get("country_code") or ""),
+                limit=limit,
+            )
+            return _tool_result({"mode": "preset", "preset": "inst_collaborations", "rows": rows, "count": len(rows)})
+        if selected == "source_coverage":
+            rows = self.analytics.get_source_coverage()
+            return _tool_result({"mode": "preset", "preset": "source_coverage", "rows": rows, "count": len(rows)})
+        if selected == "institution_audit":
+            rows = self.analytics.get_institution_audit()
+            return _tool_result({"mode": "preset", "preset": "institution_audit", "rows": rows, "count": len(rows)})
 
         raise ValueError(
-            f"Invalid preset '{preset}'. Allowed: summary, annual_trends, institutions, collaborations, topics, search_works."
+            f"Invalid preset '{preset}'. Allowed: summary, annual_trends, institutions, collaborations, topics, "
+            "search_works, dept_disciplines, inst_disciplines, inst_collaborations, source_coverage, institution_audit."
         )
 
     def handle_message(self, msg: Any) -> dict[str, Any] | None:

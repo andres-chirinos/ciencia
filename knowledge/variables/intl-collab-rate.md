@@ -11,8 +11,8 @@ tags:
 - TLP:CLEAR
 status: draft
 generated:
-  by: antigravity/ciencia-odkn-builder-0.2
-  at: '2026-12-24T23:30:00Z'
+  by: antigravity/ciencia-odkn-builder-0.3
+  at: '2026-12-25T01:45:00Z'
 sources:
 - id: dp-annual-intl
   resource: /datasets/bolivia-annual/datapackage.yaml

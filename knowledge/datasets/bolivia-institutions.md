@@ -1,19 +1,21 @@
 ---
 type: Dataset
 title: Directorio y desempeño de instituciones científicas de Bolivia
-description: Indicadores bibliométricos de 24 universidades, centros y repositorios bolivianos verificados
-  con identificador ROR, departamento, producción, acceso abierto, citas e índice h estimado.
+description: Indicadores bibliométricos observados de 47 universidades, centros y entidades bolivianas
+  verificadas con cobertura integral 9/9 departamentos INE-DPA, ROR, 24,132 perfiles ORCID y tasas reales
+  de acceso abierto y colaboración.
 resource: /datasets/bolivia-institutions/bolivia_institutions.csv
 tags:
 - bolivia
 - institutions
 - universities
 - ror
+- orcid
 - TLP:CLEAR
 status: stable
 generated:
   by: process:bolivia-science-harvester
-  at: '2026-11-29T17:28:29Z'
+  at: '2026-12-25T01:37:20Z'
 sources:
 - id: dp-bolivia-institutions
   resource: /datasets/bolivia-institutions/datapackage.yaml
@@ -26,7 +28,7 @@ x-odkn:
   coverage:
     temporal:
       start: '2010-01-01'
-      end: '2026-12-01'
+      end: '2026-12-25'
       accrual_periodicity: P1W
     spatial_bbox:
     - -69.64
@@ -36,33 +38,37 @@ x-odkn:
   metadata:
   - standard: datapackage/2.0
     path: /datasets/bolivia-institutions/datapackage.yaml
-    sha256: b510657843a813f0de5e973a6566e496810cda3f84567ec31461ea73d6fbc235
+    sha256: 4894462ff6d1b3b36d2dec4020feb127738357148537055d5219f32a4e50db8e
     license: CC-BY-4.0
     publisher:
       name: Ciencia Abierta Bolivia
   contracts:
   - standard: tableschema/datapackage
     path: /datasets/bolivia-institutions/datapackage.yaml
-    sha256: b510657843a813f0de5e973a6566e496810cda3f84567ec31461ea73d6fbc235
+    sha256: 4894462ff6d1b3b36d2dec4020feb127738357148537055d5219f32a4e50db8e
     format: yaml
   distributions:
   - path: /datasets/bolivia-institutions/bolivia_institutions.csv
-    sha256: 12a5a1ad92fe51d5208e66f55d400cc5d389a6b3c14a3157148da46f92433ff1
+    sha256: a50429c8cd8332dc33a2ab0b6c1472e558d9cca5efd365859ee8a68a56cd86ef
     media_type: text/csv
     format: csv
-    byte_size: 4491
+    byte_size: 9685
   - path: /datasets/bolivia-institutions/bolivia_institutions.parquet
-    sha256: 71a51d9209b5bb03f5e395930f9bc6541859ca1c08e184cdb820c94f3ed4824c
+    sha256: 24bf68f70fcf631335a0c6f428c4fa7d31c5945a9695a19ff712318fcd4c4e50
     media_type: application/vnd.apache.parquet
     format: parquet
-    byte_size: 12927
+    byte_size: 19467
   lineage:
   - relation: prov:wasGeneratedBy
-    ref: https://github.com/andres-chirinos/ciencia/blob/main/scripts/harvest_bolivia.py
+    ref: https://github.com/andres-chirinos/ciencia/blob/main/scripts/build_processed_data.py
     engine: python
-    job: harvest_bolivia
+    job: build_processed_data
   - relation: prov:wasDerivedFrom
     path: /services/openalex.md
+  - relation: prov:wasDerivedFrom
+    path: /services/orcid.md
+  - relation: prov:wasDerivedFrom
+    path: /services/scielo.md
   relations:
   - predicate: dct:spatial
     path: /concepts/bolivia.md
@@ -71,13 +77,15 @@ x-odkn:
   - predicate: skos:related
     path: /crosswalks/ciencia-departamentos-a-ine-dpa.md
   - predicate: skos:related
-    path: /rules/cuarentena-homonimo-unandes.md
+    path: /crosswalks/ciencia-instituciones-a-ror.md
+  - predicate: skos:related
+    path: /rules/cuarentena-homonimos-institucionales.md
   - predicate: skos:relatedMatch
     ref: wd:Q31855
 ---
 
 # Directorio y desempeño de instituciones científicas de Bolivia
 
-Cubre 24 instituciones bolivianas verificadas en 7 departamentos activos (`La Paz`, `Cochabamba`, `Santa Cruz`, `Chuquisaca`, `Oruro`, `Beni`, `Potosí`), documentadas con su contrato Frictionless[^dp-bolivia-institutions]. La exclusión auditable del homónimo `I4210143738` (UNANDES) se documenta en [cuarentena-homonimo-unandes](../rules/cuarentena-homonimo-unandes.md), y la cobertura frente a los 9 departamentos INE-DPA (incluyendo `Tarija` y `Pando` con conteo `0`) en el [crosswalk departamental](../crosswalks/ciencia-departamentos-a-ine-dpa.md).
+Cubre **47 instituciones bolivianas verificadas** con presencia en los **9/9 departamentos INE-DPA (`01`–`09`)**, incluyendo Tarija (`06`) y Pando (`09`), respaldadas por su contrato Frictionless[^dp-bolivia-institutions]. La exclusión auditable de 8 homónimos institucionales consta en [bolivia-institution-audit](./bolivia-institution-audit.md) y [cuarentena-homonimos-institucionales](../rules/cuarentena-homonimos-institucionales.md).
 
-- Variables asociadas: [`department`](../variables/department.md), [`institution_type`](../variables/institution-type.md), [`h_index_est`](../variables/h-index-est.md)
+- Variables asociadas: [`codigo_ine_dep`](../variables/codigo-ine-dep.md), [`department`](../variables/department.md), [`ror_id`](../variables/ror-id.md), [`institution_type`](../variables/institution-type.md), [`h_index_est`](../variables/h-index-est.md)

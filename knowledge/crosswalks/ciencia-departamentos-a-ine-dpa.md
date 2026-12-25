@@ -1,7 +1,7 @@
 ---
 type: Crosswalk
 title: 'Crosswalk: Departamentos Ciencia Bolivia -> INE-DPA (01–09)'
-description: Correspondencia determinista (9 entradas 1:1 y 1 entrada 1:0) entre las etiquetas departamentales
+description: Correspondencia XKOS determinista (9 entradas 1:1 y 1 entrada 1:0) entre las etiquetas departamentales
   del observatorio científico y los códigos oficiales INE-DPA 01–09.
 resource: /crosswalks/ciencia-departamentos-a-ine-dpa/ciencia_departamentos_a_ine_dpa.csv
 tags:
@@ -12,8 +12,8 @@ tags:
 - TLP:CLEAR
 status: draft
 generated:
-  by: antigravity/ciencia-odkn-builder-0.2
-  at: '2026-12-24T23:30:00Z'
+  by: antigravity/ciencia-odkn-builder-0.3
+  at: '2026-12-25T01:45:00Z'
 sources:
 - id: dp-cw-ine-dpa
   resource: /crosswalks/ciencia-departamentos-a-ine-dpa/datapackage.yaml
@@ -26,14 +26,14 @@ x-odkn:
   metadata:
   - standard: datapackage/2.0
     path: /crosswalks/ciencia-departamentos-a-ine-dpa/datapackage.yaml
-    sha256: 1d5f01c60e5ed00aa166f7c259c5b56c723ca8a040aa11781f44de5106469dab
+    sha256: ff48dbf540c0a0ffac6ce7529a21803168860384a91bdb99290197dd64868b6d
     license: CC-BY-4.0
     publisher:
       name: Ciencia Abierta Bolivia
   contracts:
   - standard: tableschema/datapackage
     path: /crosswalks/ciencia-departamentos-a-ine-dpa/datapackage.yaml
-    sha256: 1d5f01c60e5ed00aa166f7c259c5b56c723ca8a040aa11781f44de5106469dab
+    sha256: ff48dbf540c0a0ffac6ce7529a21803168860384a91bdb99290197dd64868b6d
     format: yaml
   distributions:
   - path: /crosswalks/ciencia-departamentos-a-ine-dpa/ciencia_departamentos_a_ine_dpa.csv
@@ -52,6 +52,14 @@ x-odkn:
   - relation: prov:used
     path: /datasets/bolivia-science-works.md
   - relation: prov:used
+    path: /datasets/bolivia-dept-disciplines.md
+  - relation: prov:used
+    path: /datasets/bolivia-inst-disciplines.md
+  - relation: prov:used
+    path: /datasets/bolivia-inst-collaborations.md
+  - relation: prov:used
+    path: /datasets/bolivia-institution-audit.md
+  - relation: prov:used
     path: /classifications/bolivia-departments.md
   - relation: prov:used
     ref: ine-dpa:departamentos
@@ -60,11 +68,13 @@ x-odkn:
     ref: ine-dpa:departamentos
   - predicate: skos:related
     path: /rules/cobertura-territorial-nacional.md
+  - predicate: skos:related
+    path: /variables/codigo-ine-dep.md
 ---
 
 # Crosswalk: Departamentos Ciencia Bolivia -> INE-DPA (01–09)
 
-Formaliza la correspondencia auditable[^dp-cw-ine-dpa] entre las etiquetas territoriales usadas en [instituciones](../datasets/bolivia-institutions.md) y [publicaciones](../datasets/bolivia-science-works.md) frente a los códigos oficiales `01`–`09` de `datos-bo/ine-dpa`.
+Formaliza la correspondencia auditable[^dp-cw-ine-dpa] entre las etiquetas territoriales usadas en [instituciones](../datasets/bolivia-institutions.md), [publicaciones](../datasets/bolivia-science-works.md) y las matrices territoriales derivadas frente a los códigos oficiales `01`–`09` de `datos-bo/ine-dpa`.
 
 - **9 entradas `1:1`**: los 9 departamentos oficiales (`Chuquisaca` `01` a `Pando` `09`).
-- **1 entrada `1:0`**: el agregado nacional `"Bolivia"` de `bolivia_works` (180 filas), referenciando normativamente [cobertura-territorial-nacional](../rules/cobertura-territorial-nacional.md).
+- **1 entrada `1:0`**: el agregado nacional `"Bolivia"` presente en 164 filas de `bolivia_works` sin sede departamental mapeada, referenciando normativamente [cobertura-territorial-nacional](../rules/cobertura-territorial-nacional.md).

@@ -1,0 +1,29 @@
+{
+  "checked_at": "2026-12-25T01:48:18Z",
+  "concept_id": "crosswalks/ciencia-disciplinas-a-openalex",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 1465,
+        "checks": [
+          {
+            "affected_count": 0,
+            "rule_id": "crosswalk-integrity",
+            "severity": "info",
+            "status": "pass"
+          }
+        ],
+        "observed_temporal": {
+          "end": "2010-01-01",
+          "start": "2010-01-01"
+        },
+        "profiled_at": "2026-12-25T01:48:18Z",
+        "row_count": 27
+      },
+      "target_ref": "crosswalks/ciencia-disciplinas-a-openalex/ciencia_disciplinas_a_openalex.csv",
+      "target_sha256": "28457321820ccf14551c6cfe8d196df80c175a39a89f97e96ccf89c15974577e"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

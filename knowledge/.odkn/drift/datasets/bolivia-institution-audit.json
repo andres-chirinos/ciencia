@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-25T01:48:18Z",
+  "concept_id": "datasets/bolivia-institution-audit",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 7379,
+        "profiled_at": "2026-12-25T01:48:18Z",
+        "row_count": 55
+      },
+      "target_ref": "datasets/bolivia-institution-audit/bolivia_institution_audit.csv",
+      "target_sha256": "8290effb761aca34566620c85f259bc7095a6bb2e502268d34b7c4dbe6d0b5c7"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

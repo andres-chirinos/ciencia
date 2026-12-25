@@ -2,8 +2,7 @@
 type: Rule
 title: Regla de cobertura territorial nacional y cuarentena 1:0
 description: Define el tratamiento obligatorio de registros con etiqueta nacional 'Bolivia' como correspondencia
-  1:0 y la representación explícita de departamentos con cero instituciones registradas (Tarija 06 y Pando
-  09).
+  1:0 y la cobertura integral de los 9 departamentos INE-DPA (01-09) en instituciones y publicaciones.
 tags:
 - rule
 - ine-dpa
@@ -12,8 +11,8 @@ tags:
 - TLP:CLEAR
 status: draft
 generated:
-  by: antigravity/ciencia-odkn-builder-0.2
-  at: '2026-12-24T23:30:00Z'
+  by: antigravity/ciencia-odkn-builder-0.3
+  at: '2026-12-25T01:45:00Z'
 sources:
 - id: bolivia-works-dp
   resource: /datasets/bolivia-science-works/datapackage.yaml
@@ -39,10 +38,10 @@ x-odkn:
 
 ## Alcance
 
-Esta regla gobierna la vinculación departamental de los datasets `bolivia_works`[^bolivia-works-dp] y `bolivia_institutions`[^bolivia-inst-dp] frente a los códigos oficiales INE-DPA (`01` a `09`).
+Esta regla gobierna la vinculación departamental de los datasets `bolivia_works`[^bolivia-works-dp], `bolivia_institutions`[^bolivia-inst-dp] y las matrices territoriales derivadas frente a los códigos oficiales INE-DPA (`01` a `09`).
 
 ## Reglas normativas
 
-1. **Preservación de agregados nacionales (`1:0`)**: Las 168 filas verificadas de `bolivia_works` registran el literal `"Bolivia"` en `department` porque la afiliación de cosecha corresponde al nivel país. Nunca debe forzarse a un departamento específico ni descartarse con un `INNER JOIN`; debe resolverse mediante la entrada `1:0` del crosswalk [ciencia-departamentos-a-ine-dpa](../crosswalks/ciencia-departamentos-a-ine-dpa.md) y conservarse explícitamente en `LEFT JOIN`.
-2. **Representación explícita de ceros territoriales**: El directorio de 24 instituciones verificadas (`bolivia_institutions`) cubre 7 departamentos (`La Paz`, `Cochabamba`, `Santa Cruz`, `Chuquisaca`, `Oruro`, `Beni`, `Potosí`). Los departamentos `06` (`Tarija`) y `09` (`Pando`) deben mantenerse explícitamente en la [clasificación departamental](../classifications/bolivia-departments.md) y en las visualizaciones territoriales con conteo `0`.
+1. **Atribución departamental verificada y preservación `1:0`**: En `bolivia_works` (505 publicaciones verificadas), 341 obras reciben código departamental `01`–`09` de forma determinista mediante su institución principal verificada (`primary_institution_id` -> `bolivia_institutions.codigo_ine_dep`), mientras que las 164 obras con afiliación nacional o sin sede departamental mapeada conservan `department = "Bolivia"` y `codigo_ine_dep = ""`. Nunca deben forzarse a un departamento ni descartarse con `INNER JOIN`; deben resolverse vía la entrada `1:0` de [ciencia-departamentos-a-ine-dpa](../crosswalks/ciencia-departamentos-a-ine-dpa.md) con `LEFT JOIN`.
+2. **Cobertura territorial completa (9/9 departamentos)**: El directorio auditado de 47 instituciones verificadas (`bolivia_institutions`) y la matriz `bolivia_dept_disciplines` cubren los 9 departamentos oficiales de la [clasificación departamental](../classifications/bolivia-departments.md), incluyendo `Tarija` (`06`) y `Pando` (`09`).
 3. **Preservación de ceros a la izquierda**: Toda lectura SQL/DuckDB de códigos INE-DPA (`01`..`09`) debe preservar el tipo texto (`all_varchar=true` o `VARCHAR`) para evitar la pérdida del cero inicial.

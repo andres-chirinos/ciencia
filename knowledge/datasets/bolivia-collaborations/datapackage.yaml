@@ -1,8 +1,9 @@
 name: bolivia-collaborations
 title: Red de colaboración científica internacional de Bolivia
-description: Principales 20 países socios en coautorías científicas con instituciones bolivianas, desagregados
-  por región, volumen compartido, acceso abierto, citas y disciplina principal.
-version: 1.1.0
+description: Principales 25 países socios limpios en coautorías científicas con instituciones bolivianas,
+  desagregados por código macro-regional, volumen compartido, acceso abierto, citas reales y disciplina
+  principal.
+version: 2.0.0
 licenses:
 - name: CC-BY-4.0
   title: Creative Commons Attribution 4.0 International
@@ -24,32 +25,33 @@ resources:
     - name: country_name
       type: string
       description: Nombre del país socio en español
-      constraints:
-        required: true
+    - name: region_code
+      type: string
+      description: Código macro-regional armonizado (FK partner-regions)
     - name: region
       type: string
-      description: Macro-región geográfica
+      description: Nombre de la región geográfica en español
     - name: shared_works_count
       type: integer
-      description: Publicaciones en coautoría con Bolivia
+      description: Publicaciones coautoradas con instituciones bolivianas
     - name: oa_shared_works_count
       type: integer
-      description: Publicaciones compartidas en acceso abierto
+      description: Publicaciones coautoradas en acceso abierto
     - name: oa_rate
       type: number
-      description: Porcentaje de acceso abierto (0-100)
+      description: Tasa de acceso abierto de la colaboración (%)
     - name: cited_by_count
       type: integer
-      description: Total de citas de las obras compartidas
+      description: Citas acumuladas en obras compartidas
     - name: avg_citations
       type: number
       description: Promedio de citas por publicación compartida
     - name: share_of_intl_pct
       type: number
-      description: Participación sobre el total de colaboración internacional (%)
+      description: Participación porcentual sobre las colaboraciones internacionales (%)
     - name: top_shared_discipline
       type: string
-      description: Disciplina predominante en la colaboración bilateral
+      description: Disciplina científica predominante en la colaboración
 - name: bolivia_collaborations_parquet
   path: bolivia_collaborations.parquet
   format: parquet
@@ -65,29 +67,30 @@ resources:
     - name: country_name
       type: string
       description: Nombre del país socio en español
-      constraints:
-        required: true
+    - name: region_code
+      type: string
+      description: Código macro-regional armonizado (FK partner-regions)
     - name: region
       type: string
-      description: Macro-región geográfica
+      description: Nombre de la región geográfica en español
     - name: shared_works_count
       type: integer
-      description: Publicaciones en coautoría con Bolivia
+      description: Publicaciones coautoradas con instituciones bolivianas
     - name: oa_shared_works_count
       type: integer
-      description: Publicaciones compartidas en acceso abierto
+      description: Publicaciones coautoradas en acceso abierto
     - name: oa_rate
       type: number
-      description: Porcentaje de acceso abierto (0-100)
+      description: Tasa de acceso abierto de la colaboración (%)
     - name: cited_by_count
       type: integer
-      description: Total de citas de las obras compartidas
+      description: Citas acumuladas en obras compartidas
     - name: avg_citations
       type: number
       description: Promedio de citas por publicación compartida
     - name: share_of_intl_pct
       type: number
-      description: Participación sobre el total de colaboración internacional (%)
+      description: Participación porcentual sobre las colaboraciones internacionales (%)
     - name: top_shared_discipline
       type: string
-      description: Disciplina predominante en la colaboración bilateral
+      description: Disciplina científica predominante en la colaboración

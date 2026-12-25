@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-25T00:11:55Z",
+  "checked_at": "2026-12-25T01:48:18Z",
   "concept_id": "classifications/bolivia-departments",
   "distributions": [
     {
@@ -9,7 +9,7 @@
           "end": "2010-01-01",
           "start": "2010-01-01"
         },
-        "profiled_at": "2026-12-25T00:11:55Z",
+        "profiled_at": "2026-12-25T01:48:18Z",
         "row_count": 9
       },
       "target_ref": "classifications/bolivia-departments/bolivia_departments.csv",

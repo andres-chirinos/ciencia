@@ -25,7 +25,7 @@ attester:
   resource: /attesters/sql_equality.py
 generated:
   by: biblio-okf/0.1.0
-  at: '2026-11-29T17:28:29Z'
+  at: '2026-12-25T01:37:20Z'
 sources:
 - id: bolivia-institutions-table
   resource: /datasets/bolivia-institutions/bolivia_institutions.csv
@@ -56,6 +56,7 @@ SELECT
   name,
   short_name,
   department,
+  codigo_ine_dep,
   institution_type,
   works_count,
   oa_works_count,
@@ -63,6 +64,8 @@ SELECT
   cited_by_count,
   avg_citations,
   h_index_est,
+  intl_collab_rate,
+  orcid_researchers_count,
   top_discipline
 FROM institutions
 ORDER BY works_count DESC

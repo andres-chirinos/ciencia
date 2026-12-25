@@ -2,7 +2,7 @@ name: oa-status
 title: Clasificación de modalidades de acceso abierto
 description: Vocabulario controlado de los seis estados de acceso abierto utilizados en el corpus científico
   boliviano (diamante, dorado, verde, híbrido, bronce y cerrado).
-version: 1.1.0
+version: 2.0.0
 licenses:
 - name: CC-BY-4.0
   title: Creative Commons Attribution 4.0 International

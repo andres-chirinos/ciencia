@@ -30,6 +30,8 @@ x-odkn:
   relations:
   - predicate: skos:related
     path: /concepts/scientific-publication.md
+  - predicate: skos:related
+    path: /classifications/bibliographic-sources.md
   - predicate: skos:exactMatch
     ref: wd:Q118398
 ---
@@ -39,3 +41,4 @@ x-odkn:
 Conector hacia el repositorio abierto de preimpresiones arXiv en física, matemáticas, computación y áreas afines. La especificación de contrato OpenAPI 3.1 reside en `./arxiv/openapi.yaml` y su documentación de referencia está registrada en `arXiv API User Manual`[^arxiv-docs].
 
 - Concepto relacionado: [Publicación Científica](../concepts/scientific-publication.md)
+- Clasificación de fuentes: [Fuentes bibliográficas](../classifications/bibliographic-sources.md)

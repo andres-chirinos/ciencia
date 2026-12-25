@@ -2,7 +2,7 @@ name: institution-type
 title: Clasificación de tipos de institución científica
 description: Vocabulario controlado de categorías organizacionales de instituciones bolivianas (universidad,
   estatal, repositorio y otra) armonizado con ROR y OpenAlex.
-version: 1.1.0
+version: 2.0.0
 licenses:
 - name: CC-BY-4.0
   title: Creative Commons Attribution 4.0 International

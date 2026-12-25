@@ -12,8 +12,8 @@ tags:
 - TLP:CLEAR
 status: draft
 generated:
-  by: antigravity/ciencia-odkn-builder-0.2
-  at: '2026-12-24T23:30:00Z'
+  by: antigravity/ciencia-odkn-builder-0.3
+  at: '2026-12-25T01:45:00Z'
 sources:
 - id: dp-bolivia-departments
   resource: /classifications/bolivia-departments/datapackage.yaml
@@ -26,14 +26,14 @@ x-odkn:
   metadata:
   - standard: datapackage/2.0
     path: /classifications/bolivia-departments/datapackage.yaml
-    sha256: 552748f02139dbcb6406dd3bc3e11806ee91a311677076133acd6fb6be591e47
+    sha256: 0df477aa1a306e0779dc720dd78f1e550627d766ccb1178669ea889836ad26c6
     license: CC-BY-4.0
     publisher:
       name: Ciencia Abierta Bolivia
   contracts:
   - standard: tableschema/datapackage
     path: /classifications/bolivia-departments/datapackage.yaml
-    sha256: 552748f02139dbcb6406dd3bc3e11806ee91a311677076133acd6fb6be591e47
+    sha256: 0df477aa1a306e0779dc720dd78f1e550627d766ccb1178669ea889836ad26c6
     format: yaml
   distributions:
   - path: /classifications/bolivia-departments/bolivia_departments.csv
@@ -53,8 +53,10 @@ x-odkn:
     path: /concepts/bolivia.md
   - predicate: skos:related
     path: /crosswalks/ciencia-departamentos-a-ine-dpa.md
+  - predicate: skos:related
+    path: /variables/codigo-ine-dep.md
 ---
 
 # Clasificación de departamentos de Bolivia (INE-DPA 01–09)
 
-Incluye la totalidad de los 9 departamentos de Bolivia conforme a la División Político-Administrativa del INE (`01` Chuquisaca a `09` Pando), empaquetada en su contrato Frictionless[^dp-bolivia-departments]. Permite preservar explícitamente el conteo `0` en `Tarija` (`06`) y `Pando` (`09`) para el [directorio de instituciones](../datasets/bolivia-institutions.md).
+Incluye la totalidad de los 9 departamentos de Bolivia conforme a la División Político-Administrativa del INE (`01` Chuquisaca a `09` Pando), empaquetada en su contrato Frictionless[^dp-bolivia-departments]. Todos los departamentos —incluyendo `Tarija` (`06`) y `Pando` (`09`)— cuentan ahora con instituciones verificadas en [bolivia-institutions](../datasets/bolivia-institutions.md) y cobertura en [bolivia-dept-disciplines](../datasets/bolivia-dept-disciplines.md).

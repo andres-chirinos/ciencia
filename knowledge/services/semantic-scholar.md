@@ -29,6 +29,8 @@ x-odkn:
   relations:
   - predicate: skos:related
     path: /concepts/scientific-publication.md
+  - predicate: skos:related
+    path: /classifications/bibliographic-sources.md
   - predicate: skos:exactMatch
     ref: wd:Q22908627
 ---
@@ -38,3 +40,4 @@ x-odkn:
 Conector hacia el grafo académico de Semantic Scholar con resúmenes, citas e influencia. La especificación de contrato OpenAPI 3.1 reside en `./semantic-scholar/openapi.yaml` y su documentación de referencia está registrada en `Semantic Scholar Academic Graph API`[^semantic-scholar-docs].
 
 - Concepto relacionado: [Publicación Científica](../concepts/scientific-publication.md)
+- Clasificación de fuentes: [Fuentes bibliográficas](../classifications/bibliographic-sources.md)

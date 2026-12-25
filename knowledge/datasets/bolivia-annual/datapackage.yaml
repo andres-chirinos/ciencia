@@ -1,8 +1,8 @@
 name: bolivia-annual
 title: Serie anual de producción científica de Bolivia (2010–2026)
-description: Serie temporal anual con totales de publicaciones, acceso abierto, citas, colaboración internacional
-  e instituciones activas en Bolivia.
-version: 1.1.0
+description: Serie temporal anual homonym-free con 19,975 publicaciones verificadas (2010–2026), 80.42%
+  de acceso abierto, 360,141 citas y 48.54% de colaboración internacional.
+version: 2.0.0
 licenses:
 - name: CC-BY-4.0
   title: Creative Commons Attribution 4.0 International
@@ -17,37 +17,37 @@ resources:
     fields:
     - name: year
       type: integer
-      description: Año calendario de publicación (2010-2026)
+      description: Año calendario de publicación
       constraints:
         required: true
         unique: true
     - name: works_count
       type: integer
-      description: Total de publicaciones científicas indexadas en el año
+      description: Total de publicaciones bolivianas en el año
     - name: oa_works_count
       type: integer
-      description: Total de publicaciones en acceso abierto en el año
+      description: Publicaciones disponibles en acceso abierto
     - name: closed_works_count
       type: integer
-      description: Total de publicaciones con acceso cerrado en el año
+      description: Publicaciones de acceso cerrado
     - name: oa_rate
       type: number
-      description: Porcentaje anual de acceso abierto (0-100)
+      description: Porcentaje de publicaciones en acceso abierto (%)
     - name: cited_by_count
       type: integer
-      description: Total acumulado de citas de las publicaciones del año
+      description: Citas acumuladas por las obras del año
     - name: avg_citations
       type: number
-      description: Promedio de citas por publicación del año
+      description: Promedio de citas por publicación
     - name: intl_collab_works
       type: integer
-      description: Publicaciones del año con coautoría internacional
+      description: Publicaciones con coautoría internacional
     - name: intl_collab_rate
       type: number
-      description: Porcentaje anual de colaboración internacional (0-100)
+      description: Porcentaje de colaboración internacional (%)
     - name: active_institutions
       type: integer
-      description: Número de instituciones bolivianas activas registradas
+      description: Instituciones bolivianas activas en el año
 - name: bolivia_annual_parquet
   path: bolivia_annual.parquet
   format: parquet
@@ -56,34 +56,34 @@ resources:
     fields:
     - name: year
       type: integer
-      description: Año calendario de publicación (2010-2026)
+      description: Año calendario de publicación
       constraints:
         required: true
         unique: true
     - name: works_count
       type: integer
-      description: Total de publicaciones científicas indexadas en el año
+      description: Total de publicaciones bolivianas en el año
     - name: oa_works_count
       type: integer
-      description: Total de publicaciones en acceso abierto en el año
+      description: Publicaciones disponibles en acceso abierto
     - name: closed_works_count
       type: integer
-      description: Total de publicaciones con acceso cerrado en el año
+      description: Publicaciones de acceso cerrado
     - name: oa_rate
       type: number
-      description: Porcentaje anual de acceso abierto (0-100)
+      description: Porcentaje de publicaciones en acceso abierto (%)
     - name: cited_by_count
       type: integer
-      description: Total acumulado de citas de las publicaciones del año
+      description: Citas acumuladas por las obras del año
     - name: avg_citations
       type: number
-      description: Promedio de citas por publicación del año
+      description: Promedio de citas por publicación
     - name: intl_collab_works
       type: integer
-      description: Publicaciones del año con coautoría internacional
+      description: Publicaciones con coautoría internacional
     - name: intl_collab_rate
       type: number
-      description: Porcentaje anual de colaboración internacional (0-100)
+      description: Porcentaje de colaboración internacional (%)
     - name: active_institutions
       type: integer
-      description: Número de instituciones bolivianas activas registradas
+      description: Instituciones bolivianas activas en el año

@@ -29,6 +29,8 @@ x-odkn:
     path: /classifications/institution-type.md
   - predicate: skos:related
     path: /datasets/bolivia-institutions.md
+  - predicate: skos:related
+    path: /crosswalks/ciencia-instituciones-a-ror.md
 ---
 
 # Institución de Investigación
@@ -36,4 +38,6 @@ x-odkn:
 Entidad organizacional con afiliación académica o técnica en Bolivia, identificada mediante su identificador OpenAlex y su registro ROR cuando está disponible.
 
 - [Dataset de instituciones](../datasets/bolivia-institutions.md)
+- [Auditoría institucional](../datasets/bolivia-institution-audit.md)
+- [Crosswalk institucional a ROR](../crosswalks/ciencia-instituciones-a-ror.md)
 - [Clasificación de tipos de institución](../classifications/institution-type.md)

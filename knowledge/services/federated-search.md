@@ -30,6 +30,8 @@ x-odkn:
   relations:
   - predicate: skos:related
     path: /concepts/scientific-publication.md
+  - predicate: skos:related
+    path: /classifications/bibliographic-sources.md
   - predicate: skos:exactMatch
     ref: wd:Q591041
 ---
@@ -39,3 +41,4 @@ x-odkn:
 Orquestador local que consulta en paralelo las 7 fuentes bibliográficas, normaliza esquemas y aplica deduplicación por DOI. La especificación de contrato OpenAPI 3.1 reside en `./federated-search/openapi.yaml` y su documentación de referencia está registrada en `Regla de deduplicación federada`[^federated-search-docs].
 
 - Concepto relacionado: [Publicación Científica](../concepts/scientific-publication.md)
+- Clasificación de fuentes: [Fuentes bibliográficas](../classifications/bibliographic-sources.md)
