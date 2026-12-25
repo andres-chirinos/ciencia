@@ -369,12 +369,79 @@ def _build_dashboard_summary(datasets_dir: Path, existing_summary_path: Path | N
     }
 
 
+QUARANTINE_DIR = PROCESSED_DIR / "quarantine"
+HOMONYM_UNANDES_ID = "I4210143738"
+HOMONYM_FOREIGN_COUNTRIES = {"CO", "VE", "CL"}
+
+
+def _quarantine_unandes_homonym(datasets_dir: Path) -> dict[str, Any]:
+    """Quarantine OpenAlex homonym collision for Universidad de Los Andes (I4210143738).
+
+    OpenAlex conflates Colombia (Bogotá), Venezuela (Mérida), and Chile (Santiago)
+    Universidad de los Andes affiliations onto Bolivian ROR 04pqpvr75 (I4210143738).
+    Never drops rows silently: writes quarantined rows to `data/processed/quarantine/`.
+    """
+    QUARANTINE_DIR.mkdir(parents=True, exist_ok=True)
+    q_inst_path = QUARANTINE_DIR / "homonym_unandes_institutions.csv"
+    q_works_path = QUARANTINE_DIR / "homonym_unandes_works.csv"
+
+    # 1. Quarantine I4210143738 from bolivia_institutions.csv and re-rank remaining rows
+    inst_csv = datasets_dir / "bolivia_institutions.csv"
+    with inst_csv.open("r", encoding="utf-8", newline="") as handle:
+        inst_reader = csv.DictReader(handle)
+        inst_fields = list(inst_reader.fieldnames or [])
+        inst_rows = list(inst_reader)
+
+    flagged_inst = [r for r in inst_rows if r.get("institution_id") == HOMONYM_UNANDES_ID]
+    kept_inst = [r for r in inst_rows if r.get("institution_id") != HOMONYM_UNANDES_ID]
+    if flagged_inst:
+        _write_lf_csv_from_rows(q_inst_path, inst_fields, flagged_inst)
+        for new_rank, row in enumerate(kept_inst, start=1):
+            row["rank"] = str(new_rank)
+        _write_lf_csv_from_rows(inst_csv, inst_fields, kept_inst)
+
+    # 2. Quarantine homonym Universidad de Los Andes works (CO/VE/CL collision)
+    works_csv = datasets_dir / "bolivia_works.csv"
+    with works_csv.open("r", encoding="utf-8", newline="") as handle:
+        works_reader = csv.DictReader(handle)
+        works_fields = list(works_reader.fieldnames or [])
+        works_rows = list(works_reader)
+
+    def _is_unandes_false_positive(row: dict[str, str]) -> bool:
+        prim = (row.get("primary_institution") or "").strip().lower()
+        if prim != "universidad de los andes":
+            return False
+        countries = {c.strip().upper() for c in (row.get("countries") or "").split(";") if c.strip()}
+        return bool(countries & HOMONYM_FOREIGN_COUNTRIES)
+
+    flagged_works = [r for r in works_rows if _is_unandes_false_positive(r)]
+    kept_works = [r for r in works_rows if not _is_unandes_false_positive(r)]
+    if flagged_works:
+        _write_lf_csv_from_rows(q_works_path, works_fields, flagged_works)
+        _write_lf_csv_from_rows(works_csv, works_fields, kept_works)
+
+    q_inst_count = len(list(csv.DictReader(q_inst_path.open("r", encoding="utf-8")))) if q_inst_path.is_file() else 0
+    q_works_count = len(list(csv.DictReader(q_works_path.open("r", encoding="utf-8")))) if q_works_path.is_file() else 0
+
+    return {
+        "institution_id": HOMONYM_UNANDES_ID,
+        "ror_id": "https://ror.org/04pqpvr75",
+        "reason": "OpenAlex homonym collision with Universidad de los Andes (Colombia/Venezuela/Chile)",
+        "rule_ref": "/rules/cuarentena-homonimo-unandes.md",
+        "institutions_quarantined": q_inst_count,
+        "works_quarantined": q_works_count,
+        "quarantine_files": [
+            str(q_inst_path.relative_to(REPO_ROOT)),
+            str(q_works_path.relative_to(REPO_ROOT)),
+        ],
+    }
+
+
 def build_processed_data() -> dict[str, Any]:
     DATASETS_DIR.mkdir(parents=True, exist_ok=True)
     CLASSIFICATIONS_DIR.mkdir(parents=True, exist_ok=True)
     CROSSWALKS_DIR.mkdir(parents=True, exist_ok=True)
 
-    dataset_reports: dict[str, Any] = {}
     for stem in DATASET_STEMS:
         dst_csv = DATASETS_DIR / f"{stem}.csv"
         legacy_csv = LEGACY_DATA_DIR / f"{stem}.csv"
@@ -382,6 +449,12 @@ def build_processed_data() -> dict[str, Any]:
         if not src_csv.exists():
             raise FileNotFoundError(f"Missing source dataset CSV: {src_csv}")
         _normalize_existing_csv(src_csv, dst_csv)
+
+    unandes_quarantine = _quarantine_unandes_homonym(DATASETS_DIR)
+
+    dataset_reports: dict[str, Any] = {}
+    for stem in DATASET_STEMS:
+        dst_csv = DATASETS_DIR / f"{stem}.csv"
         dataset_reports[stem] = _write_parquet_and_verify(
             dst_csv, DATASETS_DIR / f"{stem}.parquet", all_string=False
         )
@@ -460,6 +533,7 @@ def build_processed_data() -> dict[str, Any]:
                 "crosswalk": "ciencia_departamentos_a_ine_dpa",
                 "rule_ref": "/rules/cobertura-territorial-nacional.md",
             },
+            "quarantined_homonyms": [unandes_quarantine],
         },
     }
 

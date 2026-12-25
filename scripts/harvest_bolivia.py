@@ -34,6 +34,8 @@ USER_AGENT = "BiblioOKF-BoliviaHarvester/0.1 (+https://github.com/andres-chirino
 OPENALEX_WORKS_URL = "https://api.openalex.org/works"
 ARXIV_QUERY_URL = "https://export.arxiv.org/api/query"
 SCIELO_SEARCH_URL = "https://search.scielo.org/"
+# Known OpenAlex homonym collisions (e.g. UNANDES Bolivia I4210143738 conflated with Colombia/Venezuela/Chile).
+HOMONYM_QUARANTINE_IDS: frozenset[str] = frozenset({"I4210143738"})
 
 # Canonical Bolivian academic & research institutions with real ROR & OpenAlex-style IDs.
 BOLIVIA_INSTITUTIONS_SEED: list[dict[str, Any]] = [

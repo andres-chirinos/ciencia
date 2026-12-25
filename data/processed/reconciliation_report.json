@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-24T23:52:18Z",
+  "generated_at": "2026-12-25T00:11:54Z",
   "policy": "zero_silent_drops",
   "datasets": {
     "bolivia_annual": {
@@ -31,7 +31,7 @@
     "bolivia_works": {
       "csv_path": "data/processed/datasets/bolivia_works.csv",
       "parquet_path": "data/processed/datasets/bolivia_works.parquet",
-      "rows": 180,
+      "rows": 168,
       "columns": [
         "id",
         "openalex_id",
@@ -61,10 +61,10 @@
         "sources"
       ],
       "column_count": 26,
-      "csv_bytes": 196751,
-      "csv_sha256": "958fdebee1dc10f5f4817917b81c952973a64f85bc1858a2ed9c2fc1b4842676",
-      "parquet_bytes": 123929,
-      "parquet_sha256": "8c321b4f85f72c9031920c8f98d747984df7842ab6d34a4ea82ed4b823f35c1a",
+      "csv_bytes": 184165,
+      "csv_sha256": "c5ac00e4895145cefde1e816e8bc830f9d50e82159280bfbf57eba2112758e14",
+      "parquet_bytes": 117068,
+      "parquet_sha256": "7365ba5ee1964d0a41aec59fe31aca92d81fe553629bfb889b8f666cecaad4c2",
       "utf8_no_bom": true,
       "lf_only": true,
       "csv_parquet_parity": true
@@ -72,7 +72,7 @@
     "bolivia_institutions": {
       "csv_path": "data/processed/datasets/bolivia_institutions.csv",
       "parquet_path": "data/processed/datasets/bolivia_institutions.parquet",
-      "rows": 25,
+      "rows": 24,
       "columns": [
         "institution_id",
         "name",
@@ -92,10 +92,10 @@
         "rank"
       ],
       "column_count": 16,
-      "csv_bytes": 4658,
-      "csv_sha256": "ae68cc1f5c3e553d682255c00d0e3b53c68626128a3138b270dde963d1b72e2b",
-      "parquet_bytes": 13085,
-      "parquet_sha256": "1a0ccbeeef8832bbcd260621d3ffbcc342ea559d4bf0796ae568d15f2646b199",
+      "csv_bytes": 4491,
+      "csv_sha256": "12a5a1ad92fe51d5208e66f55d400cc5d389a6b3c14a3157148da46f92433ff1",
+      "parquet_bytes": 12927,
+      "parquet_sha256": "71a51d9209b5bb03f5e395930f9bc6541859ca1c08e184cdb820c94f3ed4824c",
       "utf8_no_bom": true,
       "lf_only": true,
       "csv_parquet_parity": true
@@ -263,8 +263,8 @@
   },
   "dashboard_summary": {
     "path": "data/processed/dashboard_summary.json",
-    "bytes": 93251,
-    "sha256": "543e285aefcb963d470e83f5a390ea5c8f235a7a711746fb568b250692166f0f"
+    "bytes": 92636,
+    "sha256": "d174fb815970698da748632fef995a8489f17a3a73a21a29fc22f90469045fc8"
   },
   "reconciliation_checks": {
     "rows_dropped": 0,
@@ -287,9 +287,23 @@
     "works_national_aggregate_quarantine_1_0": {
       "field": "department",
       "raw_value": "Bolivia",
-      "row_count": 180,
+      "row_count": 168,
       "crosswalk": "ciencia_departamentos_a_ine_dpa",
       "rule_ref": "/rules/cobertura-territorial-nacional.md"
-    }
+    },
+    "quarantined_homonyms": [
+      {
+        "institution_id": "I4210143738",
+        "ror_id": "https://ror.org/04pqpvr75",
+        "reason": "OpenAlex homonym collision with Universidad de los Andes (Colombia/Venezuela/Chile)",
+        "rule_ref": "/rules/cuarentena-homonimo-unandes.md",
+        "institutions_quarantined": 1,
+        "works_quarantined": 12,
+        "quarantine_files": [
+          "data/processed/quarantine/homonym_unandes_institutions.csv",
+          "data/processed/quarantine/homonym_unandes_works.csv"
+        ]
+      }
+    ]
   }
 }

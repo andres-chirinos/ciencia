@@ -5,12 +5,12 @@
     "oa_rate": 79.83,
     "total_citations": 325932,
     "avg_citations": 12.0,
-    "active_institutions": 25,
+    "active_institutions": 24,
     "partner_countries": 20,
     "intl_collab_rate": 59.99,
     "departments_covered": 7,
     "departments_total": 9,
-    "corpus_works_count": 180,
+    "corpus_works_count": 168,
     "year_range": [
       2010,
       2026
@@ -242,24 +242,6 @@
       "rank": 1
     },
     {
-      "institution_id": "I4210143738",
-      "name": "Universidad de Los Andes",
-      "short_name": "UNANDES",
-      "ror_id": "https://ror.org/04pqpvr75",
-      "city": "La Paz",
-      "department": "La Paz",
-      "country_code": "BO",
-      "institution_type": "education",
-      "works_count": 7517,
-      "oa_works_count": 4886,
-      "oa_rate": 65.0,
-      "cited_by_count": 28569,
-      "avg_citations": 3.8,
-      "h_index_est": 64,
-      "top_discipline": "History and Politics in Latin America",
-      "rank": 2
-    },
-    {
       "institution_id": "I120753068",
       "name": "Universidad La Salle",
       "short_name": "Universidad La Sal",
@@ -275,7 +257,7 @@
       "avg_citations": 0.77,
       "h_index_est": 18,
       "top_discipline": "Agriculture and Agroindustry Studies",
-      "rank": 3
+      "rank": 2
     },
     {
       "institution_id": "I4210146931",
@@ -293,7 +275,7 @@
       "avg_citations": 5.05,
       "h_index_est": 48,
       "top_discipline": "Comparative constitutional jurisprudence studies",
-      "rank": 4
+      "rank": 3
     },
     {
       "institution_id": "I3133389274",
@@ -311,7 +293,7 @@
       "avg_citations": 16.7,
       "h_index_est": 108,
       "top_discipline": "Fish biology, ecology, and behavior",
-      "rank": 5
+      "rank": 4
     },
     {
       "institution_id": "I917866944",
@@ -329,7 +311,7 @@
       "avg_citations": 8.26,
       "h_index_est": 49,
       "top_discipline": "Latin American history and culture",
-      "rank": 6
+      "rank": 5
     },
     {
       "institution_id": "I4210131263",
@@ -347,7 +329,7 @@
       "avg_citations": 2.34,
       "h_index_est": 22,
       "top_discipline": "ICT and E-Learning in Education",
-      "rank": 7
+      "rank": 6
     },
     {
       "institution_id": "I4210126780",
@@ -365,7 +347,7 @@
       "avg_citations": 6.21,
       "h_index_est": 33,
       "top_discipline": "Comparative constitutional jurisprudence studies",
-      "rank": 8
+      "rank": 7
     },
     {
       "institution_id": "I104362916",
@@ -383,7 +365,7 @@
       "avg_citations": 28.92,
       "h_index_est": 70,
       "top_discipline": "Forest ecology and management",
-      "rank": 9
+      "rank": 8
     },
     {
       "institution_id": "I4210087861",
@@ -401,7 +383,7 @@
       "avg_citations": 40.76,
       "h_index_est": 86,
       "top_discipline": "Botany and Plant Ecology Studies",
-      "rank": 10
+      "rank": 9
     },
     {
       "institution_id": "I4210131140",
@@ -419,7 +401,7 @@
       "avg_citations": 8.51,
       "h_index_est": 36,
       "top_discipline": "Radio Wave Propagation Studies",
-      "rank": 11
+      "rank": 10
     },
     {
       "institution_id": "I4210126354",
@@ -437,7 +419,7 @@
       "avg_citations": 28.87,
       "h_index_est": 50,
       "top_discipline": "Trypanosoma species research and implications",
-      "rank": 12
+      "rank": 11
     },
     {
       "institution_id": "I96355252",
@@ -455,7 +437,7 @@
       "avg_citations": 5.6,
       "h_index_est": 26,
       "top_discipline": "scientometrics and bibliometrics research",
-      "rank": 13
+      "rank": 12
     },
     {
       "institution_id": "I4210141465",
@@ -473,7 +455,7 @@
       "avg_citations": 38.79,
       "h_index_est": 71,
       "top_discipline": "Trypanosoma species research and implications",
-      "rank": 14
+      "rank": 13
     },
     {
       "institution_id": "I4210140168",
@@ -491,7 +473,7 @@
       "avg_citations": 1.68,
       "h_index_est": 11,
       "top_discipline": "Comparative constitutional jurisprudence studies",
-      "rank": 15
+      "rank": 14
     },
     {
       "institution_id": "I4210160257",
@@ -509,7 +491,7 @@
       "avg_citations": 2.39,
       "h_index_est": 14,
       "top_discipline": "Artificial Intelligence in Education",
-      "rank": 16
+      "rank": 15
     },
     {
       "institution_id": "I4210163056",
@@ -527,7 +509,7 @@
       "avg_citations": 1.15,
       "h_index_est": 9,
       "top_discipline": "Dental Health and Care Utilization",
-      "rank": 17
+      "rank": 16
     },
     {
       "institution_id": "I4210095536",
@@ -545,7 +527,7 @@
       "avg_citations": 23.24,
       "h_index_est": 33,
       "top_discipline": "COVID-19 Clinical Research Studies",
-      "rank": 18
+      "rank": 17
     },
     {
       "institution_id": "I4210087195",
@@ -563,7 +545,7 @@
       "avg_citations": 11.6,
       "h_index_est": 25,
       "top_discipline": "Psychometric Methodologies and Testing",
-      "rank": 19
+      "rank": 18
     },
     {
       "institution_id": "I4210136363",
@@ -581,7 +563,7 @@
       "avg_citations": 44.76,
       "h_index_est": 44,
       "top_discipline": "Fish biology, ecology, and behavior",
-      "rank": 20
+      "rank": 19
     },
     {
       "institution_id": "I4210145171",
@@ -599,7 +581,7 @@
       "avg_citations": 1.96,
       "h_index_est": 12,
       "top_discipline": "Ovarian function and disorders",
-      "rank": 21
+      "rank": 20
     },
     {
       "institution_id": "I4210120507",
@@ -617,7 +599,7 @@
       "avg_citations": 23.54,
       "h_index_est": 44,
       "top_discipline": "Genetics and Plant Breeding",
-      "rank": 22
+      "rank": 21
     },
     {
       "institution_id": "I4405284622",
@@ -635,7 +617,7 @@
       "avg_citations": 15.02,
       "h_index_est": 25,
       "top_discipline": "Amphibian and Reptile Biology",
-      "rank": 23
+      "rank": 22
     },
     {
       "institution_id": "I3132485222",
@@ -653,7 +635,7 @@
       "avg_citations": 19.75,
       "h_index_est": 26,
       "top_discipline": "Evolution and Paleontology Studies",
-      "rank": 24
+      "rank": 23
     },
     {
       "institution_id": "I4210132365",
@@ -671,7 +653,7 @@
       "avg_citations": 1.99,
       "h_index_est": 10,
       "top_discipline": "Biblical Studies and Interpretation",
-      "rank": 25
+      "rank": 24
     }
   ],
   "collaborations": [
@@ -1103,10 +1085,10 @@
       "codigo_ine": "02",
       "department": "La Paz",
       "sigla": "LPZ",
-      "institutions_count": 8,
-      "works_count": 24447,
-      "oa_works_count": 15891,
-      "cited_by_count": 196256
+      "institutions_count": 7,
+      "works_count": 16930,
+      "oa_works_count": 11005,
+      "cited_by_count": 167687
     },
     {
       "codigo_ine": "03",
@@ -1185,27 +1167,27 @@
     {
       "code": "diamond",
       "label_es": "Diamante",
-      "works_count": 11
+      "works_count": 9
     },
     {
       "code": "gold",
       "label_es": "Dorado",
-      "works_count": 19
+      "works_count": 18
     },
     {
       "code": "green",
       "label_es": "Verde",
-      "works_count": 64
+      "works_count": 63
     },
     {
       "code": "hybrid",
       "label_es": "Híbrido",
-      "works_count": 52
+      "works_count": 45
     },
     {
       "code": "bronze",
       "label_es": "Bronce",
-      "works_count": 16
+      "works_count": 15
     },
     {
       "code": "closed",
@@ -1214,34 +1196,6 @@
     }
   ],
   "recent_works": [
-    {
-      "id": "W7165541791",
-      "openalex_id": "https://openalex.org/W7165541791",
-      "doi": "10.4067/s0718-4816202600011534",
-      "arxiv_id": "",
-      "pmid": "",
-      "title": "Desarrollo e implementación de base de datos para seguimiento y control de hipoacusia",
-      "abstract": "Introducción: La hipoacusia es una enfermedad frecuente. Sabemos que más del 5% de la población padece una pérdida auditiva discapacitante. Su prevalencia aumenta con la edad; se estima que en el año 2050 más de 900 millones de personas en el mundo la padecerán y 700 millones requerirán rehabilitación, con audífonos, cirugía o implante coclear, además de...",
-      "authors": "María José Herrera J; Marcos Goycoolea R.; Catherine Catenacci S.; José Manuel Zúñiga G.; Benjamín Alzérreca A.; Antonia Jadue F.",
-      "institutions": "Universidad de Los Andes; Universidad de los Andes",
-      "primary_institution": "Universidad de Los Andes",
-      "department": "Bolivia",
-      "countries": "BO; CL; CO; VE",
-      "year": 2026,
-      "publication_date": "2026-12-01",
-      "venue": "Revista de otorrinolaringología y cirugía de cabeza y cuello",
-      "primary_topic": "Hearing Loss and Rehabilitation",
-      "topics": "Hearing Loss and Rehabilitation; Electronic Health Records Systems; Hearing, Cochlea, Tinnitus, Genetics",
-      "is_open_access": true,
-      "oa_status": "diamond",
-      "oa_url": "https://www.scielo.cl/pdf/orl/v86n1/0718-4816-orl-86-01-0015.pdf",
-      "url": "https://doi.org/10.4067/s0718-4816202600011534",
-      "cited_by_count": 0,
-      "language": "es",
-      "work_type": "article",
-      "source": "openalex",
-      "sources": "openalex"
-    },
     {
       "id": "W7240533846",
       "openalex_id": "https://openalex.org/W7240533846",
@@ -1495,146 +1449,6 @@
       "sources": "openalex"
     },
     {
-      "id": "W7240568343",
-      "openalex_id": "https://openalex.org/W7240568343",
-      "doi": "",
-      "arxiv_id": "",
-      "pmid": "",
-      "title": "Norbert Molina-Medina y Oscar Fernández-Guillén. La Asistencia Oficial para el Desarrollo de Japón en Venezuela (1959-2019). Mérida, Centro de Estudios de África, Asia y Diásporas Latinoamericanas y Caribeñas “José Manuel Briceño Monzillo”, 102 págs. 2025.",
-      "abstract": "La Asistencia Oficial para el Desarrollo (ODA, por sus siglas en inglés) del Japón constituye uno de los ejes fundamentales de su política exterior y un instrumento primordial de cooperación internacional.",
-      "authors": "Adrián Medina Márquez",
-      "institutions": "Universidad de Los Andes",
-      "primary_institution": "Universidad de Los Andes",
-      "department": "Bolivia",
-      "countries": "BO; VE",
-      "year": 2026,
-      "publication_date": "2026-11-26",
-      "venue": "Humania del Sur: Revista de Estudios Latinoamericanos, Africanos y Asiáticos",
-      "primary_topic": "International Development and Aid",
-      "topics": "International Development and Aid; International Relations in Latin America; International Relations and Foreign Policy",
-      "is_open_access": true,
-      "oa_status": "hybrid",
-      "oa_url": "http://erevistas.saber.ula.ve/index.php/humaniadelsur/article/view/23537",
-      "url": "http://erevistas.saber.ula.ve/index.php/humaniadelsur/article/view/23537",
-      "cited_by_count": 0,
-      "language": "es",
-      "work_type": "book-review",
-      "source": "openalex",
-      "sources": "openalex"
-    },
-    {
-      "id": "W7240712104",
-      "openalex_id": "https://openalex.org/W7240712104",
-      "doi": "",
-      "arxiv_id": "",
-      "pmid": "",
-      "title": "Editorial",
-      "abstract": "Para el Consejo Editorial de Humania del Sur, iniciar el año 2027 abordando el Indo-Pacífico representa un tema de suma importancia en su línea de análisis y publicación. Esta parte del planeta concentra múltiples dimensiones de estudio y prioridades en el ámbito de la política internacional y su historicidad. Por los momentos, nos limitamos solo a alguno...",
-      "authors": "Hernán Lucena Molero",
-      "institutions": "Universidad de Los Andes",
-      "primary_institution": "Universidad de Los Andes",
-      "department": "Bolivia",
-      "countries": "BO; VE",
-      "year": 2026,
-      "publication_date": "2026-11-26",
-      "venue": "Humania del Sur: Revista de Estudios Latinoamericanos, Africanos y Asiáticos",
-      "primary_topic": "International Relations and Foreign Policy",
-      "topics": "International Relations and Foreign Policy; Maritime Security and History; Japanese History and Culture",
-      "is_open_access": true,
-      "oa_status": "hybrid",
-      "oa_url": "http://erevistas.saber.ula.ve/index.php/humaniadelsur/article/view/23529",
-      "url": "http://erevistas.saber.ula.ve/index.php/humaniadelsur/article/view/23529",
-      "cited_by_count": 0,
-      "language": "es",
-      "work_type": "editorial",
-      "source": "openalex",
-      "sources": "openalex"
-    },
-    {
-      "id": "W7240737867",
-      "openalex_id": "https://openalex.org/W7240737867",
-      "doi": "",
-      "arxiv_id": "",
-      "pmid": "",
-      "title": "Diálogo con...Carmen Tirado: \"La propuesta de Japón se distingue por centrarse en la defensa del Estado de derecho\"",
-      "abstract": "Japón ha pasado de ser un actor eminentemente económico a tener un papel más activo en la arquitectura regional de seguridad.",
-      "authors": "María Nohelia Parra",
-      "institutions": "Universidad de Los Andes",
-      "primary_institution": "Universidad de Los Andes",
-      "department": "Bolivia",
-      "countries": "BO; VE",
-      "year": 2026,
-      "publication_date": "2026-11-26",
-      "venue": "Humania del Sur: Revista de Estudios Latinoamericanos, Africanos y Asiáticos",
-      "primary_topic": "International Relations and Foreign Policy",
-      "topics": "International Relations and Foreign Policy; International Relations in Latin America; Global Peace and Security Dynamics",
-      "is_open_access": true,
-      "oa_status": "hybrid",
-      "oa_url": "http://erevistas.saber.ula.ve/index.php/humaniadelsur/article/view/23535",
-      "url": "http://erevistas.saber.ula.ve/index.php/humaniadelsur/article/view/23535",
-      "cited_by_count": 0,
-      "language": "es",
-      "work_type": "article",
-      "source": "openalex",
-      "sources": "openalex"
-    },
-    {
-      "id": "W7240744538",
-      "openalex_id": "https://openalex.org/W7240744538",
-      "doi": "",
-      "arxiv_id": "",
-      "pmid": "",
-      "title": "Scientific output in China, Japan, and South Korea (2015–2025). Lessons for Venezuela",
-      "abstract": "China, Japón y Corea del Sur demuestran que la inversión en I+D y reformas educativas impulsan el avance tecnológico. El objetivo es comparar estas variables para extraer lecciones aplicables a Venezuela. Datos revelan que China lidera en volumen, pasando del 5 % (2000) al 27 % de la producción científica mundial (2022); Corea del Sur destaca en inversión...",
-      "authors": "Maria Alejandra Lacruz; Manuel Morocoima; Norbert Molina Medina",
-      "institutions": "Universidad de Los Andes",
-      "primary_institution": "Universidad de Los Andes",
-      "department": "Bolivia",
-      "countries": "BO; VE",
-      "year": 2026,
-      "publication_date": "2026-11-26",
-      "venue": "Humania del Sur: Revista de Estudios Latinoamericanos, Africanos y Asiáticos",
-      "primary_topic": "Science, Technology, and Education in Latin America",
-      "topics": "Science, Technology, and Education in Latin America; Research, Science, and Academia; scientometrics and bibliometrics research",
-      "is_open_access": true,
-      "oa_status": "hybrid",
-      "oa_url": "http://erevistas.saber.ula.ve/index.php/humaniadelsur/article/view/23534",
-      "url": "http://erevistas.saber.ula.ve/index.php/humaniadelsur/article/view/23534",
-      "cited_by_count": 0,
-      "language": "es",
-      "work_type": "article",
-      "source": "openalex",
-      "sources": "openalex"
-    },
-    {
-      "id": "W7240806527",
-      "openalex_id": "https://openalex.org/W7240806527",
-      "doi": "",
-      "arxiv_id": "",
-      "pmid": "",
-      "title": "Valdivia Caballero, Virginia Leticia y Uscanga Prieto y Alejandro Carlos (coords.). Japón ante la tercera década del siglo XXI: Retos económicos, políticos y culturales emergentes. México, Universidad Nacional Autónoma de México, Facultad de Ciencias Políticas y Sociales, 200 págs. 2025.",
-      "abstract": "La obra Japón ante la tercera década del siglo XXI: Retos económicos, políticos y culturales emergentes representa la continuidad de un esfuerzo académico iberoamericano dedicado al estudio de Japón, cuyos antecedentes se remontan al Primer Simposio Iberoamericano de Estudios sobre Japón (2007), dedicado a “Japón en transición”, y al segundo encuentro (20...",
-      "authors": "Marcos Guillermo Mizerit Trivi",
-      "institutions": "Universidad de Los Andes",
-      "primary_institution": "Universidad de Los Andes",
-      "department": "Bolivia",
-      "countries": "BO; VE",
-      "year": 2026,
-      "publication_date": "2026-11-26",
-      "venue": "Humania del Sur: Revista de Estudios Latinoamericanos, Africanos y Asiáticos",
-      "primary_topic": "Japanese History and Culture",
-      "topics": "Japanese History and Culture; International Relations and Foreign Policy; Asian Culture and Media Studies",
-      "is_open_access": true,
-      "oa_status": "hybrid",
-      "oa_url": "http://erevistas.saber.ula.ve/index.php/humaniadelsur/article/view/23538",
-      "url": "http://erevistas.saber.ula.ve/index.php/humaniadelsur/article/view/23538",
-      "cited_by_count": 0,
-      "language": "es",
-      "work_type": "book-review",
-      "source": "openalex",
-      "sources": "openalex"
-    },
-    {
       "id": "W7239797353",
       "openalex_id": "https://openalex.org/W7239797353",
       "doi": "10.69633/kw1zmv14",
@@ -1768,6 +1582,174 @@
       "oa_status": "hybrid",
       "oa_url": "https://revista.uasb.edu.bo/ciencias-pedagogicas/article/download/301/133",
       "url": "https://doi.org/10.69633/c3xqrs39",
+      "cited_by_count": 0,
+      "language": "es",
+      "work_type": "article",
+      "source": "openalex",
+      "sources": "openalex"
+    },
+    {
+      "id": "W7240038635",
+      "openalex_id": "https://openalex.org/W7240038635",
+      "doi": "10.69633/kt6fyd54",
+      "arxiv_id": "",
+      "pmid": "",
+      "title": "Estructuras latentes del rendimiento académico y la paradoja de la densidad: Análisis multivariante en el municipio de Villa Poopó – Bolivia (2024-2025)",
+      "abstract": "Esta investigación analiza la estructura del rendimiento académico en estudiantes de tercero a sexto de secundaria del municipio de Villa Poopó (Oruro, Bolivia) durante las gestiones 2024 y 2025. A partir de un conjunto de datos de 585 registros, se aplicaron el Análisis de Componentes Principales (ACP) y la Clasificación Jerárquica sobre Componentes Prin...",
+      "authors": "Ronald Franklin Delgado Ayaviri",
+      "institutions": "Oruro Technical University",
+      "primary_institution": "Oruro Technical University",
+      "department": "Bolivia",
+      "countries": "BO",
+      "year": 2026,
+      "publication_date": "2026-11-25",
+      "venue": "Revista andina de investigaciones en ciencias pedagógicas.",
+      "primary_topic": "Educational Outcomes and Influences",
+      "topics": "Educational Outcomes and Influences; School Choice and Performance; Online Learning and Analytics",
+      "is_open_access": true,
+      "oa_status": "hybrid",
+      "oa_url": "https://revista.uasb.edu.bo/ciencias-pedagogicas/article/download/377/127",
+      "url": "https://doi.org/10.69633/kt6fyd54",
+      "cited_by_count": 0,
+      "language": "es",
+      "work_type": "article",
+      "source": "openalex",
+      "sources": "openalex"
+    },
+    {
+      "id": "W7240050937",
+      "openalex_id": "https://openalex.org/W7240050937",
+      "doi": "10.69633/7x1hgw51",
+      "arxiv_id": "",
+      "pmid": "",
+      "title": "Mediación digital transdisciplinar en diseño arquitectónico: eXeLearning y ChatGPT en Taller V de la FAU-UTO",
+      "abstract": "La integración de tecnologías digitales en la enseñanza arquitectónica exige superar su uso instrumental y examinar su papel en procesos formativos situados y transdisciplinares. El estudio analizó la integración pedagógica de eXeLearning y ChatGPT en relación con la participación, el rendimiento académico, la autonomía cognitiva y la reflexión proyectual...",
+      "authors": "Jhonny Iván Oporto Berrios; Sofía Miranda Oporto Rosso",
+      "institutions": "Escuela Militar de Ingeniería; Universidad Privada Boliviana",
+      "primary_institution": "Escuela Militar de Ingeniería",
+      "department": "Bolivia",
+      "countries": "BO",
+      "year": 2026,
+      "publication_date": "2026-11-25",
+      "venue": "Revista andina de investigaciones en ciencias pedagógicas.",
+      "primary_topic": "Artificial Intelligence in Education",
+      "topics": "Artificial Intelligence in Education; Educational Technology and E-Learning; Architecture, Art, Education",
+      "is_open_access": true,
+      "oa_status": "hybrid",
+      "oa_url": "https://revista.uasb.edu.bo/ciencias-pedagogicas/article/download/347/132",
+      "url": "https://doi.org/10.69633/7x1hgw51",
+      "cited_by_count": 0,
+      "language": "es",
+      "work_type": "article",
+      "source": "openalex",
+      "sources": "openalex"
+    },
+    {
+      "id": "W7240061083",
+      "openalex_id": "https://openalex.org/W7240061083",
+      "doi": "10.69633/8myjph13",
+      "arxiv_id": "",
+      "pmid": "",
+      "title": "Cribaje de estudiantes con posible alta capacidad intelectual mediante el test de matrices progresivas coloreadas de Raven",
+      "abstract": "Este estudio actualiza una investigación previa sobre la identificación de estudiantes con posibles altas capacidades intelectuales en el municipio de Potosí, Bolivia, con base en el test de Matrices Progresivas Coloreadas de Raven, como herramienta de cribaje. Se adoptó un diseño descriptivo transversal con enfoque cuantitativo y se aplicó la prueba a 42...",
+      "authors": "Luis Vicente Guerra Lima",
+      "institutions": "Universidad Privada Domingo Savio",
+      "primary_institution": "Universidad Privada Domingo Savio",
+      "department": "Bolivia",
+      "countries": "BO",
+      "year": 2026,
+      "publication_date": "2026-11-25",
+      "venue": "Revista andina de investigaciones en ciencias pedagógicas.",
+      "primary_topic": "Education, Achievement, and Giftedness",
+      "topics": "Education, Achievement, and Giftedness; Cognitive Abilities and Testing; Educational and Psychological Assessments",
+      "is_open_access": true,
+      "oa_status": "hybrid",
+      "oa_url": "https://revista.uasb.edu.bo/ciencias-pedagogicas/article/download/360/131",
+      "url": "https://doi.org/10.69633/8myjph13",
+      "cited_by_count": 0,
+      "language": "es",
+      "work_type": "article",
+      "source": "openalex",
+      "sources": "openalex"
+    },
+    {
+      "id": "W7240064328",
+      "openalex_id": "https://openalex.org/W7240064328",
+      "doi": "10.69633/e8382264",
+      "arxiv_id": "",
+      "pmid": "",
+      "title": "Aplicación de herramientas pedagógicas para el desarrollo de habilidades blandas en estudiantes de sexto de secundaria en Oruro-Bolivia",
+      "abstract": "La formación secundaria tiende a priorizar contenidos académicos y competencias técnicas, dejando en segundo plano el desarrollo de las habilidades blandas. En ese sentido se realizó un estudio para determinar qué herramientas pedagógicas son aplicables para el desarrollo de habilidades blandas en estudiantes de sexto de secundaria de la ciudad de Oruro,...",
+      "authors": "Ronald Hugo Blanco Aguilar",
+      "institutions": "Universidad Privada Domingo Savio",
+      "primary_institution": "Universidad Privada Domingo Savio",
+      "department": "Bolivia",
+      "countries": "BO",
+      "year": 2026,
+      "publication_date": "2026-11-25",
+      "venue": "Revista andina de investigaciones en ciencias pedagógicas.",
+      "primary_topic": "Social Skills and Education",
+      "topics": "Social Skills and Education; Higher Education and Employability; Higher Education Teaching and Evaluation",
+      "is_open_access": true,
+      "oa_status": "hybrid",
+      "oa_url": "https://revista.uasb.edu.bo/ciencias-pedagogicas/article/download/362/130",
+      "url": "https://doi.org/10.69633/e8382264",
+      "cited_by_count": 0,
+      "language": "es",
+      "work_type": "article",
+      "source": "openalex",
+      "sources": "openalex"
+    },
+    {
+      "id": "W7240099898",
+      "openalex_id": "https://openalex.org/W7240099898",
+      "doi": "10.1080/10978526.2026.2751676",
+      "arxiv_id": "",
+      "pmid": "",
+      "title": "Greenwashing and Energy Governance: Structural Evidence and Actor Mapping",
+      "abstract": "This study examines greenwashing in the energy sector, focusing on Bolivia as a critical case within Latin America and the Caribbean. In this setting, greenwashing operates as a persistent governance outcome when institutional design, verification capacity, and actor incentives align around symbolic compliance rather than operational change. To analyze th...",
+      "authors": "Ramiro Flores-Rodríguez; Fabiola Monje-Cueto",
+      "institutions": "Universidad Mayor de San Andrés; Universidad Privada Boliviana",
+      "primary_institution": "Universidad Mayor de San Andrés",
+      "department": "Bolivia",
+      "countries": "BO",
+      "year": 2026,
+      "publication_date": "2026-11-25",
+      "venue": "Latin American Business Review",
+      "primary_topic": "Governance, Compliance, and Sustainability",
+      "topics": "Governance, Compliance, and Sustainability; Regulation and Compliance Studies; Corporate Social Responsibility Reporting",
+      "is_open_access": false,
+      "oa_status": "closed",
+      "oa_url": "",
+      "url": "https://doi.org/10.1080/10978526.2026.2751676",
+      "cited_by_count": 0,
+      "language": "en",
+      "work_type": "article",
+      "source": "openalex",
+      "sources": "openalex"
+    },
+    {
+      "id": "W7240101281",
+      "openalex_id": "https://openalex.org/W7240101281",
+      "doi": "10.69633/8jqxv758",
+      "arxiv_id": "",
+      "pmid": "",
+      "title": "Docencia universitaria bajo presión fiscal y normativa: La universidad pública boliviana frente al avance de agendas conservadoras en la región andina",
+      "abstract": "Entre 2022 y 2026, cuatro países de la Comunidad Andina atravesaron episodios de presión sobre el financiamiento y la autonomía de sus universidades públicas, con efectos directos sobre las condiciones concretas en que se ejerce la docencia universitaria: congelamiento o pérdida real del salario del profesorado, disputas sobre el financiamiento a la inves...",
+      "authors": "Gustavo Mayner Alarcón",
+      "institutions": "Universidad Católica Boliviana San Pablo",
+      "primary_institution": "Universidad Católica Boliviana San Pablo",
+      "department": "Bolivia",
+      "countries": "BO",
+      "year": 2026,
+      "publication_date": "2026-11-25",
+      "venue": "Revista andina de investigaciones en ciencias pedagógicas.",
+      "primary_topic": "Higher Education in Latin America",
+      "topics": "Higher Education in Latin America; Academic Freedom and Politics; University Challenges and Reforms",
+      "is_open_access": true,
+      "oa_status": "hybrid",
+      "oa_url": "https://revista.uasb.edu.bo/ciencias-pedagogicas/article/download/380/129",
+      "url": "https://doi.org/10.69633/8jqxv758",
       "cited_by_count": 0,
       "language": "es",
       "work_type": "article",
@@ -2200,13 +2182,13 @@
   "sources_coverage": [
     {
       "source": "openalex",
-      "works_count": 160,
-      "share_pct": 88.89
+      "works_count": 148,
+      "share_pct": 88.1
     },
     {
       "source": "arxiv",
       "works_count": 20,
-      "share_pct": 11.11
+      "share_pct": 11.9
     }
   ],
   "provenance": {
