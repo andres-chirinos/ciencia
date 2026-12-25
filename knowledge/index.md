@@ -37,7 +37,7 @@ Paquete reproducible y autocontenido conforme a **OKF v0.3** y **ODKN v0.4** par
 - [Clasificaciones controladas (`classifications/`, 4)](./classifications/index.md)
 - [Correspondencias XKOS (`crosswalks/`, 1)](./crosswalks/index.md)
 - [Variables Contract-First (`variables/`, 8)](./variables/index.md)
-- [Reglas de calidad y gobernanza (`rules/`, 2)](./rules/index.md)
+- [Reglas de calidad y gobernanza (`rules/`, 3)](./rules/index.md)
 - [Cómputos atestiguados (`computations/`, 3)](./computations/index.md)
 - [Métricas del observatorio (`metrics/`, 1)](./metrics/index.md)
 - [Guías de ejecución (`skills/`, 1)](./skills/index.md)

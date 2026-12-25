@@ -1,7 +1,7 @@
 name: bolivia-science-works
 title: Corpus de publicaciones científicas de Bolivia (2000–2026)
-description: Registro bibliográfico de 180 publicaciones científicas con afiliación boliviana armonizadas
-  entre OpenAlex y arXiv, con estado de acceso abierto, disciplina y citas.
+description: Registro bibliográfico de 168 publicaciones científicas verificadas con afiliación boliviana
+  armonizadas entre OpenAlex y arXiv, tras cuarentena de 12 homónimos de UNANDES.
 version: 1.1.0
 licenses:
 - name: CC-BY-4.0

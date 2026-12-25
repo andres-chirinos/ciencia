@@ -1,26 +1,25 @@
 institution_id,name,short_name,ror_id,city,department,country_code,institution_type,works_count,oa_works_count,oa_rate,cited_by_count,avg_citations,h_index_est,top_discipline,rank
 I122147150,Universidad Mayor de San Andrés,UMSA,https://ror.org/00k4v9x79,La Paz,La Paz,BO,education,7855,5106,65.0,106637,13.58,137,Ethnobotanical and Medicinal Plants Studies,1
-I4210143738,Universidad de Los Andes,UNANDES,https://ror.org/04pqpvr75,La Paz,La Paz,BO,education,7517,4886,65.0,28569,3.8,64,History and Politics in Latin America,2
-I120753068,Universidad La Salle,Universidad La Sal,https://ror.org/05sr4vg14,La Paz,La Paz,BO,education,5405,3513,65.0,4162,0.77,18,Agriculture and Agroindustry Studies,3
-I4210146931,Universidad Andina Simón Bolívar,UASB,https://ror.org/03jrrzr69,Sucre,Chuquisaca,BO,education,3283,2134,65.0,16592,5.05,48,Comparative constitutional jurisprudence studies,4
-I3133389274,Universidad Mayor de San Simón,UMSS,https://ror.org/03z27es23,Cochabamba,Cochabamba,BO,education,3026,1967,65.0,50536,16.7,108,"Fish biology, ecology, and behavior",5
-I917866944,Universidad Católica Boliviana San Pablo,Universidad Católi,https://ror.org/036b2ns30,La Paz,La Paz,BO,education,2061,1340,65.02,17017,8.26,49,Latin American history and culture,6
-I4210131263,Universidad Privada del Valle,Univalle,https://ror.org/03wjn2094,Cochabamba,Cochabamba,BO,education,894,581,64.99,2092,2.34,22,ICT and E-Learning in Education,7
-I4210126780,University of Saint Francis Xavier,USFX,https://ror.org/039fm7e11,Sucre,Chuquisaca,BO,education,863,561,65.01,5358,6.21,33,Comparative constitutional jurisprudence studies,8
-I104362916,Gabriel René Moreno Autonomous University,UAGRM,https://ror.org/01w17ks16,Santa Cruz,Santa Cruz,BO,education,860,559,65.0,24867,28.92,70,Forest ecology and management,9
-I4210087861,Museo de Historia Natural Noel Kempff Mercado,Museo de Historia ,https://ror.org/006y63v75,Santa Cruz,Santa Cruz,BO,archive,811,527,64.98,33053,40.76,86,Botany and Plant Ecology Studies,10
-I4210131140,Universidad Privada Boliviana,UPB,https://ror.org/03758j340,Cochabamba,Cochabamba,BO,education,793,515,64.94,6746,8.51,36,Radio Wave Propagation Studies,11
-I4210126354,Ministerio de Salud,Ministerio de Salu,https://ror.org/030yqfm02,La Paz,La Paz,BO,government,522,339,64.94,15071,28.87,50,Trypanosoma species research and implications,12
-I96355252,Oruro Technical University,UTO,https://ror.org/019c89h28,Oruro,Oruro,BO,education,485,315,64.95,2717,5.6,26,scientometrics and bibliometrics research,13
-I4210141465,Institut de Recherche pour le Développement,IRD,https://ror.org/03xx98n35,La Paz,La Paz,BO,government,434,282,64.98,16837,38.79,71,Trypanosoma species research and implications,14
-I4210140168,Universidad Privada Domingo Savio,UPDS,https://ror.org/04db0t411,Santa Cruz,Santa Cruz,BO,education,351,228,64.96,588,1.68,11,Comparative constitutional jurisprudence studies,15
-I4210160257,Universidad Pública de El Alto,UPEA,https://ror.org/05khdc453,La Paz,La Paz,BO,education,346,225,65.03,827,2.39,14,Artificial Intelligence in Education,16
-I4210163056,Universidad Técnica Privada Cosmos,UNITEPC,https://ror.org/05ddevr29,Cochabamba,Cochabamba,BO,education,332,216,65.06,383,1.15,9,Dental Health and Care Utilization,17
-I4210095536,Universidad Privada Franz Tamayo,Unifranz,https://ror.org/00nw66q03,La Paz,La Paz,BO,education,307,200,65.15,7136,23.24,33,COVID-19 Clinical Research Studies,18
-I4210087195,Universidad Privada de Santa Cruz de la Sierra,UPSA,https://ror.org/004nyzb81,Santa Cruz,Santa Cruz,BO,education,281,183,65.12,3261,11.6,25,Psychometric Methodologies and Testing,19
-I4210136363,Universidad Autónoma del Beni,UAB,https://ror.org/03ztnr397,Trinidad,Beni,BO,education,276,179,64.86,12353,44.76,44,"Fish biology, ecology, and behavior",20
-I4210145171,Universidad Cristiana de Bolivia,UCEBOL,https://ror.org/03fjqhm56,Santa Cruz,Santa Cruz,BO,education,252,164,65.08,495,1.96,12,Ovarian function and disorders,21
-I4210120507,Fundación PROINPA,Fundación PROINPA,https://ror.org/02emy3543,Cochabamba,Cochabamba,BO,other,250,162,64.8,5885,23.54,44,Genetics and Plant Breeding,22
-I4405284622,Museo de Historia Natural Alcide d'Orbigny,Museo de Historia ,https://ror.org/03x1qb395,Cochabamba,Cochabamba,BO,archive,243,158,65.02,3651,15.02,25,Amphibian and Reptile Biology,23
-I3132485222,Tomás Frías Autonomous University,UATF,https://ror.org/00j0prg66,Potosí,Potosí,BO,education,234,152,64.96,4622,19.75,26,Evolution and Paleontology Studies,24
-I4210132365,Bolivia Adventist University,UAB,https://ror.org/02x6tcp11,Cochabamba,Cochabamba,BO,education,221,144,65.16,439,1.99,10,Biblical Studies and Interpretation,25
+I120753068,Universidad La Salle,Universidad La Sal,https://ror.org/05sr4vg14,La Paz,La Paz,BO,education,5405,3513,65.0,4162,0.77,18,Agriculture and Agroindustry Studies,2
+I4210146931,Universidad Andina Simón Bolívar,UASB,https://ror.org/03jrrzr69,Sucre,Chuquisaca,BO,education,3283,2134,65.0,16592,5.05,48,Comparative constitutional jurisprudence studies,3
+I3133389274,Universidad Mayor de San Simón,UMSS,https://ror.org/03z27es23,Cochabamba,Cochabamba,BO,education,3026,1967,65.0,50536,16.7,108,"Fish biology, ecology, and behavior",4
+I917866944,Universidad Católica Boliviana San Pablo,Universidad Católi,https://ror.org/036b2ns30,La Paz,La Paz,BO,education,2061,1340,65.02,17017,8.26,49,Latin American history and culture,5
+I4210131263,Universidad Privada del Valle,Univalle,https://ror.org/03wjn2094,Cochabamba,Cochabamba,BO,education,894,581,64.99,2092,2.34,22,ICT and E-Learning in Education,6
+I4210126780,University of Saint Francis Xavier,USFX,https://ror.org/039fm7e11,Sucre,Chuquisaca,BO,education,863,561,65.01,5358,6.21,33,Comparative constitutional jurisprudence studies,7
+I104362916,Gabriel René Moreno Autonomous University,UAGRM,https://ror.org/01w17ks16,Santa Cruz,Santa Cruz,BO,education,860,559,65.0,24867,28.92,70,Forest ecology and management,8
+I4210087861,Museo de Historia Natural Noel Kempff Mercado,Museo de Historia ,https://ror.org/006y63v75,Santa Cruz,Santa Cruz,BO,archive,811,527,64.98,33053,40.76,86,Botany and Plant Ecology Studies,9
+I4210131140,Universidad Privada Boliviana,UPB,https://ror.org/03758j340,Cochabamba,Cochabamba,BO,education,793,515,64.94,6746,8.51,36,Radio Wave Propagation Studies,10
+I4210126354,Ministerio de Salud,Ministerio de Salu,https://ror.org/030yqfm02,La Paz,La Paz,BO,government,522,339,64.94,15071,28.87,50,Trypanosoma species research and implications,11
+I96355252,Oruro Technical University,UTO,https://ror.org/019c89h28,Oruro,Oruro,BO,education,485,315,64.95,2717,5.6,26,scientometrics and bibliometrics research,12
+I4210141465,Institut de Recherche pour le Développement,IRD,https://ror.org/03xx98n35,La Paz,La Paz,BO,government,434,282,64.98,16837,38.79,71,Trypanosoma species research and implications,13
+I4210140168,Universidad Privada Domingo Savio,UPDS,https://ror.org/04db0t411,Santa Cruz,Santa Cruz,BO,education,351,228,64.96,588,1.68,11,Comparative constitutional jurisprudence studies,14
+I4210160257,Universidad Pública de El Alto,UPEA,https://ror.org/05khdc453,La Paz,La Paz,BO,education,346,225,65.03,827,2.39,14,Artificial Intelligence in Education,15
+I4210163056,Universidad Técnica Privada Cosmos,UNITEPC,https://ror.org/05ddevr29,Cochabamba,Cochabamba,BO,education,332,216,65.06,383,1.15,9,Dental Health and Care Utilization,16
+I4210095536,Universidad Privada Franz Tamayo,Unifranz,https://ror.org/00nw66q03,La Paz,La Paz,BO,education,307,200,65.15,7136,23.24,33,COVID-19 Clinical Research Studies,17
+I4210087195,Universidad Privada de Santa Cruz de la Sierra,UPSA,https://ror.org/004nyzb81,Santa Cruz,Santa Cruz,BO,education,281,183,65.12,3261,11.6,25,Psychometric Methodologies and Testing,18
+I4210136363,Universidad Autónoma del Beni,UAB,https://ror.org/03ztnr397,Trinidad,Beni,BO,education,276,179,64.86,12353,44.76,44,"Fish biology, ecology, and behavior",19
+I4210145171,Universidad Cristiana de Bolivia,UCEBOL,https://ror.org/03fjqhm56,Santa Cruz,Santa Cruz,BO,education,252,164,65.08,495,1.96,12,Ovarian function and disorders,20
+I4210120507,Fundación PROINPA,Fundación PROINPA,https://ror.org/02emy3543,Cochabamba,Cochabamba,BO,other,250,162,64.8,5885,23.54,44,Genetics and Plant Breeding,21
+I4405284622,Museo de Historia Natural Alcide d'Orbigny,Museo de Historia ,https://ror.org/03x1qb395,Cochabamba,Cochabamba,BO,archive,243,158,65.02,3651,15.02,25,Amphibian and Reptile Biology,22
+I3132485222,Tomás Frías Autonomous University,UATF,https://ror.org/00j0prg66,Potosí,Potosí,BO,education,234,152,64.96,4622,19.75,26,Evolution and Paleontology Studies,23
+I4210132365,Bolivia Adventist University,UAB,https://ror.org/02x6tcp11,Cochabamba,Cochabamba,BO,education,221,144,65.16,439,1.99,10,Biblical Studies and Interpretation,24

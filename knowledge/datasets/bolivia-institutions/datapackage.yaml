@@ -1,7 +1,7 @@
 name: bolivia-institutions
 title: Directorio y desempeño de instituciones científicas de Bolivia
-description: Indicadores bibliométricos de 25 universidades, centros y repositorios bolivianos con identificador
-  ROR, departamento, producción, acceso abierto, citas e índice h estimado.
+description: Indicadores bibliométricos de 24 universidades, centros y repositorios bolivianos verificados
+  con identificador ROR, departamento, producción, acceso abierto, citas e índice h estimado.
 version: 1.1.0
 licenses:
 - name: CC-BY-4.0

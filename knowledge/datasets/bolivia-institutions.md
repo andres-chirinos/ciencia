@@ -1,8 +1,8 @@
 ---
 type: Dataset
 title: Directorio y desempeño de instituciones científicas de Bolivia
-description: Indicadores bibliométricos de 25 universidades, centros y repositorios bolivianos con identificador
-  ROR, departamento, producción, acceso abierto, citas e índice h estimado.
+description: Indicadores bibliométricos de 24 universidades, centros y repositorios bolivianos verificados
+  con identificador ROR, departamento, producción, acceso abierto, citas e índice h estimado.
 resource: /datasets/bolivia-institutions/bolivia_institutions.csv
 tags:
 - bolivia
@@ -36,26 +36,26 @@ x-odkn:
   metadata:
   - standard: datapackage/2.0
     path: /datasets/bolivia-institutions/datapackage.yaml
-    sha256: c0f94d1386cd70fd6d4541090fd763486856bea198319fcb25fc136bf5262b7b
+    sha256: b510657843a813f0de5e973a6566e496810cda3f84567ec31461ea73d6fbc235
     license: CC-BY-4.0
     publisher:
       name: Ciencia Abierta Bolivia
   contracts:
   - standard: tableschema/datapackage
     path: /datasets/bolivia-institutions/datapackage.yaml
-    sha256: c0f94d1386cd70fd6d4541090fd763486856bea198319fcb25fc136bf5262b7b
+    sha256: b510657843a813f0de5e973a6566e496810cda3f84567ec31461ea73d6fbc235
     format: yaml
   distributions:
   - path: /datasets/bolivia-institutions/bolivia_institutions.csv
-    sha256: ae68cc1f5c3e553d682255c00d0e3b53c68626128a3138b270dde963d1b72e2b
+    sha256: 12a5a1ad92fe51d5208e66f55d400cc5d389a6b3c14a3157148da46f92433ff1
     media_type: text/csv
     format: csv
-    byte_size: 4658
+    byte_size: 4491
   - path: /datasets/bolivia-institutions/bolivia_institutions.parquet
-    sha256: 1a0ccbeeef8832bbcd260621d3ffbcc342ea559d4bf0796ae568d15f2646b199
+    sha256: 71a51d9209b5bb03f5e395930f9bc6541859ca1c08e184cdb820c94f3ed4824c
     media_type: application/vnd.apache.parquet
     format: parquet
-    byte_size: 13085
+    byte_size: 12927
   lineage:
   - relation: prov:wasGeneratedBy
     ref: https://github.com/andres-chirinos/ciencia/blob/main/scripts/harvest_bolivia.py
@@ -70,12 +70,14 @@ x-odkn:
     path: /concepts/research-institution.md
   - predicate: skos:related
     path: /crosswalks/ciencia-departamentos-a-ine-dpa.md
+  - predicate: skos:related
+    path: /rules/cuarentena-homonimo-unandes.md
   - predicate: skos:relatedMatch
     ref: wd:Q31855
 ---
 
 # Directorio y desempeño de instituciones científicas de Bolivia
 
-Cubre 25 instituciones bolivianas en 7 departamentos activos (`La Paz`, `Cochabamba`, `Santa Cruz`, `Chuquisaca`, `Oruro`, `Beni`, `Potosí`), documentadas con su contrato Frictionless[^dp-bolivia-institutions]. La cobertura frente a los 9 departamentos INE-DPA (incluyendo `Tarija` y `Pando` con conteo `0`) se formaliza en el [crosswalk departamental](../crosswalks/ciencia-departamentos-a-ine-dpa.md).
+Cubre 24 instituciones bolivianas verificadas en 7 departamentos activos (`La Paz`, `Cochabamba`, `Santa Cruz`, `Chuquisaca`, `Oruro`, `Beni`, `Potosí`), documentadas con su contrato Frictionless[^dp-bolivia-institutions]. La exclusión auditable del homónimo `I4210143738` (UNANDES) se documenta en [cuarentena-homonimo-unandes](../rules/cuarentena-homonimo-unandes.md), y la cobertura frente a los 9 departamentos INE-DPA (incluyendo `Tarija` y `Pando` con conteo `0`) en el [crosswalk departamental](../crosswalks/ciencia-departamentos-a-ine-dpa.md).
 
 - Variables asociadas: [`department`](../variables/department.md), [`institution_type`](../variables/institution-type.md), [`h_index_est`](../variables/h-index-est.md)

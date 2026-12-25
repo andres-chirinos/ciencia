@@ -1,11 +1,11 @@
 {
-  "checked_at": "2026-12-24T23:41:37Z",
+  "checked_at": "2026-12-25T00:11:55Z",
   "concept_id": "datasets/bolivia-topics",
   "distributions": [
     {
       "observed_profile": {
         "byte_size": 1415,
-        "profiled_at": "2026-12-24T23:41:37Z",
+        "profiled_at": "2026-12-25T00:11:55Z",
         "row_count": 15
       },
       "target_ref": "datasets/bolivia-topics/bolivia_topics.csv",

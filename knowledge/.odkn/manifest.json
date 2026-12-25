@@ -1,6 +1,6 @@
 {
   "schema_version": "0.3",
-  "generated_at": "2026-12-24T23:41:47Z",
+  "generated_at": "2026-12-25T00:11:56Z",
   "concepts": [
     {
       "concept_id": "classifications/bolivia-departments",
@@ -172,6 +172,12 @@
     },
     {
       "concept_id": "rules/cobertura-territorial-nacional",
+      "access": null,
+      "policy": null,
+      "attestations": []
+    },
+    {
+      "concept_id": "rules/cuarentena-homonimo-unandes",
       "access": null,
       "policy": null,
       "attestations": []

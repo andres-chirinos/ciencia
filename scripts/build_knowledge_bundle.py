@@ -241,7 +241,7 @@ Paquete reproducible y autocontenido conforme a **OKF v0.3** y **ODKN v0.4** par
 - [Clasificaciones controladas (`classifications/`, 4)](./classifications/index.md)
 - [Correspondencias XKOS (`crosswalks/`, 1)](./crosswalks/index.md)
 - [Variables Contract-First (`variables/`, 8)](./variables/index.md)
-- [Reglas de calidad y gobernanza (`rules/`, 2)](./rules/index.md)
+- [Reglas de calidad y gobernanza (`rules/`, 3)](./rules/index.md)
 - [Cómputos atestiguados (`computations/`, 3)](./computations/index.md)
 - [Métricas del observatorio (`metrics/`, 1)](./metrics/index.md)
 - [Guías de ejecución (`skills/`, 1)](./skills/index.md)
@@ -255,9 +255,10 @@ Paquete reproducible y autocontenido conforme a **OKF v0.3** y **ODKN v0.4** par
 
 ## 2026-12-24
 
+- Añadida la regla normativa `rules/cuarentena-homonimo-unandes.md` y puestos en cuarentena explícita (`data/processed/quarantine/`) la institución `I4210143738` (UNANDES Bolivia conflada por OpenAlex con Universidad de los Andes de Colombia, Venezuela y Chile) y 12 publicaciones homónimas asociadas (quedan 24 instituciones y 168 publicaciones verificadas).
 - Migrado el paquete ODKN v0.4 / OKF v0.3 a un bundle 100% autocontenido en `knowledge/` con `base_uri` canónico `https://andres-chirinos.github.io/ciencia/knowledge/` listo para registro en `datos-bo/bundles.yaml`.
 - Añadidos espejos Parquet junto a CSV UTF-8 sin BOM / LF dentro de `knowledge/datasets/`, `knowledge/classifications/` y `knowledge/crosswalks/`.
-- Reubicados los 8 conectores bibliográficos en `knowledge/services/` y añadidos 4 vocabularios en `knowledge/classifications/`, el crosswalk XKOS `ciencia-departamentos-a-ine-dpa` (con manejo explícito `1:0` para `"Bolivia"`), 8 variables Contract-First en `knowledge/variables/`, 2 reglas normativas en `knowledge/rules/` y la guía `knowledge/skills/run-duckdb.md` (artefactos Tier 2 en `status: draft` para revisión humana).
+- Reubicados los 8 conectores bibliográficos en `knowledge/services/` y añadidos 4 vocabularios en `knowledge/classifications/`, el crosswalk XKOS `ciencia-departamentos-a-ine-dpa` (con manejo explícito `1:0` para `"Bolivia"`), 8 variables Contract-First en `knowledge/variables/`, 3 reglas normativas en `knowledge/rules/` y la guía `knowledge/skills/run-duckdb.md` (artefactos Tier 2 en `status: draft` para revisión humana).
 
 ## 2026-12-13
 
@@ -265,7 +266,7 @@ Paquete reproducible y autocontenido conforme a **OKF v0.3** y **ODKN v0.4** par
 
 ## 2026-11-29
 
-- Publicación inicial del catálogo federado de ciencia abierta de Bolivia con cosecha OpenAlex + arXiv (2010–2026), 25 instituciones bolivianas, 20 países socios y 15 disciplinas científicas.""",
+- Publicación inicial del catálogo federado de ciencia abierta de Bolivia con cosecha OpenAlex + arXiv (2010–2026), instituciones bolivianas, 20 países socios y 15 disciplinas científicas.""",
     )
 
     # 2. Concepts (4)
@@ -371,13 +372,61 @@ Unidad bibliográfica básica del corpus nacional, armonizada entre fuentes abie
             body,
         )
 
-    # 3. Rules (2, Tier 2 -> status: draft)
+    # 3. Rules (3, Tier 2 -> status: draft)
     _write_lf(
         KNOWLEDGE_DIR / "rules" / "index.md",
         """# Reglas de calidad y gobernanza
 
 - [Cobertura territorial nacional y cuarentena `1:0`](./cobertura-territorial-nacional.md)
+- [Cuarentena de homónimo institucional UNANDES (`I4210143738`)](./cuarentena-homonimo-unandes.md)
 - [Deduplicación federada de publicaciones](./deduplicacion-federada.md)""",
+    )
+    _write_frontmatter_md(
+        KNOWLEDGE_DIR / "rules" / "cuarentena-homonimo-unandes.md",
+        {
+            "type": "Rule",
+            "title": "Regla de cuarentena por homonimia institucional UNANDES (I4210143738)",
+            "description": "Documenta la exclusión auditable hacia cuarentena del identificador OpenAlex I4210143738 (Universidad de Los Andes, La Paz) debido a colisión homónima con Universidad de los Andes en Colombia, Venezuela y Chile.",
+            "tags": ["rule", "data-quality", "disambiguation", "quarantine", "TLP:CLEAR"],
+            "status": "draft",
+            "generated": {"by": AGENT_BY, "at": GENERATED_AT},
+            "sources": [
+                {
+                    "id": "bolivia-inst-dp-q",
+                    "resource": "/datasets/bolivia-institutions/datapackage.yaml",
+                    "title": "Contrato Frictionless de instituciones científicas de Bolivia",
+                },
+                {
+                    "id": "bolivia-works-dp-q",
+                    "resource": "/datasets/bolivia-science-works/datapackage.yaml",
+                    "title": "Contrato Frictionless de publicaciones científicas de Bolivia",
+                },
+            ],
+            "x-odkn": {
+                "labels": {
+                    "pref_label": {
+                        "es": "Cuarentena de homonimia UNANDES (I4210143738)",
+                        "en": "UNANDES homonym disambiguation quarantine rule",
+                    }
+                },
+                "relations": [
+                    {"predicate": "skos:related", "path": "/datasets/bolivia-institutions.md"},
+                    {"predicate": "skos:related", "path": "/datasets/bolivia-science-works.md"},
+                    {"predicate": "skos:related", "path": "/concepts/research-institution.md"},
+                ],
+            },
+        },
+        """# Regla de cuarentena por homonimia institucional UNANDES (`I4210143738`)
+
+## Hallazgo de auditoría
+
+El algoritmo de desambiguación de afiliaciones de OpenAlex asigna al identificador boliviano `I4210143738` (`Universidad de Los Andes`, La Paz, ROR `https://ror.org/04pqpvr75`) miles de publicaciones pertenecientes en realidad a instituciones homónimas en **Colombia** (Bogotá), **Venezuela** (Mérida) y **Chile** (Santiago).
+
+## Acción normativa (cero descartes silenciosos)
+
+1. **Directorio institucional**[^bolivia-inst-dp-q]: Se retira `I4210143738` de `bolivia_institutions` y se preserva íntegro en `data/processed/quarantine/homonym_unandes_institutions.csv`, re-enumerando las 24 instituciones verificadas restantes (`1`–`24`).
+2. **Corpus de publicaciones**[^bolivia-works-dp-q]: Las 12 publicaciones cuya afiliación principal es `"Universidad de Los Andes"` junto a países `CO`, `VE` o `CL` se preservan en `data/processed/quarantine/homonym_unandes_works.csv`, dejando 168 publicaciones verificadas en `bolivia_works`.
+3. **Reincorporación futura**: Solo podrá reincorporarse producción de UNANDES Bolivia tras desambiguación explícita por ciudad (`La Paz`, Bolivia) y revisión humana.""",
     )
     _write_frontmatter_md(
         KNOWLEDGE_DIR / "rules" / "cobertura-territorial-nacional.md",
@@ -422,8 +471,8 @@ Esta regla gobierna la vinculación departamental de los datasets `bolivia_works
 
 ## Reglas normativas
 
-1. **Preservación de agregados nacionales (`1:0`)**: Las 180 filas de `bolivia_works` registran el literal `"Bolivia"` en `department` porque la afiliación de cosecha corresponde al nivel país. Nunca debe forzarse a un departamento específico ni descartarse con un `INNER JOIN`; debe resolverse mediante la entrada `1:0` del crosswalk [ciencia-departamentos-a-ine-dpa](../crosswalks/ciencia-departamentos-a-ine-dpa.md) y conservarse explícitamente en `LEFT JOIN`.
-2. **Representación explícita de ceros territoriales**: El directorio de 25 instituciones (`bolivia_institutions`) cubre 7 departamentos (`La Paz`, `Cochabamba`, `Santa Cruz`, `Chuquisaca`, `Oruro`, `Beni`, `Potosí`). Los departamentos `06` (`Tarija`) y `09` (`Pando`) deben mantenerse explícitamente en la [clasificación departamental](../classifications/bolivia-departments.md) y en las visualizaciones territoriales con conteo `0`.
+1. **Preservación de agregados nacionales (`1:0`)**: Las 168 filas verificadas de `bolivia_works` registran el literal `"Bolivia"` en `department` porque la afiliación de cosecha corresponde al nivel país. Nunca debe forzarse a un departamento específico ni descartarse con un `INNER JOIN`; debe resolverse mediante la entrada `1:0` del crosswalk [ciencia-departamentos-a-ine-dpa](../crosswalks/ciencia-departamentos-a-ine-dpa.md) y conservarse explícitamente en `LEFT JOIN`.
+2. **Representación explícita de ceros territoriales**: El directorio de 24 instituciones verificadas (`bolivia_institutions`) cubre 7 departamentos (`La Paz`, `Cochabamba`, `Santa Cruz`, `Chuquisaca`, `Oruro`, `Beni`, `Potosí`). Los departamentos `06` (`Tarija`) y `09` (`Pando`) deben mantenerse explícitamente en la [clasificación departamental](../classifications/bolivia-departments.md) y en las visualizaciones territoriales con conteo `0`.
 3. **Preservación de ceros a la izquierda**: Toda lectura SQL/DuckDB de códigos INE-DPA (`01`..`09`) debe preservar el tipo texto (`all_varchar=true` o `VARCHAR`) para evitar la pérdida del cero inicial.""",
     )
 
@@ -553,7 +602,7 @@ Serie agregada anual del sistema científico boliviano entre 2010 y 2026, respal
             "bolivia-science-works",
             "bolivia_works",
             "Corpus de publicaciones científicas de Bolivia (2000–2026)",
-            "Registro bibliográfico de 180 publicaciones científicas con afiliación boliviana armonizadas entre OpenAlex y arXiv, con estado de acceso abierto, disciplina y citas.",
+            "Registro bibliográfico de 168 publicaciones científicas verificadas con afiliación boliviana armonizadas entre OpenAlex y arXiv, tras cuarentena de 12 homónimos de UNANDES.",
             ["bolivia", "publications", "open-access", "bibliography", "TLP:CLEAR"],
             {"pref_label": {"es": "Publicaciones científicas de Bolivia", "en": "Bolivia scholarly publications corpus"}},
             {"start": "2000-11-13", "end": "2026-12-01", "accrual_periodicity": "P1W"},
@@ -562,12 +611,13 @@ Serie agregada anual del sistema científico boliviano entre 2010 y 2026, respal
                 {"predicate": "dcat:theme", "path": "/concepts/scientific-publication.md"},
                 {"predicate": "dcat:theme", "path": "/concepts/open-access.md"},
                 {"predicate": "skos:related", "path": "/rules/cobertura-territorial-nacional.md"},
+                {"predicate": "skos:related", "path": "/rules/cuarentena-homonimo-unandes.md"},
                 {"predicate": "skos:related", "path": "/rules/deduplicacion-federada.md"},
                 {"predicate": "skos:relatedMatch", "ref": "wd:Q591041"},
             ],
             """# Corpus de publicaciones científicas de Bolivia (2000–2026)
 
-Muestra curada de 180 publicaciones con afiliación boliviana documentadas mediante contrato Frictionless[^dp-bolivia-science-works]. Los valores de `department` registran el literal nacional `"Bolivia"` y se vinculan con `1:0` explícito mediante la [regla de cobertura territorial](../rules/cobertura-territorial-nacional.md).
+Base curada de 168 publicaciones verificadas con afiliación boliviana documentadas mediante contrato Frictionless[^dp-bolivia-science-works] (12 registros homónimos de Universidad de los Andes Colombia/Venezuela/Chile fueron aislados conforme a la [regla de cuarentena UNANDES](../rules/cuarentena-homonimo-unandes.md)). Los valores de `department` registran el literal nacional `"Bolivia"` y se vinculan con `1:0` explícito mediante la [regla de cobertura territorial](../rules/cobertura-territorial-nacional.md).
 
 - Variables asociadas: [`oa_status`](../variables/oa-status.md), [`work_type`](../variables/work-type.md), [`cited_by_count`](../variables/cited-by-count.md)""",
         ),
@@ -575,7 +625,7 @@ Muestra curada de 180 publicaciones con afiliación boliviana documentadas media
             "bolivia-institutions",
             "bolivia_institutions",
             "Directorio y desempeño de instituciones científicas de Bolivia",
-            "Indicadores bibliométricos de 25 universidades, centros y repositorios bolivianos con identificador ROR, departamento, producción, acceso abierto, citas e índice h estimado.",
+            "Indicadores bibliométricos de 24 universidades, centros y repositorios bolivianos verificados con identificador ROR, departamento, producción, acceso abierto, citas e índice h estimado.",
             ["bolivia", "institutions", "universities", "ror", "TLP:CLEAR"],
             {"pref_label": {"es": "Instituciones científicas de Bolivia", "en": "Bolivia research institutions"}},
             {"start": "2010-01-01", "end": "2026-12-01", "accrual_periodicity": "P1W"},
@@ -583,11 +633,12 @@ Muestra curada de 180 publicaciones con afiliación boliviana documentadas media
                 {"predicate": "dct:spatial", "path": "/concepts/bolivia.md"},
                 {"predicate": "dcat:theme", "path": "/concepts/research-institution.md"},
                 {"predicate": "skos:related", "path": "/crosswalks/ciencia-departamentos-a-ine-dpa.md"},
+                {"predicate": "skos:related", "path": "/rules/cuarentena-homonimo-unandes.md"},
                 {"predicate": "skos:relatedMatch", "ref": "wd:Q31855"},
             ],
             """# Directorio y desempeño de instituciones científicas de Bolivia
 
-Cubre 25 instituciones bolivianas en 7 departamentos activos (`La Paz`, `Cochabamba`, `Santa Cruz`, `Chuquisaca`, `Oruro`, `Beni`, `Potosí`), documentadas con su contrato Frictionless[^dp-bolivia-institutions]. La cobertura frente a los 9 departamentos INE-DPA (incluyendo `Tarija` y `Pando` con conteo `0`) se formaliza en el [crosswalk departamental](../crosswalks/ciencia-departamentos-a-ine-dpa.md).
+Cubre 24 instituciones bolivianas verificadas en 7 departamentos activos (`La Paz`, `Cochabamba`, `Santa Cruz`, `Chuquisaca`, `Oruro`, `Beni`, `Potosí`), documentadas con su contrato Frictionless[^dp-bolivia-institutions]. La exclusión auditable del homónimo `I4210143738` (UNANDES) se documenta en [cuarentena-homonimo-unandes](../rules/cuarentena-homonimo-unandes.md), y la cobertura frente a los 9 departamentos INE-DPA (incluyendo `Tarija` y `Pando` con conteo `0`) en el [crosswalk departamental](../crosswalks/ciencia-departamentos-a-ine-dpa.md).
 
 - Variables asociadas: [`department`](../variables/department.md), [`institution_type`](../variables/institution-type.md), [`h_index_est`](../variables/h-index-est.md)""",
         ),
