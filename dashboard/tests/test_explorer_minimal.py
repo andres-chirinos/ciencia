@@ -169,11 +169,36 @@ def run_suite() -> None:
                 page.remove_listener("console", on_console)
                 page.remove_listener("pageerror", on_pageerror)
 
-            # Verify 9-department Bolivia choropleth on Resumen
+            # Verify 9-department Bolivia choropleth on Resumen (including non-inverted winding order)
             page.goto(f"http://127.0.0.1:{port}/", wait_until="networkidle")
             page.wait_for_timeout(400)
+            assert page.locator("#home-dept-bar").is_visible() is False, (
+                "#home-dept-bar must remain hidden when no department is selected"
+            )
             assert page.locator("#bolivia-map-home path.map-dept").count() == 9, (
                 "Bolivia map must render all 9 departments"
+            )
+            dept_boxes = page.evaluate(
+                """() => Array.from(document.querySelectorAll('#bolivia-map-home path.map-dept')).map((el) => {
+                  const b = el.getBBox();
+                  return {
+                    dept: el.getAttribute('data-dept'),
+                    x: b.x,
+                    y: b.y,
+                    w: b.width,
+                    h: b.height,
+                  };
+                })"""
+            )
+            by_dept = {item["dept"]: item for item in dept_boxes}
+            for item in dept_boxes:
+                assert 25 < item["w"] < 260, f"Suspicious SVG width for {item}"
+                assert 25 < item["h"] < 260, f"Suspicious SVG height for {item}"
+            assert by_dept["Pando"]["y"] < by_dept["Tarija"]["y"] - 180, (
+                f"Pando must be far north of Tarija, got {by_dept['Pando']} vs {by_dept['Tarija']}"
+            )
+            assert by_dept["Santa Cruz"]["x"] > by_dept["La Paz"]["x"] + 60, (
+                f"Santa Cruz must be east of La Paz, got {by_dept['Santa Cruz']} vs {by_dept['La Paz']}"
             )
 
             # Verify native <dialog> global search
