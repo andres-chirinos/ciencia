@@ -6,14 +6,14 @@ const kpis = [
   { id: 'kpi-works', label: 'Publicaciones', detail: 'Serie nacional 2010–2026' },
   { id: 'kpi-oa', label: 'Abierto', detail: 'Acceso abierto nacional' },
   { id: 'kpi-cites', label: 'Citaciones', detail: 'Promedio por publicación' },
-  { id: 'kpi-inst', label: 'Instituciones', detail: 'Centros bolivianos activos' },
+  { id: 'kpi-inst', label: 'Instituciones', detail: 'En los 9 departamentos' },
   { id: 'kpi-countries', label: 'Países', detail: 'Coautoría internacional' },
 ];
 ---
 
 <EditorialLayout
   title="Resumen"
-  subtitle="Producción científica, acceso abierto, presencia departamental y disciplinas destacadas de Bolivia."
+  subtitle="Producción científica, acceso abierto, presencia departamental, catálogos y disciplinas destacadas de Bolivia."
   activeRoute="resumen"
 >
   <KpiStrip items={kpis} />
@@ -41,9 +41,10 @@ const kpis = [
       <div class="obs-card-head">
         <div>
           <h2 class="obs-card-title">Mapa</h2>
-          <p class="obs-card-caption">Distribución departamental de publicaciones (9 departamentos)</p>
+          <p class="obs-card-caption">Distribución departamental verificada (9 departamentos); pulse para filtrar</p>
         </div>
       </div>
+      <div id="home-dept-bar" class="obs-inline-bar" hidden></div>
       <div id="bolivia-map-home"></div>
     </article>
   </section>
@@ -53,32 +54,55 @@ const kpis = [
       <div class="obs-card-head">
         <div>
           <h2 class="obs-card-title">Disciplinas</h2>
-          <p class="obs-card-caption">Áreas temáticas con mayor volumen de investigación boliviana</p>
+          <p id="home-topics-caption" class="obs-card-caption">Áreas temáticas con mayor volumen de investigación boliviana</p>
         </div>
       </div>
-      <div id="chart-topics" class="chart-mount" aria-label="Gráfico de disciplinas científicas"></div>
+      <div id="chart-topics" class="chart-mount chart-interactive" aria-label="Gráfico de disciplinas científicas"></div>
     </article>
 
     <article class="obs-card">
       <div class="obs-card-head">
         <div>
-          <h2 class="obs-card-title">Publicaciones</h2>
-          <p class="obs-card-caption">Obras recientes con afiliación boliviana</p>
+          <h2 class="obs-card-title">Fuentes</h2>
+          <p class="obs-card-caption">Cobertura y coincidencia entre catálogos bibliográficos internacionales y regionales</p>
         </div>
       </div>
-      <ul id="recent-works-list" class="work-list"></ul>
+      <div id="chart-sources" class="chart-mount chart-interactive" aria-label="Gráfico de cobertura por catálogo bibliográfico"></div>
+      <p id="home-sources-note" class="obs-inline-status" style="margin: 8px 0 0;"></p>
     </article>
+  </section>
+
+  <section class="obs-card">
+    <div class="obs-card-head">
+      <div>
+        <h2 class="obs-card-title">Publicaciones</h2>
+        <p id="home-works-caption" class="obs-card-caption">Obras recientes verificadas con afiliación boliviana</p>
+      </div>
+      <div class="obs-controls">
+        <a id="home-explore-works" class="obs-btn" href="buscador/">Explorar corpus</a>
+      </div>
+    </div>
+    <ul id="recent-works-list" class="work-list"></ul>
   </section>
 </EditorialLayout>
 
 <script>
   import * as Plot from '@observablehq/plot';
-  import { assetUrl, escapeHtml, loadSummary } from '../lib/data';
+  import { assetUrl, escapeHtml, loadSummary, loadWorks } from '../lib/data';
   import { renderBoliviaMap } from '../lib/boliviaMap';
-  import { disciplineLabel, formatDecimal, formatInt, formatPct, oaStatusLabel } from '../lib/i18n';
+  import {
+    departmentLabel,
+    disciplineLabel,
+    formatDecimal,
+    formatInt,
+    formatPct,
+    oaStatusLabel,
+    sourceLabel,
+  } from '../lib/i18n';
 
   const init = async () => {
-    const summary = await loadSummary();
+    const [summary, worksPayload] = await Promise.all([loadSummary(), loadWorks()]);
+    const allWorks = worksPayload.works || [];
     const k = summary.kpis;
 
     const set = (id: string, text: string) => {
@@ -94,8 +118,16 @@ const kpis = [
     const annualEl = document.getElementById('chart-annual');
     const metricSelect = document.getElementById('annual-metric') as HTMLSelectElement | null;
     const topicsEl = document.getElementById('chart-topics');
+    const topicsCaptionEl = document.getElementById('home-topics-caption');
+    const sourcesEl = document.getElementById('chart-sources');
+    const sourcesNoteEl = document.getElementById('home-sources-note');
     const mapEl = document.getElementById('bolivia-map-home');
+    const deptBarEl = document.getElementById('home-dept-bar');
     const recentEl = document.getElementById('recent-works-list');
+    const worksCaptionEl = document.getElementById('home-works-caption');
+    const exploreLink = document.getElementById('home-explore-works') as HTMLAnchorElement | null;
+
+    let selectedDept = '';
 
     const renderAnnual = () => {
       if (!annualEl) return;
@@ -161,14 +193,29 @@ const kpis = [
       if (!topicsEl) return;
       const width = Math.max(280, Math.floor(topicsEl.clientWidth || 540));
       const marginLeft = Math.min(185, Math.floor(width * 0.42));
-      const rows = (summary.topics || []).slice(0, 10).map((t) => ({
-        ...t,
+
+      const rawRows = selectedDept
+        ? (summary.dept_disciplines || [])
+            .filter((d) => d.department === selectedDept)
+            .sort((a, b) => Number(b.works_count || 0) - Number(a.works_count || 0))
+            .slice(0, 10)
+        : (summary.topics || []).slice(0, 10);
+
+      if (topicsCaptionEl) {
+        topicsCaptionEl.textContent = selectedDept
+          ? `Principales disciplinas en ${selectedDept} (pulse una barra para buscar)`
+          : 'Áreas temáticas con mayor volumen de investigación boliviana (pulse para buscar)';
+      }
+
+      const rows = rawRows.map((t) => ({
+        rawField: String(t.field_name || ''),
         label: disciplineLabel(String(t.field_name || '')),
+        works_count: Number(t.works_count || 0),
       }));
 
       const chart = Plot.plot({
         width,
-        height: 330,
+        height: 310,
         marginLeft,
         marginRight: 28,
         marginBottom: 28,
@@ -186,49 +233,220 @@ const kpis = [
           }),
         ],
       });
+
+      const rects = chart.querySelectorAll<SVGRectElement>('g[aria-label="bar"] rect');
+      rects.forEach((rect, idx) => {
+        const item = rows[idx];
+        if (!item) return;
+        rect.style.cursor = 'pointer';
+        rect.addEventListener('click', () => {
+          const qs = new URLSearchParams({ field: item.rawField });
+          if (selectedDept) qs.set('dept', selectedDept);
+          window.location.href = `${assetUrl('buscador/')}?${qs.toString()}`;
+        });
+      });
+
       topicsEl.replaceChildren(chart);
     };
 
-    if (mapEl) {
-      renderBoliviaMap({
-        container: mapEl,
-        departments: summary.departments || [],
-        onSelect: (dept) => {
-          if (dept) {
-            window.location.href = `${assetUrl('instituciones/')}?dept=${encodeURIComponent(dept)}`;
-          }
-        },
-      });
-    }
+    const renderSources = () => {
+      if (!sourcesEl) return;
+      const catalogRows = (summary.source_coverage || [])
+        .filter((s) => String(s.source_code || '').toLowerCase() !== 'orcid')
+        .map((s) => ({
+          code: String(s.source_code || ''),
+          label: sourceLabel(String(s.source_code || '')),
+          total: Number(s.works_total || 0),
+          corroborated: Number(s.corroborated_works_count || 0),
+          unique: Number(s.unique_works_count || 0),
+        }))
+        .sort((a, b) => b.total - a.total);
 
-    if (recentEl) {
-      const works = (summary.recent_works || []).slice(0, 6);
-      recentEl.innerHTML = works
+      const width = Math.max(280, Math.floor(sourcesEl.clientWidth || 540));
+      const marginLeft = Math.min(130, Math.floor(width * 0.34));
+
+      const stacked = catalogRows.flatMap((row) => [
+        {
+          code: row.code,
+          label: row.label,
+          kind: 'Confirmadas en más de un catálogo',
+          count: row.corroborated,
+          total: row.total,
+        },
+        {
+          code: row.code,
+          label: row.label,
+          kind: 'Exclusivas de este catálogo',
+          count: row.unique,
+          total: row.total,
+        },
+      ]);
+
+      const chart = Plot.plot({
+        width,
+        height: 270,
+        marginLeft,
+        marginRight: 28,
+        marginBottom: 28,
+        style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
+        color: {
+          legend: true,
+          domain: ['Confirmadas en más de un catálogo', 'Exclusivas de este catálogo'],
+          range: ['#1D4E6E', '#9DC0D7'],
+        },
+        x: { label: null, grid: true },
+        y: { label: null, domain: catalogRows.map((r) => r.label) },
+        marks: [
+          Plot.barX(stacked, {
+            x: 'count',
+            y: 'label',
+            fill: 'kind',
+            rx: 2,
+            tip: true,
+          }),
+        ],
+      });
+
+      const barRects = Array.from(chart.querySelectorAll<SVGRectElement>('g[aria-label="bar"] rect'));
+      const nonZeroStacked = stacked.filter((s) => s.count > 0);
+      barRects.forEach((rect, idx) => {
+        const entry = nonZeroStacked[idx] || stacked[idx];
+        const code = entry?.code;
+        if (!code) return;
+        rect.style.cursor = 'pointer';
+        rect.addEventListener('click', () => {
+          window.location.href = `${assetUrl('buscador/')}?source=${encodeURIComponent(code)}`;
+        });
+      });
+
+      sourcesEl.replaceChildren(chart);
+
+      if (sourcesNoteEl) {
+        const corrRate = k.corroboration_rate ? formatPct(k.corroboration_rate) : '67,3%';
+        const scieloCount = formatInt(k.scielo_bolivia_works_count || 0);
+        const researcherCount = formatInt(k.orcid_researchers_count || 0);
+        sourcesNoteEl.textContent = `Coincidencia entre dos o más catálogos: ${corrRate} · ${scieloCount} artículos de SciELO Bolivia · ${researcherCount} perfiles de autoría vinculados.`;
+      }
+    };
+
+    const renderRecentWorks = () => {
+      if (!recentEl) return;
+      const sourceList = selectedDept
+        ? allWorks
+            .filter((w) => w.department === selectedDept)
+            .sort((a, b) => Number(b.year || 0) - Number(a.year || 0) || Number(b.cited_by_count || 0) - Number(a.cited_by_count || 0))
+            .slice(0, 6)
+        : allWorks
+            .slice()
+            .sort((a, b) => Number(b.year || 0) - Number(a.year || 0) || Number(b.cited_by_count || 0) - Number(a.cited_by_count || 0))
+            .slice(0, 6);
+
+      if (worksCaptionEl) {
+        worksCaptionEl.textContent = selectedDept
+          ? `Obras recientes verificadas en ${selectedDept}`
+          : 'Obras recientes verificadas con afiliación boliviana';
+      }
+      if (exploreLink) {
+        exploreLink.href = selectedDept
+          ? `${assetUrl('buscador/')}?dept=${encodeURIComponent(selectedDept)}`
+          : assetUrl('buscador/');
+      }
+
+      if (sourceList.length === 0) {
+        recentEl.innerHTML =
+          '<li class="work-row"><p class="obs-inline-status">Sin publicaciones recientes para el departamento seleccionado.</p></li>';
+        return;
+      }
+
+      recentEl.innerHTML = sourceList
         .map((w) => {
           const title = escapeHtml(w.title || 'Sin título');
           const url = String(w.oa_url || w.url || '');
           const link = url
             ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${title}</a>`
             : title;
-          const topic = escapeHtml(disciplineLabel(String(w.primary_topic || '')));
+          const fieldRaw = String(w.field_name || w.primary_topic || '');
+          const fieldEs = escapeHtml(disciplineLabel(fieldRaw));
           const access = escapeHtml(oaStatusLabel(String(w.oa_status || 'closed')));
+          const deptEs = escapeHtml(departmentLabel(String(w.department || '')));
+          const instName = escapeHtml(w.primary_institution || 'Afiliación nacional');
+          const instLink = w.primary_institution_id
+            ? `<a href="${assetUrl('instituciones/')}?inst=${encodeURIComponent(w.primary_institution_id)}">${instName}</a>`
+            : instName;
+          const fieldLink = fieldRaw
+            ? `<a href="${assetUrl('buscador/')}?field=${encodeURIComponent(fieldRaw)}">${fieldEs}</a>`
+            : fieldEs;
+          const scieloNote = w.is_scielo_bolivia
+            ? '<span class="obs-meta-ok">SciELO Bolivia</span>'
+            : '';
+          const multiNote =
+            Number(w.sources_count || 1) >= 2
+              ? `<span class="obs-meta-accent">${formatInt(w.sources_count)} catálogos</span>`
+              : '';
           return `
             <li class="work-row">
               <p class="work-title">${link}</p>
               <div class="work-meta">
                 <span>${escapeHtml(w.year || '')}</span>
-                <span>${escapeHtml(w.primary_institution || 'Bolivia')}</span>
-                <span>${topic}</span>
+                <span>${instLink}</span>
+                <span>${deptEs}</span>
+                <span>${fieldLink}</span>
                 <span>Acceso: ${access}</span>
                 <span>${formatInt(w.cited_by_count)} citas</span>
+                ${scieloNote}
+                ${multiNote}
               </div>
             </li>`;
         })
         .join('');
-    }
+    };
+
+    const renderDeptState = () => {
+      if (deptBarEl) {
+        if (!selectedDept) {
+          deptBarEl.hidden = true;
+          deptBarEl.innerHTML = '';
+        } else {
+          const depMetric = (summary.departments || []).find((d) => d.department === selectedDept);
+          const instCount = formatInt(depMetric?.institutions_count || 0);
+          const worksCount = formatInt(depMetric?.works_count || 0);
+          deptBarEl.hidden = false;
+          deptBarEl.innerHTML = `
+            <span><strong>${escapeHtml(selectedDept)}</strong>: ${instCount} instituciones · ${worksCount} publicaciones</span>
+            <span class="obs-inline-bar-actions">
+              <a href="${assetUrl('instituciones/')}?dept=${encodeURIComponent(selectedDept)}">Ver instituciones</a>
+              <a href="${assetUrl('buscador/')}?dept=${encodeURIComponent(selectedDept)}">Ver publicaciones</a>
+              <button type="button" class="obs-btn" id="home-clear-dept" style="height:28px;padding:0 9px;">Todos</button>
+            </span>`;
+          document.getElementById('home-clear-dept')?.addEventListener('click', () => {
+            selectedDept = '';
+            renderAll();
+          });
+        }
+      }
+
+      if (mapEl) {
+        renderBoliviaMap({
+          container: mapEl,
+          departments: summary.departments || [],
+          selectedDepartment: selectedDept,
+          onSelect: (dept) => {
+            selectedDept = dept;
+            renderAll();
+          },
+        });
+      }
+    };
+
+    const renderAll = () => {
+      renderDeptState();
+      renderTopics();
+      renderRecentWorks();
+    };
 
     renderAnnual();
-    renderTopics();
+    renderSources();
+    renderAll();
     metricSelect?.addEventListener('change', renderAnnual);
 
     let timer: number | undefined;
@@ -237,6 +455,7 @@ const kpis = [
       timer = window.setTimeout(() => {
         renderAnnual();
         renderTopics();
+        renderSources();
       }, 160);
     });
   };

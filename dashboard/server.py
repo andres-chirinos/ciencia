@@ -3,7 +3,9 @@
 Serves:
 - Pre-built Astro 5 static pages (`/`, `/instituciones`, `/colaboracion`, `/buscador`, `/datos`)
 - Domain-only read-only JSON endpoints (`/api/health`, `/api/summary`, `/api/annual`,
-  `/api/institutions`, `/api/collaborations`, `/api/topics`, `/api/datasets`, `/api/search`)
+  `/api/institutions`, `/api/collaborations`, `/api/topics`, `/api/datasets`, `/api/search`,
+  `/api/dept-disciplines`, `/api/inst-disciplines`, `/api/inst-collaborations`,
+  `/api/source-coverage`)
 - Static read-only `/knowledge/` ODKN package files for machine consumers (not linked in public UI)
 """
 
@@ -32,6 +34,12 @@ ASTRO_ROUTES: tuple[str, ...] = ("", "instituciones", "colaboracion", "buscador"
 
 THEMATIC_DATASET_META: tuple[dict[str, str], ...] = (
     {
+        "slug": "bolivia-science-works",
+        "file_stem": "bolivia_works",
+        "title": "Publicaciones",
+        "description": "Corpus verificado de publicaciones con afiliación boliviana armonizadas entre múltiples fuentes.",
+    },
+    {
         "slug": "bolivia-annual",
         "file_stem": "bolivia_annual",
         "title": "Serie",
@@ -41,25 +49,37 @@ THEMATIC_DATASET_META: tuple[dict[str, str], ...] = (
         "slug": "bolivia-institutions",
         "file_stem": "bolivia_institutions",
         "title": "Instituciones",
-        "description": "Directorio departamental de 25 universidades y centros bolivianos.",
+        "description": "Directorio departamental de 47 universidades, centros y museos bolivianos en los 9 departamentos.",
     },
     {
         "slug": "bolivia-collaborations",
         "file_stem": "bolivia_collaborations",
-        "title": "Colaboración",
-        "description": "Principales 20 países socios en coautorías científicas con Bolivia.",
+        "title": "Países",
+        "description": "Principales 25 países socios en coautorías científicas con Bolivia.",
     },
     {
         "slug": "bolivia-topics",
         "file_stem": "bolivia_topics",
         "title": "Disciplinas",
-        "description": "Las 15 áreas temáticas con mayor volumen de producción boliviana.",
+        "description": "Las 18 áreas temáticas con mayor volumen de producción boliviana.",
     },
     {
-        "slug": "bolivia-science-works",
-        "file_stem": "bolivia_works",
-        "title": "Publicaciones",
-        "description": "Corpus de 180 publicaciones con afiliación boliviana.",
+        "slug": "bolivia-dept-disciplines",
+        "file_stem": "bolivia_dept_disciplines",
+        "title": "Territorio",
+        "description": "Matriz departamental de especialización disciplinar para los 9 departamentos de Bolivia.",
+    },
+    {
+        "slug": "bolivia-inst-disciplines",
+        "file_stem": "bolivia_inst_disciplines",
+        "title": "Especialidades",
+        "description": "Distribución temática por institución científica boliviana verificada.",
+    },
+    {
+        "slug": "bolivia-source-coverage",
+        "file_stem": "bolivia_source_coverage",
+        "title": "Fuentes",
+        "description": "Cobertura, exclusividad y coincidencia entre catálogos bibliográficos.",
     },
 )
 
@@ -71,6 +91,13 @@ def _resolve_datasets_dir(repo_root: Path, data_dir: Path | None) -> Path:
     if processed_ds.is_dir():
         return processed_ds
     return repo_root / "data"
+
+
+def _read_csv_records(csv_path: Path) -> list[dict[str, str]]:
+    if not csv_path.is_file():
+        return []
+    with csv_path.open("r", encoding="utf-8", newline="") as handle:
+        return [dict(row) for row in csv.DictReader(handle)]
 
 
 def _load_thematic_datasets(datasets_dir: Path) -> list[dict[str, Any]]:
@@ -108,7 +135,7 @@ def create_app(
     resolved_dist = Path(dist_dir).resolve() if dist_dir else (root / "dashboard" / "dist")
     knowledge_dir = root / "knowledge"
 
-    app = FastAPI(title="Ciencia Bolivia Explorer", version="0.3.0")
+    app = FastAPI(title="Ciencia Bolivia Explorer", version="0.4.0")
     analytics_engine = analytics or BoliviaScienceAnalytics(data_dir=resolved_data_dir)
     app.state.analytics = analytics_engine
     app.state.repo_root = root
@@ -137,7 +164,7 @@ def create_app(
 
     @app.get("/api/institutions")
     def institutions(
-        limit: int = Query(default=25, ge=1, le=200),
+        limit: int = Query(default=50, ge=1, le=200),
         sort_by: str = Query(default="works_count"),
         department: str | None = Query(default=None),
     ) -> dict[str, Any]:
@@ -147,13 +174,75 @@ def create_app(
         return {"count": len(rows), "items": rows}
 
     @app.get("/api/collaborations")
-    def collaborations(limit: int = Query(default=20, ge=1, le=200)) -> dict[str, Any]:
+    def collaborations(limit: int = Query(default=25, ge=1, le=200)) -> dict[str, Any]:
         rows = analytics_engine.get_collaborations(limit=limit)
         return {"count": len(rows), "items": rows}
 
     @app.get("/api/topics")
-    def topics(limit: int = Query(default=15, ge=1, le=200)) -> dict[str, Any]:
+    def topics(limit: int = Query(default=20, ge=1, le=200)) -> dict[str, Any]:
         rows = analytics_engine.get_topics(limit=limit)
+        return {"count": len(rows), "items": rows}
+
+    @app.get("/api/dept-disciplines")
+    def dept_disciplines(
+        department: str | None = Query(default=None),
+        field_name: str | None = Query(default=None),
+        limit: int = Query(default=200, ge=1, le=500),
+    ) -> dict[str, Any]:
+        rows = _read_csv_records(resolved_data_dir / "bolivia_dept_disciplines.csv")
+        if department:
+            rows = [r for r in rows if str(r.get("department", "")).lower() == department.lower()]
+        if field_name:
+            rows = [r for r in rows if str(r.get("field_name", "")).lower() == field_name.lower()]
+        rows = rows[:limit]
+        return {"count": len(rows), "items": rows}
+
+    @app.get("/api/inst-disciplines")
+    def inst_disciplines(
+        institution_id: str | None = Query(default=None),
+        department: str | None = Query(default=None),
+        limit: int = Query(default=350, ge=1, le=1000),
+    ) -> dict[str, Any]:
+        rows = _read_csv_records(resolved_data_dir / "bolivia_inst_disciplines.csv")
+        if institution_id:
+            rows = [
+                r
+                for r in rows
+                if str(r.get("institution_id", "")).lower() == institution_id.lower()
+            ]
+        if department:
+            rows = [r for r in rows if str(r.get("department", "")).lower() == department.lower()]
+        rows = rows[:limit]
+        return {"count": len(rows), "items": rows}
+
+    @app.get("/api/inst-collaborations")
+    def inst_collaborations(
+        institution_id: str | None = Query(default=None),
+        country_code: str | None = Query(default=None),
+        region: str | None = Query(default=None),
+        limit: int = Query(default=600, ge=1, le=1000),
+    ) -> dict[str, Any]:
+        rows = _read_csv_records(resolved_data_dir / "bolivia_inst_collaborations.csv")
+        if institution_id:
+            rows = [
+                r
+                for r in rows
+                if str(r.get("institution_id", "")).lower() == institution_id.lower()
+            ]
+        if country_code:
+            rows = [
+                r
+                for r in rows
+                if str(r.get("country_code", "")).lower() == country_code.lower()
+            ]
+        if region:
+            rows = [r for r in rows if str(r.get("region", "")).lower() == region.lower()]
+        rows = rows[:limit]
+        return {"count": len(rows), "items": rows}
+
+    @app.get("/api/source-coverage")
+    def source_coverage() -> dict[str, Any]:
+        rows = _read_csv_records(resolved_data_dir / "bolivia_source_coverage.csv")
         return {"count": len(rows), "items": rows}
 
     @app.get("/api/datasets")
@@ -166,14 +255,18 @@ def create_app(
         q: str = Query(default=""),
         topic: str | None = Query(default=None),
         oa_status: str | None = Query(default=None),
+        department: str | None = Query(default=None),
+        institution_id: str | None = Query(default=None),
+        source: str | None = Query(default=None),
         year_from: int | None = Query(default=None, ge=1900, le=2100),
         year_to: int | None = Query(default=None, ge=1900, le=2100),
-        limit: int = Query(default=40, ge=1, le=200),
+        limit: int = Query(default=40, ge=1, le=500),
     ) -> dict[str, Any]:
         works_csv = resolved_data_dir / "bolivia_works.csv"
         if not works_csv.is_file():
             return {"count": 0, "works": []}
         needle = q.strip().lower()
+        source_needle = source.strip().lower() if source else ""
         results: list[dict[str, Any]] = []
         with works_csv.open("r", encoding="utf-8", newline="") as handle:
             for row in csv.DictReader(handle):
@@ -183,14 +276,46 @@ def create_app(
                     continue
                 if year_to is not None and row_year > year_to:
                     continue
-                if topic and str(row.get("primary_topic", "")).lower() != topic.lower():
-                    continue
+                if topic:
+                    row_topic = str(row.get("primary_topic", "")).lower()
+                    row_field = str(row.get("field_name", "")).lower()
+                    if topic.lower() not in {row_topic, row_field}:
+                        continue
                 if oa_status and str(row.get("oa_status", "")).lower() != oa_status.lower():
                     continue
+                if department and str(row.get("department", "")).lower() != department.lower():
+                    continue
+                if (
+                    institution_id
+                    and str(row.get("primary_institution_id", "")).lower()
+                    != institution_id.lower()
+                ):
+                    continue
+                if source_needle:
+                    corrob = {
+                        part.strip().lower()
+                        for part in str(
+                            row.get("corroborated_sources") or row.get("sources") or ""
+                        ).split(";")
+                        if part.strip()
+                    }
+                    if source_needle == "multi":
+                        if len(corrob) < 2:
+                            continue
+                    elif source_needle not in corrob and str(row.get("source", "")).lower() != source_needle:
+                        continue
                 if needle:
                     hay = " ".join(
                         str(row.get(k, ""))
-                        for k in ("title", "authors", "primary_institution", "primary_topic", "venue")
+                        for k in (
+                            "title",
+                            "authors",
+                            "primary_institution",
+                            "department",
+                            "field_name",
+                            "primary_topic",
+                            "venue",
+                        )
                     ).lower()
                     if needle not in hay:
                         continue

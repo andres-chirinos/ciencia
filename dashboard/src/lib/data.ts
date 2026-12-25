@@ -1,7 +1,68 @@
 /**
  * Offline-first local data loader, modal dialog light-dismiss fallback,
- * and Modern Web Guidance accessible sortable table enhancer.
+ * CSV export helper, and Modern Web Guidance accessible sortable table enhancer.
  */
+
+export interface DeptDisciplineRow {
+  codigo_ine_dep: string;
+  department: string;
+  sigla: string;
+  field_id: string;
+  field_name: string;
+  works_count: number;
+  oa_works_count: number;
+  oa_rate: number;
+  cited_by_count: number;
+  institutions_count: number;
+  dept_share_pct: number;
+  rca_index: number;
+}
+
+export interface InstDisciplineRow {
+  institution_id: string;
+  short_name: string;
+  codigo_ine_dep: string;
+  department: string;
+  field_id: string;
+  field_name: string;
+  works_count: number;
+  oa_works_count: number;
+  oa_rate: number;
+  cited_by_count: number;
+  inst_share_pct: number;
+}
+
+export interface InstCollaborationRow {
+  institution_id: string;
+  short_name: string;
+  codigo_ine_dep: string;
+  department: string;
+  country_code: string;
+  country_name: string;
+  region_code: string;
+  region: string;
+  shared_works_count: number;
+  oa_shared_works_count: number;
+  oa_rate: number;
+  cited_by_count: number;
+  inst_collab_share_pct: number;
+}
+
+export interface SourceCoverageRow {
+  source_code: string;
+  source_label_es: string;
+  source_role: string;
+  harvest_status: string;
+  works_total: number;
+  unique_works_count: number;
+  corroborated_works_count: number;
+  corroboration_rate: number;
+  oa_works_count: number;
+  oa_rate: number;
+  with_doi_pct: number;
+  with_orcid_pct: number;
+  last_harvest_at: string;
+}
 
 export interface SummaryPayload {
   kpis: {
@@ -16,6 +77,10 @@ export interface SummaryPayload {
     departments_covered: number;
     departments_total?: number;
     corpus_works_count: number;
+    corroborated_works_count?: number;
+    corroboration_rate?: number;
+    scielo_bolivia_works_count?: number;
+    orcid_researchers_count?: number;
     year_range: [number, number];
   };
   annual_trends: Array<Record<string, any>>;
@@ -30,16 +95,55 @@ export interface SummaryPayload {
     works_count: number;
     oa_works_count: number;
     cited_by_count: number;
+    orcid_researchers_count?: number;
   }>;
+  dept_disciplines?: DeptDisciplineRow[];
+  inst_disciplines?: InstDisciplineRow[];
+  inst_collaborations?: InstCollaborationRow[];
+  source_coverage?: SourceCoverageRow[];
   oa_status_breakdown?: Array<{ code: string; label_es: string; works_count: number }>;
   recent_works: Array<Record<string, any>>;
   top_cited_works: Array<Record<string, any>>;
   provenance?: { generated_at?: string; sources?: string[] };
 }
 
+export interface WorkRecord {
+  id: string;
+  title: string;
+  abstract: string;
+  authors: string;
+  institutions: string;
+  primary_institution: string;
+  primary_institution_id: string;
+  department: string;
+  codigo_ine_dep: string;
+  countries: string;
+  year: number;
+  publication_date: string;
+  venue: string;
+  primary_topic: string;
+  field_name: string;
+  is_open_access: boolean;
+  oa_status: string;
+  oa_url: string;
+  url: string;
+  doi: string;
+  cited_by_count: number;
+  language: string;
+  work_type: string;
+  source: string;
+  sources: string;
+  sources_count: number;
+  corroborated_sources: string;
+  is_scielo_bolivia: boolean;
+  funder_names: string;
+  license: string;
+  orcid_count: number;
+}
+
 export interface WorksPayload {
   count: number;
-  works: Array<Record<string, any>>;
+  works: WorkRecord[];
 }
 
 export interface DatasetColumnSpec {
@@ -217,6 +321,33 @@ export function enhanceSortableTable(
       }
     });
   }
+}
+
+export function triggerCsvDownload(
+  filename: string,
+  columns: Array<{ key: string; label: string }>,
+  rows: Array<Record<string, unknown>>
+): void {
+  const escapeCsv = (val: unknown): string => {
+    const str = String(val ?? '');
+    if (str.includes('"') || str.includes(',') || str.includes('\n') || str.includes('\r')) {
+      return `"${str.replaceAll('"', '""')}"`;
+    }
+    return str;
+  };
+  const header = columns.map((c) => escapeCsv(c.label)).join(',');
+  const body = rows
+    .map((r) => columns.map((c) => escapeCsv(r[c.key])).join(','))
+    .join('\n');
+  const blob = new Blob([`${header}\n${body}\n`], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function escapeHtml(value: unknown): string {

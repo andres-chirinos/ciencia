@@ -4,7 +4,7 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
 
 <EditorialLayout
   title="Datos"
-  subtitle="Base de datos abierta de todos los artículos y tablas temáticas de ciencia en Bolivia, lista para consulta, filtrado y descarga."
+  subtitle="Base de datos abierta de publicaciones y tablas temáticas de ciencia en Bolivia, lista para consulta, filtrado cruzado y descarga."
   activeRoute="datos"
 >
   <section class="grid-asymmetric">
@@ -12,7 +12,7 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
       <div class="obs-card-head">
         <div>
           <h2 class="obs-card-title">Conjuntos</h2>
-          <p class="obs-card-caption">Base de artículos por defecto y tablas agregadas del observatorio</p>
+          <p class="obs-card-caption">Base de publicaciones y matrices temáticas del observatorio</p>
         </div>
       </div>
 
@@ -24,10 +24,10 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
       <div class="obs-card-head">
         <div>
           <h2 class="obs-card-title">Cobertura</h2>
-          <p class="obs-card-caption">Registros disponibles por conjunto temático</p>
+          <p class="obs-card-caption">Registros disponibles por conjunto (pulse una barra para cambiar)</p>
         </div>
       </div>
-      <div id="chart-datasets" class="chart-mount" style="min-height: 210px;"></div>
+      <div id="chart-datasets" class="chart-mount chart-interactive" style="min-height: 230px;"></div>
     </article>
   </section>
 
@@ -46,13 +46,28 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
         <select id="datos-year-to" class="obs-select" aria-label="Año hasta" hidden>
           <option value="">Hasta</option>
         </select>
+        <label for="datos-dept" class="sr-only">Departamento</label>
+        <select id="datos-dept" class="obs-select" aria-label="Departamento" hidden>
+          <option value="">Todos los departamentos</option>
+        </select>
+        <label for="datos-field" class="sr-only">Disciplina</label>
+        <select id="datos-field" class="obs-select" aria-label="Disciplina" hidden>
+          <option value="">Todas las disciplinas</option>
+        </select>
+        <label for="datos-access" class="sr-only">Acceso</label>
+        <select id="datos-access" class="obs-select" aria-label="Acceso" hidden>
+          <option value="">Cualquier acceso</option>
+        </select>
         <label for="preview-filter" class="sr-only">Filtrar registros</label>
         <input
           id="preview-filter"
           type="search"
           class="obs-input"
-          placeholder="Filtrar artículos o filas…"
+          placeholder="Filtrar filas…"
         />
+        <button type="button" id="download-filtered-btn" class="obs-btn">
+          Descargar selección
+        </button>
         <a id="download-csv-btn" class="obs-btn obs-btn-primary" href="#" download>
           Descargar tabla
         </a>
@@ -91,14 +106,20 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
     enhanceSortableTable,
     escapeHtml,
     loadDatasetsCatalog,
+    triggerCsvDownload,
     type DatasetEntry,
   } from '../lib/data';
   import {
     countryLabel,
+    departmentLabel,
     disciplineLabel,
+    formatIndex,
     formatInt,
     formatPct,
+    institutionTypeLabel,
     oaStatusLabel,
+    sourceLabel,
+    sourceRoleLabel,
   } from '../lib/i18n';
 
   const PAGE_SIZE = 25;
@@ -119,6 +140,11 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
       const display = formatPct(n);
       return { html: escapeHtml(display), plain: display, sortVal: String(Number.isFinite(n) ? n : 0) };
     }
+    if (type === 'decimal') {
+      const n = Number(value);
+      const display = formatIndex(n);
+      return { html: escapeHtml(display), plain: display, sortVal: String(Number.isFinite(n) ? n : 0) };
+    }
     if (type === 'country') {
       const es = countryLabel(value);
       return { html: escapeHtml(es), plain: es, sortVal: es };
@@ -127,8 +153,24 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
       const es = disciplineLabel(value);
       return { html: escapeHtml(es), plain: es, sortVal: es };
     }
+    if (type === 'department') {
+      const es = departmentLabel(value);
+      return { html: escapeHtml(es), plain: es, sortVal: es };
+    }
     if (type === 'oa_status') {
       const es = oaStatusLabel(value);
+      return { html: escapeHtml(es), plain: es, sortVal: es };
+    }
+    if (type === 'institution_type') {
+      const es = institutionTypeLabel(value);
+      return { html: escapeHtml(es), plain: es, sortVal: es };
+    }
+    if (type === 'source') {
+      const es = sourceLabel(value);
+      return { html: escapeHtml(es), plain: es, sortVal: es };
+    }
+    if (type === 'source_role') {
+      const es = sourceRoleLabel(value);
       return { html: escapeHtml(es), plain: es, sortVal: es };
     }
     if (type === 'authors') {
@@ -158,6 +200,10 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
     const filterInput = document.getElementById('preview-filter') as HTMLInputElement | null;
     const yearFromSel = document.getElementById('datos-year-from') as HTMLSelectElement | null;
     const yearToSel = document.getElementById('datos-year-to') as HTMLSelectElement | null;
+    const deptSel = document.getElementById('datos-dept') as HTMLSelectElement | null;
+    const fieldSel = document.getElementById('datos-field') as HTMLSelectElement | null;
+    const accessSel = document.getElementById('datos-access') as HTMLSelectElement | null;
+    const dlFilteredBtn = document.getElementById('download-filtered-btn') as HTMLButtonElement | null;
     const dlBtn = document.getElementById('download-csv-btn') as HTMLAnchorElement | null;
     const theadEl = document.getElementById('preview-thead');
     const tbodyEl = document.getElementById('preview-tbody');
@@ -169,55 +215,129 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
 
     let activeIndex = 0;
     let currentPage = 1;
+    let lastMatchedRows: Array<Record<string, string>> = [];
 
     const renderChart = () => {
       if (!chartEl) return;
+      const ordered = datasets
+        .map((ds, idx) => ({ ...ds, origIdx: idx }))
+        .sort((a, b) => b.rows_count - a.rows_count);
       const width = Math.max(260, Math.floor(chartEl.clientWidth || 420));
       const plot = Plot.plot({
         width,
-        height: 220,
-        marginLeft: 108,
+        height: 240,
+        marginLeft: 112,
         marginRight: 24,
         marginBottom: 26,
         style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
         x: { label: null, grid: true },
         y: { label: null },
         marks: [
-          Plot.barX(datasets, {
+          Plot.barX(ordered, {
             x: 'rows_count',
             y: 'title',
             sort: { y: '-x' },
-            fill: (d, i) => (i === activeIndex ? '#1D4E6E' : '#9DC0D7'),
+            fill: (d) => (d.origIdx === activeIndex ? '#1D4E6E' : '#9DC0D7'),
             rx: 2,
             tip: true,
           }),
         ],
       });
+
+      plot.querySelectorAll<SVGRectElement>('g[aria-label="bar"] rect').forEach((rect, idx) => {
+        const entry = ordered[idx];
+        if (!entry) return;
+        rect.style.cursor = 'pointer';
+        rect.addEventListener('click', () => {
+          activeIndex = entry.origIdx;
+          if (filterInput) filterInput.value = '';
+          renderActiveDataset();
+          renderChart();
+        });
+      });
+
       chartEl.replaceChildren(plot);
     };
 
-    const syncYearControls = (ds: DatasetEntry) => {
-      if (!yearFromSel || !yearToSel) return;
-      const hasYear = ds.visible_columns.some((c) => c.key === 'year');
-      yearFromSel.hidden = !hasYear;
-      yearToSel.hidden = !hasYear;
-      yearFromSel.innerHTML = '<option value="">Desde</option>';
-      yearToSel.innerHTML = '<option value="">Hasta</option>';
-      if (!hasYear) return;
+    const syncDynamicControls = (ds: DatasetEntry) => {
+      const colKeys = new Set(ds.visible_columns.map((c) => c.key));
 
-      const years = Array.from(
-        new Set(ds.rows.map((r) => Number(r.year || 0)).filter((y) => y > 0))
-      ).sort((a, b) => a - b);
-      for (const y of years) {
-        const o1 = document.createElement('option');
-        o1.value = String(y);
-        o1.textContent = `Desde ${y}`;
-        yearFromSel.appendChild(o1);
+      if (yearFromSel && yearToSel) {
+        const hasYear = colKeys.has('year');
+        yearFromSel.hidden = !hasYear;
+        yearToSel.hidden = !hasYear;
+        yearFromSel.innerHTML = '<option value="">Desde</option>';
+        yearToSel.innerHTML = '<option value="">Hasta</option>';
+        if (hasYear) {
+          const years = Array.from(
+            new Set(ds.rows.map((r) => Number(r.year || 0)).filter((y) => y > 0))
+          ).sort((a, b) => a - b);
+          for (const y of years) {
+            const o1 = document.createElement('option');
+            o1.value = String(y);
+            o1.textContent = `Desde ${y}`;
+            yearFromSel.appendChild(o1);
+            const o2 = document.createElement('option');
+            o2.value = String(y);
+            o2.textContent = `Hasta ${y}`;
+            yearToSel.appendChild(o2);
+          }
+        }
+      }
 
-        const o2 = document.createElement('option');
-        o2.value = String(y);
-        o2.textContent = `Hasta ${y}`;
-        yearToSel.appendChild(o2);
+      if (deptSel) {
+        const hasDept = colKeys.has('department');
+        deptSel.hidden = !hasDept;
+        deptSel.innerHTML = '<option value="">Todos los departamentos</option>';
+        if (hasDept) {
+          const vals = Array.from(
+            new Set(ds.rows.map((r) => String(r.department || '')).filter(Boolean))
+          ).sort((a, b) => {
+            if (a === 'Bolivia') return 1;
+            if (b === 'Bolivia') return -1;
+            return a.localeCompare(b, 'es');
+          });
+          for (const v of vals) {
+            const opt = document.createElement('option');
+            opt.value = v;
+            opt.textContent = departmentLabel(v);
+            deptSel.appendChild(opt);
+          }
+        }
+      }
+
+      if (fieldSel) {
+        const hasField = colKeys.has('field_name');
+        fieldSel.hidden = !hasField;
+        fieldSel.innerHTML = '<option value="">Todas las disciplinas</option>';
+        if (hasField) {
+          const vals = Array.from(
+            new Set(ds.rows.map((r) => String(r.field_name || '')).filter(Boolean))
+          ).sort((a, b) => disciplineLabel(a).localeCompare(disciplineLabel(b), 'es'));
+          for (const v of vals) {
+            const opt = document.createElement('option');
+            opt.value = v;
+            opt.textContent = disciplineLabel(v);
+            fieldSel.appendChild(opt);
+          }
+        }
+      }
+
+      if (accessSel) {
+        const hasAccess = colKeys.has('oa_status');
+        accessSel.hidden = !hasAccess;
+        accessSel.innerHTML = '<option value="">Cualquier acceso</option>';
+        if (hasAccess) {
+          const vals = Array.from(
+            new Set(ds.rows.map((r) => String(r.oa_status || '')).filter(Boolean))
+          ).sort((a, b) => oaStatusLabel(a).localeCompare(oaStatusLabel(b), 'es'));
+          for (const v of vals) {
+            const opt = document.createElement('option');
+            opt.value = v;
+            opt.textContent = oaStatusLabel(v);
+            accessSel.appendChild(opt);
+          }
+        }
       }
     };
 
@@ -228,6 +348,9 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
       const rawTo = yearToSel && !yearToSel.hidden ? Number(yearToSel.value || 0) : 0;
       const minYear = rawFrom && rawTo ? Math.min(rawFrom, rawTo) : rawFrom;
       const maxYear = rawFrom && rawTo ? Math.max(rawFrom, rawTo) : rawTo;
+      const depVal = deptSel && !deptSel.hidden ? deptSel.value : '';
+      const fieldVal = fieldSel && !fieldSel.hidden ? fieldSel.value : '';
+      const accessVal = accessSel && !accessSel.hidden ? accessSel.value : '';
 
       const matched = ds.rows.filter((r) => {
         if (minYear || maxYear) {
@@ -235,12 +358,18 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
           if (minYear && y < minYear) return false;
           if (maxYear && y > maxYear) return false;
         }
+        if (depVal && String(r.department || '') !== depVal) return false;
+        if (fieldVal && String(r.field_name || '') !== fieldVal) return false;
+        if (accessVal && String(r.oa_status || '') !== accessVal) return false;
         if (!q) return true;
         return ds.visible_columns.some((col) => {
           const formatted = formatCell(r, col.key, col.type);
           return formatted.plain.toLowerCase().includes(q);
         });
       });
+
+      lastMatchedRows = matched;
+      if (dlFilteredBtn) dlFilteredBtn.disabled = matched.length === 0;
 
       const totalPages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
       if (currentPage > totalPages) currentPage = totalPages;
@@ -270,7 +399,7 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
           (row) =>
             `<tr>${ds.visible_columns
               .map((col) => {
-                const isNum = col.type === 'number' || col.type === 'percent';
+                const isNum = col.type === 'number' || col.type === 'percent' || col.type === 'decimal';
                 const { html, sortVal } = formatCell(row, col.key, col.type);
                 return `<td class="${isNum ? 'num' : ''}" data-value="${escapeHtml(sortVal)}">${html}</td>`;
               })
@@ -328,7 +457,7 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
       if (theadEl) {
         theadEl.innerHTML = `<tr>${ds.visible_columns
           .map((col) => {
-            const isNum = col.type === 'number' || col.type === 'percent';
+            const isNum = col.type === 'number' || col.type === 'percent' || col.type === 'decimal';
             return `
               <th scope="col" class="${isNum ? 'num' : ''}" data-type="${isNum ? 'number' : 'text'}">
                 <button type="button" commandfor="preview-table" command="--sort" aria-description="Ordenable">
@@ -339,7 +468,7 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
           .join('')}</tr>`;
       }
 
-      syncYearControls(ds);
+      syncDynamicControls(ds);
       renderRows(ds);
     };
 
@@ -356,6 +485,23 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
     filterInput?.addEventListener('input', onFilterChange);
     yearFromSel?.addEventListener('change', onFilterChange);
     yearToSel?.addEventListener('change', onFilterChange);
+    deptSel?.addEventListener('change', onFilterChange);
+    fieldSel?.addEventListener('change', onFilterChange);
+    accessSel?.addEventListener('change', onFilterChange);
+
+    dlFilteredBtn?.addEventListener('click', () => {
+      const ds = datasets[activeIndex];
+      if (!ds || lastMatchedRows.length === 0) return;
+      const formattedRows = lastMatchedRows.map((row) => {
+        const out: Record<string, string> = {};
+        for (const col of ds.visible_columns) {
+          out[col.key] = formatCell(row, col.key, col.type).plain;
+        }
+        return out;
+      });
+      triggerCsvDownload(`${ds.slug}-seleccion.csv`, ds.visible_columns, formattedRows);
+    });
+
     prevBtn?.addEventListener('click', () => {
       if (currentPage > 1) {
         currentPage -= 1;

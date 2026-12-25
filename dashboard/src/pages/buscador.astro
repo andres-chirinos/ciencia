@@ -4,7 +4,7 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
 
 <EditorialLayout
   title="Buscador"
-  subtitle="Consulta local sobre publicaciones científicas bolivianas, filtrable por período, disciplina, modalidad de acceso abierto y tipo de obra."
+  subtitle="Consulta local sobre publicaciones científicas bolivianas, filtrable por período, departamento, institución, disciplina, catálogo, acceso abierto y tipo de obra."
   activeRoute="buscador"
 >
   <section class="grid-asymmetric">
@@ -12,18 +12,18 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
       <div class="obs-card-head">
         <div>
           <h2 class="obs-card-title">Consulta</h2>
-          <p class="obs-card-caption">Búsqueda instantánea sobre el corpus local de Bolivia</p>
+          <p class="obs-card-caption">Búsqueda instantánea y filtros cruzados sobre el corpus verificado de Bolivia</p>
         </div>
       </div>
 
-      <form id="search-form" class="obs-controls" style="margin-bottom: 12px;">
+      <form id="search-form" class="obs-controls" style="margin-bottom: 10px;">
         <label for="q-input" class="sr-only">Término de búsqueda</label>
         <input
           id="q-input"
           type="search"
           class="obs-input"
-          style="flex: 1 1 240px;"
-          placeholder="Título, autoría, institución o tema…"
+          style="flex: 1 1 220px;"
+          placeholder="Título, autoría, institución, revista o tema…"
         />
 
         <label for="f-year-from" class="sr-only">Año desde</label>
@@ -36,9 +36,31 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
           <option value="">Hasta</option>
         </select>
 
+        <label for="f-dept" class="sr-only">Departamento</label>
+        <select id="f-dept" class="obs-select">
+          <option value="">Todos los departamentos</option>
+        </select>
+
+        <label for="f-inst" class="sr-only">Institución</label>
+        <select id="f-inst" class="obs-select">
+          <option value="">Todas las instituciones</option>
+        </select>
+
         <label for="f-topic" class="sr-only">Disciplina</label>
         <select id="f-topic" class="obs-select">
           <option value="">Todas las disciplinas</option>
+        </select>
+
+        <label for="f-source" class="sr-only">Catálogo</label>
+        <select id="f-source" class="obs-select">
+          <option value="">Todos los catálogos</option>
+          <option value="multi">Confirmadas en múltiples catálogos</option>
+          <option value="scielo">SciELO Bolivia</option>
+          <option value="openalex">OpenAlex</option>
+          <option value="crossref">Crossref</option>
+          <option value="europepmc">Europe PMC</option>
+          <option value="semantic_scholar">Semantic Scholar</option>
+          <option value="arxiv">arXiv</option>
         </select>
 
         <label for="f-access" class="sr-only">Modalidad de acceso</label>
@@ -59,6 +81,8 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
 
         <button type="button" id="btn-reset" class="obs-btn">Limpiar</button>
       </form>
+
+      <div id="search-active-chips" class="obs-chips" aria-label="Filtros activos"></div>
       <p id="search-status" class="obs-inline-status" role="status">Cargando corpus local…</p>
     </article>
 
@@ -66,10 +90,10 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
       <div class="obs-card-head">
         <div>
           <h2 class="obs-card-title">Modalidades</h2>
-          <p class="obs-card-caption">Distribución por acceso abierto en los resultados</p>
+          <p class="obs-card-caption">Acceso abierto en los resultados (pulse una barra para filtrar)</p>
         </div>
       </div>
-      <div id="chart-search-oa" class="chart-mount" style="min-height: 180px;"></div>
+      <div id="chart-search-oa" class="chart-mount chart-interactive" style="min-height: 185px;"></div>
     </article>
   </section>
 
@@ -85,6 +109,7 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
           <option value="citations">Más citadas</option>
           <option value="recent">Más recientes</option>
           <option value="oldest">Más antiguas</option>
+          <option value="sources">Más confirmadas</option>
           <option value="title">Alfabético</option>
         </select>
       </div>
@@ -108,8 +133,17 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
 
 <script>
   import * as Plot from '@observablehq/plot';
-  import { escapeHtml, loadWorks } from '../lib/data';
-  import { disciplineLabel, formatInt, oaStatusLabel, workTypeLabel } from '../lib/i18n';
+  import { assetUrl, escapeHtml, loadSummary, loadWorks, type WorkRecord } from '../lib/data';
+  import {
+    countryLabel,
+    departmentLabel,
+    disciplineLabel,
+    formatInt,
+    licenseLabel,
+    oaStatusLabel,
+    sourceLabel,
+    workTypeLabel,
+  } from '../lib/i18n';
 
   const OA_COLORS: Record<string, string> = {
     Diamante: '#1D4E6E',
@@ -120,20 +154,37 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
     Cerrado: '#B84A39',
   };
 
+  const OA_CODE_BY_LABEL: Record<string, string> = {
+    Diamante: 'diamond',
+    Dorado: 'gold',
+    Verde: 'green',
+    Híbrido: 'hybrid',
+    Bronce: 'bronze',
+    Cerrado: 'closed',
+  };
+
   const PAGE_SIZE = 25;
 
   const init = async () => {
-    const payload = await loadWorks();
+    const [payload, summary] = await Promise.all([loadWorks(), loadSummary()]);
     const allWorks = payload.works || [];
+    const allInst = summary.institutions || [];
+    const instById = new Map<string, Record<string, any>>(
+      allInst.map((i) => [String(i.institution_id || ''), i])
+    );
 
     const qInput = document.getElementById('q-input') as HTMLInputElement | null;
     const yearFromSel = document.getElementById('f-year-from') as HTMLSelectElement | null;
     const yearToSel = document.getElementById('f-year-to') as HTMLSelectElement | null;
+    const deptSel = document.getElementById('f-dept') as HTMLSelectElement | null;
+    const instSel = document.getElementById('f-inst') as HTMLSelectElement | null;
     const topicSel = document.getElementById('f-topic') as HTMLSelectElement | null;
+    const sourceSel = document.getElementById('f-source') as HTMLSelectElement | null;
     const accessSel = document.getElementById('f-access') as HTMLSelectElement | null;
     const typeSel = document.getElementById('f-type') as HTMLSelectElement | null;
     const sortSel = document.getElementById('f-sort') as HTMLSelectElement | null;
     const resetBtn = document.getElementById('btn-reset');
+    const chipsEl = document.getElementById('search-active-chips');
     const statusEl = document.getElementById('search-status');
     const captionEl = document.getElementById('results-caption');
     const listEl = document.getElementById('search-works-list');
@@ -160,14 +211,59 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
       }
     }
 
-    const topics = Array.from(
-      new Set(allWorks.map((w) => String(w.primary_topic || '')).filter(Boolean))
+    const depts = Array.from(
+      new Set(allWorks.map((w) => String(w.department || 'Bolivia')).filter(Boolean))
+    ).sort((a, b) => {
+      if (a === 'Bolivia') return 1;
+      if (b === 'Bolivia') return -1;
+      return a.localeCompare(b, 'es');
+    });
+    if (deptSel) {
+      for (const dep of depts) {
+        const opt = document.createElement('option');
+        opt.value = dep;
+        opt.textContent = departmentLabel(dep);
+        deptSel.appendChild(opt);
+      }
+    }
+
+    const populateInstitutions = (deptFilter: string, keepValue: string) => {
+      if (!instSel) return;
+      instSel.innerHTML = '<option value="">Todas las instituciones</option>';
+      const availableIds = new Map<string, string>();
+      for (const w of allWorks) {
+        if (deptFilter && w.department !== deptFilter) continue;
+        if (!w.primary_institution_id) continue;
+        const known = instById.get(w.primary_institution_id);
+        const label = known
+          ? `${known.short_name} — ${known.name}`
+          : w.primary_institution || w.primary_institution_id;
+        availableIds.set(w.primary_institution_id, label);
+      }
+      const entries = Array.from(availableIds.entries()).sort((a, b) =>
+        a[1].localeCompare(b[1], 'es')
+      );
+      for (const [id, label] of entries) {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = label;
+        instSel.appendChild(opt);
+      }
+      if (keepValue && availableIds.has(keepValue)) {
+        instSel.value = keepValue;
+      } else {
+        instSel.value = '';
+      }
+    };
+
+    const fields = Array.from(
+      new Set(allWorks.map((w) => String(w.field_name || w.primary_topic || '')).filter(Boolean))
     ).sort((a, b) => disciplineLabel(a).localeCompare(disciplineLabel(b), 'es'));
     if (topicSel) {
-      for (const t of topics) {
+      for (const f of fields) {
         const opt = document.createElement('option');
-        opt.value = t;
-        opt.textContent = disciplineLabel(t);
+        opt.value = f;
+        opt.textContent = disciplineLabel(f);
         topicSel.appendChild(opt);
       }
     }
@@ -185,13 +281,38 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
     }
 
     const params = new URLSearchParams(window.location.search);
+    let countryFilter = (params.get('country') || '').toUpperCase();
     if (qInput && params.get('q')) qInput.value = params.get('q') || '';
     if (yearFromSel && params.get('from')) yearFromSel.value = params.get('from') || '';
     if (yearToSel && params.get('to')) yearToSel.value = params.get('to') || '';
+    if (deptSel && params.get('dept')) deptSel.value = params.get('dept') || '';
+    populateInstitutions(deptSel?.value || '', params.get('inst') || '');
+    if (topicSel && (params.get('field') || params.get('topic'))) {
+      topicSel.value = params.get('field') || params.get('topic') || '';
+    }
+    if (sourceSel && params.get('source')) sourceSel.value = params.get('source') || '';
+    if (accessSel && params.get('access')) accessSel.value = params.get('access') || '';
+    if (typeSel && params.get('type')) typeSel.value = params.get('type') || '';
 
     let currentPage = 1;
 
-    const buildCitation = (w: Record<string, any>) => {
+    const syncUrl = () => {
+      const next = new URLSearchParams();
+      if (qInput?.value.trim()) next.set('q', qInput.value.trim());
+      if (yearFromSel?.value) next.set('from', yearFromSel.value);
+      if (yearToSel?.value) next.set('to', yearToSel.value);
+      if (deptSel?.value) next.set('dept', deptSel.value);
+      if (instSel?.value) next.set('inst', instSel.value);
+      if (topicSel?.value) next.set('field', topicSel.value);
+      if (sourceSel?.value) next.set('source', sourceSel.value);
+      if (accessSel?.value) next.set('access', accessSel.value);
+      if (typeSel?.value) next.set('type', typeSel.value);
+      if (countryFilter) next.set('country', countryFilter);
+      const qs = next.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
+    };
+
+    const buildCitation = (w: WorkRecord) => {
       const authors = String(w.authors || 'Autoría institucional').split(';').slice(0, 3).join(', ');
       const year = w.year || 's.f.';
       const title = w.title || 'Sin título';
@@ -200,33 +321,113 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
       return `${authors} (${year}). ${title}.${venue}${link ? ` ${link}` : ''}`;
     };
 
+    const renderChips = () => {
+      if (!chipsEl) return;
+      const chips: Array<{ key: string; label: string }> = [];
+      if (deptSel?.value) chips.push({ key: 'dept', label: `Departamento: ${departmentLabel(deptSel.value)}` });
+      if (instSel?.value) {
+        const instObj = instById.get(instSel.value);
+        chips.push({ key: 'inst', label: `Institución: ${instObj?.short_name || instSel.value}` });
+      }
+      if (topicSel?.value) chips.push({ key: 'field', label: `Disciplina: ${disciplineLabel(topicSel.value)}` });
+      if (sourceSel?.value) {
+        const lbl =
+          sourceSel.value === 'multi'
+            ? 'Múltiples catálogos'
+            : sourceLabel(sourceSel.value);
+        chips.push({ key: 'source', label: `Catálogo: ${lbl}` });
+      }
+      if (accessSel?.value) chips.push({ key: 'access', label: `Acceso: ${oaStatusLabel(accessSel.value)}` });
+      if (typeSel?.value) chips.push({ key: 'type', label: `Tipo: ${workTypeLabel(typeSel.value)}` });
+      if (countryFilter) chips.push({ key: 'country', label: `País socio: ${countryLabel(countryFilter)}` });
+
+      chipsEl.innerHTML = chips
+        .map(
+          (c) =>
+            `<button type="button" class="obs-chip" data-remove-chip="${escapeHtml(c.key)}">${escapeHtml(c.label)} ×</button>`
+        )
+        .join('');
+
+      chipsEl.querySelectorAll<HTMLButtonElement>('button[data-remove-chip]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.removeChip;
+          if (key === 'dept' && deptSel) {
+            deptSel.value = '';
+            populateInstitutions('', instSel?.value || '');
+          } else if (key === 'inst' && instSel) {
+            instSel.value = '';
+          } else if (key === 'field' && topicSel) {
+            topicSel.value = '';
+          } else if (key === 'source' && sourceSel) {
+            sourceSel.value = '';
+          } else if (key === 'access' && accessSel) {
+            accessSel.value = '';
+          } else if (key === 'type' && typeSel) {
+            typeSel.value = '';
+          } else if (key === 'country') {
+            countryFilter = '';
+          }
+          resetPageAndRender();
+        });
+      });
+    };
+
     const render = () => {
       const q = (qInput?.value || '').trim().toLowerCase();
       const rawFrom = Number(yearFromSel?.value || 0);
       const rawTo = Number(yearToSel?.value || 0);
       const minYear = rawFrom && rawTo ? Math.min(rawFrom, rawTo) : rawFrom;
       const maxYear = rawFrom && rawTo ? Math.max(rawFrom, rawTo) : rawTo;
-      const topic = topicSel?.value || '';
+      const dept = deptSel?.value || '';
+      const inst = instSel?.value || '';
+      const field = topicSel?.value || '';
+      const source = sourceSel?.value || '';
       const access = accessSel?.value || '';
       const wtype = typeSel?.value || '';
       const sort = sortSel?.value || 'citations';
+
+      renderChips();
+      syncUrl();
 
       const filtered = allWorks.filter((w) => {
         const y = Number(w.year || 0);
         if (minYear && y < minYear) return false;
         if (maxYear && y > maxYear) return false;
-        if (topic && String(w.primary_topic || '') !== topic) return false;
+        if (dept && String(w.department || 'Bolivia') !== dept) return false;
+        if (inst && String(w.primary_institution_id || '') !== inst) return false;
+        if (field && String(w.field_name || w.primary_topic || '') !== field) return false;
         if (access && String(w.oa_status || '') !== access) return false;
         if (wtype && String(w.work_type || '') !== wtype) return false;
+        if (source) {
+          const corrob = String(w.corroborated_sources || w.sources || '')
+            .split(';')
+            .map((s) => s.trim().toLowerCase())
+            .filter(Boolean);
+          if (source === 'multi') {
+            if (Number(w.sources_count || corrob.length) < 2) return false;
+          } else if (source === 'scielo') {
+            if (!w.is_scielo_bolivia && !corrob.includes('scielo')) return false;
+          } else if (!corrob.includes(source) && String(w.source || '').toLowerCase() !== source) {
+            return false;
+          }
+        }
+        if (countryFilter) {
+          const countryList = String(w.countries || '')
+            .split(';')
+            .map((c) => c.trim().toUpperCase())
+            .filter(Boolean);
+          if (!countryList.includes(countryFilter)) return false;
+        }
         if (!q) return true;
-        const topicEs = disciplineLabel(String(w.primary_topic || ''));
-        const hay = `${w.title || ''} ${w.authors || ''} ${w.primary_institution || ''} ${w.primary_topic || ''} ${topicEs} ${w.venue || ''}`.toLowerCase();
+        const fieldEs = disciplineLabel(String(w.field_name || w.primary_topic || ''));
+        const hay = `${w.title || ''} ${w.authors || ''} ${w.primary_institution || ''} ${w.department || ''} ${w.field_name || ''} ${w.primary_topic || ''} ${fieldEs} ${w.venue || ''} ${w.funder_names || ''}`.toLowerCase();
         return hay.includes(q);
       });
 
       filtered.sort((a, b) => {
         if (sort === 'recent') return Number(b.year || 0) - Number(a.year || 0);
         if (sort === 'oldest') return Number(a.year || 0) - Number(b.year || 0);
+        if (sort === 'sources') return Number(b.sources_count || 1) - Number(a.sources_count || 1);
         if (sort === 'title') return String(a.title || '').localeCompare(String(b.title || ''), 'es');
         return Number(b.cited_by_count || 0) - Number(a.cited_by_count || 0);
       });
@@ -262,7 +463,9 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
           const lbl = oaStatusLabel(String(w.oa_status || 'closed'));
           counts.set(lbl, (counts.get(lbl) || 0) + 1);
         }
-        const rows = Array.from(counts.entries()).map(([label, count]) => ({ label, count }));
+        const rows = Array.from(counts.entries())
+          .map(([label, count]) => ({ label, count, code: OA_CODE_BY_LABEL[label] || '' }))
+          .sort((a, b) => b.count - a.count);
         const width = Math.max(240, Math.floor(chartEl.clientWidth || 380));
         const plot = Plot.plot({
           width,
@@ -284,6 +487,17 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
             }),
           ],
         });
+
+        plot.querySelectorAll<SVGRectElement>('g[aria-label="bar"] rect').forEach((rect, idx) => {
+          const item = rows[idx];
+          if (!item?.code || !accessSel) return;
+          rect.style.cursor = 'pointer';
+          rect.addEventListener('click', () => {
+            accessSel.value = accessSel.value === item.code ? '' : item.code;
+            resetPageAndRender();
+          });
+        });
+
         chartEl.replaceChildren(plot);
       }
 
@@ -301,29 +515,68 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
             const titleHtml = href
               ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${title}</a>`
               : title;
-            const topicEs = escapeHtml(disciplineLabel(String(w.primary_topic || '')));
+            const fieldRaw = String(w.field_name || w.primary_topic || '');
+            const fieldEs = escapeHtml(disciplineLabel(fieldRaw));
             const accessEs = escapeHtml(oaStatusLabel(String(w.oa_status || 'closed')));
             const typeEs = escapeHtml(workTypeLabel(String(w.work_type || 'article')));
+            const deptEs = escapeHtml(departmentLabel(String(w.department || 'Bolivia')));
+            const instName = escapeHtml(w.primary_institution || 'Afiliación nacional');
+            const instHtml = w.primary_institution_id
+              ? `<a href="${assetUrl('instituciones/')}?inst=${encodeURIComponent(w.primary_institution_id)}">${instName}</a>`
+              : instName;
+            const fieldBtn = fieldRaw
+              ? `<button type="button" class="obs-meta-link" data-filter-field="${escapeHtml(fieldRaw)}">${fieldEs}</button>`
+              : fieldEs;
             const authors = escapeHtml(
               String(w.authors || '').split(';').slice(0, 4).join(', ')
             );
+            const scieloNote = w.is_scielo_bolivia
+              ? '<span class="obs-meta-ok">SciELO Bolivia</span>'
+              : '';
+            const multiNote =
+              Number(w.sources_count || 1) >= 2
+                ? `<span class="obs-meta-accent">${formatInt(w.sources_count)} catálogos</span>`
+                : '';
+            const licText = licenseLabel(w.license || '');
+            const licNote = licText ? `<span class="obs-meta-warm">${escapeHtml(licText)}</span>` : '';
+            const firstFunder = String(w.funder_names || '')
+              .split(';')
+              .map((s) => s.trim())
+              .filter(Boolean)[0];
+            const funderHtml = firstFunder
+              ? `<span>Financiación: ${escapeHtml(firstFunder)}</span>`
+              : '';
             return `
               <li class="work-row">
                 <p class="work-title">${titleHtml}</p>
                 <div class="work-meta">
                   <span>${escapeHtml(w.year || '')}</span>
                   <span>${typeEs}</span>
-                  <span>${topicEs}</span>
+                  <span>${instHtml}</span>
+                  <span>${deptEs}</span>
+                  <span>${fieldBtn}</span>
                   <span>Acceso: ${accessEs}</span>
                   <span>${formatInt(w.cited_by_count)} citas</span>
+                  ${scieloNote}
+                  ${multiNote}
+                  ${licNote}
                 </div>
-                ${authors ? `<div class="work-meta"><span>${authors}</span></div>` : ''}
+                ${authors || funderHtml ? `<div class="work-meta">${authors ? `<span>${authors}</span>` : ''}${funderHtml}</div>` : ''}
                 <div class="work-actions">
                   <button type="button" class="obs-btn" data-copy-idx="${idx}">Copiar cita</button>
                 </div>
               </li>`;
           })
           .join('');
+
+        listEl.querySelectorAll<HTMLButtonElement>('button[data-filter-field]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (topicSel && btn.dataset.filterField) {
+              topicSel.value = btn.dataset.filterField;
+              resetPageAndRender();
+            }
+          });
+        });
 
         listEl.querySelectorAll<HTMLButtonElement>('button[data-copy-idx]').forEach((btn) => {
           btn.addEventListener('click', async () => {
@@ -355,7 +608,13 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
     qInput?.addEventListener('input', resetPageAndRender);
     yearFromSel?.addEventListener('change', resetPageAndRender);
     yearToSel?.addEventListener('change', resetPageAndRender);
+    deptSel?.addEventListener('change', () => {
+      populateInstitutions(deptSel.value, instSel?.value || '');
+      resetPageAndRender();
+    });
+    instSel?.addEventListener('change', resetPageAndRender);
     topicSel?.addEventListener('change', resetPageAndRender);
+    sourceSel?.addEventListener('change', resetPageAndRender);
     accessSel?.addEventListener('change', resetPageAndRender);
     typeSel?.addEventListener('change', resetPageAndRender);
     sortSel?.addEventListener('change', resetPageAndRender);
@@ -375,9 +634,13 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
       if (qInput) qInput.value = '';
       if (yearFromSel) yearFromSel.value = '';
       if (yearToSel) yearToSel.value = '';
+      if (deptSel) deptSel.value = '';
+      populateInstitutions('', '');
       if (topicSel) topicSel.value = '';
+      if (sourceSel) sourceSel.value = '';
       if (accessSel) accessSel.value = '';
       if (typeSel) typeSel.value = '';
+      countryFilter = '';
       resetPageAndRender();
     });
 

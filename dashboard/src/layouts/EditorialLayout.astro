@@ -14,7 +14,7 @@ const {
   title,
   eyebrow = 'Observatorio de Ciencia Abierta · Bolivia',
   subtitle = '',
-  sourceLabel = 'OpenAlex y arXiv · 2010–2026',
+  sourceLabel = 'Catálogos internacionales y SciELO Bolivia · 2010–2026',
   activeRoute,
 } = Astro.props;
 
@@ -188,6 +188,7 @@ const secondaryNav = [
     </footer>
 
     <GlobalSearch />
+    <slot name="dialogs" />
 
     <script is:inline>
       (() => {

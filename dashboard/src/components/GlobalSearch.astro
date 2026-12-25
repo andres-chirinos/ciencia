@@ -21,12 +21,12 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
   </div>
   <div class="search-input-wrap">
     <label for="global-search-input" class="sr-only">
-      Buscar publicaciones, instituciones, países o disciplinas
+      Buscar publicaciones, instituciones, departamentos, países o disciplinas
     </label>
     <input
       id="global-search-input"
       type="search"
-      placeholder="Buscar publicaciones, instituciones, países o disciplinas…"
+      placeholder="Buscar publicaciones, instituciones, departamentos, países o disciplinas…"
       autocomplete="off"
       autofocus
       data-testid="global-search-input"
@@ -55,7 +55,7 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
     loadSummary,
     loadWorks,
   } from '../lib/data';
-  import { countryLabel, disciplineLabel, formatInt } from '../lib/i18n';
+  import { countryLabel, disciplineLabel, formatInt, sourceLabel } from '../lib/i18n';
 
   interface SearchEntry {
     kind: string;
@@ -82,49 +82,80 @@ const dialogAttrs = { closedby: 'any' } as Record<string, string>;
         indexPromise = Promise.all([loadSummary(), loadWorks()]).then(([summary, worksData]) => {
           const items: SearchEntry[] = [];
 
+          for (const dep of summary.departments || []) {
+            const depName = String(dep.department || '');
+            items.push({
+              kind: 'Departamento',
+              label: depName,
+              sub: `${formatInt(dep.institutions_count)} instituciones · ${formatInt(dep.works_count)} publicaciones`,
+              href: `${assetUrl('instituciones/')}?dept=${encodeURIComponent(depName)}`,
+              haystack: `${depName} ${dep.sigla || ''}`.toLowerCase(),
+            });
+          }
+
           for (const inst of summary.institutions || []) {
             const name = String(inst.name || '');
+            const instId = String(inst.institution_id || '');
             const dep = String(inst.department || '');
             items.push({
               kind: 'Institución',
               label: name,
               sub: `${dep} · ${formatInt(inst.works_count)} publicaciones`,
-              href: `${assetUrl('instituciones/')}?q=${encodeURIComponent(name)}`,
-              haystack: `${name} ${inst.short_name || ''} ${dep}`.toLowerCase(),
+              href: instId
+                ? `${assetUrl('instituciones/')}?inst=${encodeURIComponent(instId)}`
+                : `${assetUrl('instituciones/')}?q=${encodeURIComponent(name)}`,
+              haystack: `${name} ${inst.short_name || ''} ${dep} ${inst.city || ''}`.toLowerCase(),
             });
           }
 
           for (const col of summary.collaborations || []) {
-            const esName = countryLabel(String(col.country_name || ''));
+            const code = String(col.country_code || '');
+            const esName = countryLabel(String(col.country_name || code));
             items.push({
               kind: 'País',
               label: esName,
               sub: `${col.region || ''} · ${formatInt(col.shared_works_count)} obras compartidas`,
-              href: `${assetUrl('colaboracion/')}?q=${encodeURIComponent(esName)}`,
+              href: code
+                ? `${assetUrl('colaboracion/')}?country=${encodeURIComponent(code)}`
+                : `${assetUrl('colaboracion/')}?q=${encodeURIComponent(esName)}`,
               haystack: `${esName} ${col.country_name || ''} ${col.region || ''}`.toLowerCase(),
             });
           }
 
           for (const topic of summary.topics || []) {
-            const esTopic = disciplineLabel(String(topic.field_name || ''));
+            const rawField = String(topic.field_name || '');
+            const esTopic = disciplineLabel(rawField);
             items.push({
               kind: 'Disciplina',
               label: esTopic,
               sub: `${formatInt(topic.works_count)} publicaciones`,
-              href: `${assetUrl('buscador/')}?q=${encodeURIComponent(esTopic)}`,
-              haystack: `${esTopic} ${topic.field_name || ''}`.toLowerCase(),
+              href: `${assetUrl('buscador/')}?field=${encodeURIComponent(rawField)}`,
+              haystack: `${esTopic} ${rawField}`.toLowerCase(),
             });
           }
 
-          for (const w of (worksData.works || []).slice(0, 180)) {
+          for (const src of summary.source_coverage || []) {
+            const code = String(src.source_code || '').toLowerCase();
+            if (code === 'orcid') continue;
+            const lbl = sourceLabel(code);
+            items.push({
+              kind: 'Catálogo',
+              label: lbl,
+              sub: `${formatInt(src.works_total)} publicaciones registradas`,
+              href: `${assetUrl('buscador/')}?source=${encodeURIComponent(code)}`,
+              haystack: `${lbl} ${code}`.toLowerCase(),
+            });
+          }
+
+          for (const w of worksData.works || []) {
             const title = String(w.title || '');
-            const topicEs = disciplineLabel(String(w.primary_topic || ''));
+            const fieldEs = disciplineLabel(String(w.field_name || w.primary_topic || ''));
             items.push({
               kind: 'Publicación',
               label: title,
-              sub: `${w.year || ''} · ${topicEs || 'Ciencia'} · ${formatInt(w.cited_by_count)} citas`,
+              sub: `${w.year || ''} · ${fieldEs || 'Ciencia'} · ${formatInt(w.cited_by_count)} citas`,
               href: `${assetUrl('buscador/')}?q=${encodeURIComponent(title.slice(0, 60))}`,
-              haystack: `${title} ${w.authors || ''} ${w.primary_institution || ''} ${topicEs}`.toLowerCase(),
+              haystack: `${title} ${w.authors || ''} ${w.primary_institution || ''} ${w.department || ''} ${fieldEs} ${w.venue || ''}`.toLowerCase(),
             });
           }
 
