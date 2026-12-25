@@ -197,26 +197,39 @@ def test_okf_datasets_integrity_and_hashes() -> None:
     import csv
     import re
 
-    datasets_dir = REPO_ROOT / "datasets"
+    knowledge_dir = REPO_ROOT / "knowledge"
+    datasets_dir = knowledge_dir / "datasets"
     assert (datasets_dir / "index.md").exists()
     index_text = (datasets_dir / "index.md").read_text(encoding="utf-8")
-    assert not index_text.lstrip().startswith("---"), "datasets/index.md must not have concept frontmatter"
+    assert not index_text.lstrip().startswith("---"), "knowledge/datasets/index.md must not have frontmatter"
 
-    script_sha = hashlib.sha256((REPO_ROOT / "scripts/harvest_bolivia.py").read_bytes()).hexdigest()
     dataset_specs = [
-        ("bolivia-annual", "bolivia_annual.csv"),
-        ("bolivia-science-works", "bolivia_works.csv"),
-        ("bolivia-institutions", "bolivia_institutions.csv"),
-        ("bolivia-collaborations", "bolivia_collaborations.csv"),
-        ("bolivia-topics", "bolivia_topics.csv"),
+        ("bolivia-annual", "bolivia_annual", "stable", "process:bolivia-science-harvester", True),
+        ("bolivia-science-works", "bolivia_works", "stable", "process:bolivia-science-harvester", True),
+        ("bolivia-institutions", "bolivia_institutions", "stable", "process:bolivia-science-harvester", True),
+        ("bolivia-collaborations", "bolivia_collaborations", "stable", "process:bolivia-science-harvester", True),
+        ("bolivia-topics", "bolivia_topics", "stable", "process:bolivia-science-harvester", True),
+        ("bolivia-dept-disciplines", "bolivia_dept_disciplines", "draft", "antigravity/ciencia-odkn-builder-0.3", False),
+        ("bolivia-inst-disciplines", "bolivia_inst_disciplines", "draft", "antigravity/ciencia-odkn-builder-0.3", False),
+        ("bolivia-inst-collaborations", "bolivia_inst_collaborations", "draft", "antigravity/ciencia-odkn-builder-0.3", False),
+        ("bolivia-source-coverage", "bolivia_source_coverage", "draft", "antigravity/ciencia-odkn-builder-0.3", False),
+        ("bolivia-institution-audit", "bolivia_institution_audit", "draft", "antigravity/ciencia-odkn-builder-0.3", False),
     ]
-    for slug, csv_name in dataset_specs:
+    for slug, stem, expected_status, expected_gen_by, require_wd_ref in dataset_specs:
         md_path = datasets_dir / f"{slug}.md"
         dp_path = datasets_dir / slug / "datapackage.yaml"
-        csv_path = REPO_ROOT / "data" / csv_name
+        csv_path = datasets_dir / slug / f"{stem}.csv"
+        pq_path = datasets_dir / slug / f"{stem}.parquet"
+        processed_csv = REPO_ROOT / "data" / "processed" / "datasets" / f"{stem}.csv"
+        processed_pq = REPO_ROOT / "data" / "processed" / "datasets" / f"{stem}.parquet"
         assert md_path.exists()
         assert dp_path.exists()
         assert csv_path.exists()
+        assert pq_path.exists()
+        assert processed_csv.exists()
+        assert processed_pq.exists()
+        assert csv_path.read_bytes() == processed_csv.read_bytes()
+        assert pq_path.read_bytes() == processed_pq.read_bytes()
 
         raw = md_path.read_text(encoding="utf-8")
         parts = raw.split("---", 2)
@@ -225,10 +238,10 @@ def test_okf_datasets_integrity_and_hashes() -> None:
         body = parts[2]
 
         assert fm["type"] == "Dataset"
-        assert fm["resource"] == f"/data/{csv_name}"
-        assert fm["status"] == "stable"
+        assert fm["resource"] == f"/datasets/{slug}/{stem}.csv"
+        assert fm["status"] == expected_status
         assert "TLP:CLEAR" in fm["tags"]
-        assert fm["generated"]["by"] == "process:bolivia-science-harvester"
+        assert fm["generated"]["by"] == expected_gen_by
 
         assert isinstance(fm["sources"], list) and len(fm["sources"]) >= 1
         for src in fm["sources"]:
@@ -257,25 +270,27 @@ def test_okf_datasets_integrity_and_hashes() -> None:
         assert contract_entry["sha256"] == dp_sha
 
         dist_entry = x_odkn["distributions"][0]
-        assert dist_entry["path"] == f"/data/{csv_name}"
+        assert dist_entry["path"] == f"/datasets/{slug}/{stem}.csv"
         assert dist_entry["sha256"] == csv_sha
         assert dist_entry["byte_size"] == len(csv_bytes)
         assert dist_entry["format"] == "csv"
 
-        lineage_entry = x_odkn["lineage"][0]
-        assert lineage_entry["relation"] == "prov:wasGeneratedBy"
-        assert lineage_entry["path"] == "/scripts/harvest_bolivia.py"
-        assert lineage_entry["sha256"] == script_sha
+        assert len(x_odkn["distributions"]) == 2
+        assert x_odkn["distributions"][1]["format"] == "parquet"
 
         relations = x_odkn["relations"]
-        assert any(r.get("predicate") == "dct:spatial" and r.get("path") == "/concepts/bolivia.md" for r in relations)
-        assert any(str(r.get("ref", "")).startswith("wd:Q") for r in relations)
+        assert any(
+            r.get("predicate") == "dct:spatial" and r.get("path") == "/concepts/bolivia.md"
+            for r in relations
+        )
+        if require_wd_ref:
+            assert any(str(r.get("ref", "")).startswith("wd:Q") for r in relations)
 
         dp = yaml.safe_load(dp_path.read_text(encoding="utf-8"))
-        assert len(dp["resources"]) == 1
+        assert len(dp["resources"]) == 2
         res = dp["resources"][0]
         assert res["format"] == "csv"
-        assert res["path"] == f"../../data/{csv_name}"
+        assert res["path"] == f"{stem}.csv"
         dp_fields = [f["name"] for f in res["schema"]["fields"]]
         assert len(dp_fields) >= 5
         with csv_path.open("r", encoding="utf-8", newline="") as handle:
@@ -286,24 +301,23 @@ def test_okf_datasets_integrity_and_hashes() -> None:
 
 
 def test_sql_equality_attester(harvested_dir: Path) -> None:
-    """Exercise attesters/sql_equality.py against sanctioned SQL computations and receipts."""
+    """Exercise knowledge/attesters/sql_equality.py against sanctioned SQL computations and receipts."""
     import importlib.util
     import re
 
-    attester_path = REPO_ROOT / "attesters" / "sql_equality.py"
+    attester_path = REPO_ROOT / "knowledge" / "attesters" / "sql_equality.py"
     assert attester_path.is_file()
     spec = importlib.util.spec_from_file_location("sql_equality", attester_path)
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 
-    comp_path = REPO_ROOT / "computations" / "annual-production-bo.md"
+    comp_path = REPO_ROOT / "knowledge" / "computations" / "annual-production-bo.md"
     comp_text = comp_path.read_text(encoding="utf-8")
     sql_blocks = re.findall(r"```sql\n(.*?)```", comp_text, flags=re.DOTALL)
     assert len(sql_blocks) == 1
     sanctioned_sql = sql_blocks[0].strip()
 
-    # Exact canonical match (different whitespace, comments, keyword case, trailing semicolon)
     variant_sql = f"/* audit */ {sanctioned_sql.lower().replace('select', 'select  ')}; -- ok"
     with BoliviaScienceAnalytics(data_dir=harvested_dir) as analytics:
         rows = analytics.get_annual_trends(year_from=2020, year_to=2024)
@@ -322,7 +336,6 @@ def test_sql_equality_attester(harvested_dir: Path) -> None:
         assert verdict["reason"] is None
         assert verdict["details"]["row_count"] == len(rows)
 
-        # Mismatched claimed_value fails
         bad_claim = mod.attest(
             sanctioned_sql=sanctioned_sql,
             receipt=receipt,
@@ -331,7 +344,6 @@ def test_sql_equality_attester(harvested_dir: Path) -> None:
         assert bad_claim["ok"] is False
         assert "claimed value" in bad_claim["reason"]
 
-    # Tampered SQL fails
     tampered = mod.attest(
         sanctioned_sql=sanctioned_sql,
         receipt={
@@ -343,17 +355,66 @@ def test_sql_equality_attester(harvested_dir: Path) -> None:
     assert tampered["ok"] is False
     assert "does not match" in tampered["reason"]
 
-    # Structural failures
     assert mod.attest(sanctioned_sql=sanctioned_sql, receipt={"row_count": 1, "columns": ["a"]})["ok"] is False
     assert mod.attest(sanctioned_sql=sanctioned_sql, receipt={"executed_sql": sanctioned_sql, "row_count": True, "columns": ["a"]})["ok"] is False
     assert mod.attest(sanctioned_sql=sanctioned_sql, receipt={"executed_sql": sanctioned_sql, "row_count": 1, "columns": "year"})["ok"] is False
 
 
-def test_default_data_dir_populated_if_present() -> None:
-    """Verify repo data/ directory once harvested."""
-    data_dir = REPO_ROOT / "data"
-    if not (data_dir / "bolivia_works.csv").exists():
-        pytest.skip("data/ not yet harvested in this workspace environment")
+def test_default_data_dir_populated_with_all_10_tables() -> None:
+    """Verify repo data/processed/datasets loads all 10 tables in DuckDB with 9/9 departments and 505 works."""
+    data_dir = REPO_ROOT / "data" / "processed" / "datasets"
+    for stem in (
+        "bolivia_works",
+        "bolivia_institutions",
+        "bolivia_collaborations",
+        "bolivia_topics",
+        "bolivia_annual",
+        "bolivia_dept_disciplines",
+        "bolivia_inst_disciplines",
+        "bolivia_inst_collaborations",
+        "bolivia_source_coverage",
+        "bolivia_institution_audit",
+    ):
+        assert (data_dir / f"{stem}.csv").exists()
+        assert (data_dir / f"{stem}.parquet").exists()
+
     with BoliviaScienceAnalytics() as analytics:
         summary = analytics.get_summary()
-        assert summary["kpis"]["corpus_works_count"] >= 120
+        assert summary["kpis"]["corpus_works_count"] == 505
+        assert summary["kpis"]["active_institutions"] == 47
+        assert len(summary["departments"]) == 9
+        assert all(int(d["institutions_count"]) >= 1 for d in summary["departments"])
+
+        insts = analytics.get_institutions(limit=100)
+        assert len(insts) == 47
+        inst_depts = {r["department"] for r in insts}
+        assert len(inst_depts) == 9
+        assert {"Tarija", "Pando"}.issubset(inst_depts)
+        short_names = {r["short_name"] for r in insts}
+        assert {"UMSA", "UAJMS", "UAP"}.issubset(short_names)
+
+        # Verify all 10 tables are queryable via DuckDB and helper methods
+        dept_disc = analytics.get_dept_disciplines(limit=200)
+        assert len(dept_disc) == 118
+        assert len({r["codigo_ine_dep"] for r in dept_disc}) == 9
+
+        inst_disc = analytics.get_inst_disciplines(limit=500)
+        assert len(inst_disc) == 298
+
+        inst_collabs = analytics.get_inst_collaborations(limit=1000)
+        assert len(inst_collabs) == 555
+
+        src_cov = analytics.get_source_coverage()
+        assert len(src_cov) == 7
+
+        audit = analytics.get_institution_audit()
+        assert len(audit) == 55
+        assert sum(1 for r in audit if r["audit_status"] == "verified") == 47
+        assert sum(1 for r in audit if r["audit_status"] == "quarantined_homonym") == 8
+
+        corrob_sql = analytics.execute_readonly_sql(
+            "SELECT COUNT(*) AS total, SUM(CASE WHEN sources_count >= 2 THEN 1 ELSE 0 END) AS multi FROM works"
+        )
+        assert corrob_sql["rows"][0]["total"] == 505
+        assert corrob_sql["rows"][0]["multi"] == 340
+

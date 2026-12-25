@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "datasets/bolivia-source-coverage",
+  "resources": [
+    {
+      "id": "bolivia-source-coverage-csv",
+      "access_kind": "tabular-descriptor",
+      "distribution_ref": "datasets/bolivia-source-coverage/bolivia_source_coverage.csv",
+      "contract_ref": "datasets/bolivia-source-coverage/datapackage.yaml",
+      "connector_id": "duckdb-tabular",
+      "max_bytes_hint": 52428800
+    }
+  ]
+}

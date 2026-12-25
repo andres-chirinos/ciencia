@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-25T01:48:18Z",
+  "concept_id": "classifications/oa-status",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 790,
+        "observed_temporal": {
+          "end": "2010-01-01",
+          "start": "2010-01-01"
+        },
+        "profiled_at": "2026-12-25T01:48:18Z",
+        "row_count": 6
+      },
+      "target_ref": "classifications/oa-status/oa_status.csv",
+      "target_sha256": "7775c90ae9546f5dddfe3e74a3433aba0dc914a725aa4fdc9b22850a78083b4c"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

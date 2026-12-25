@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-25T01:48:18Z",
+  "concept_id": "datasets/bolivia-dept-disciplines",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 8443,
+        "profiled_at": "2026-12-25T01:48:18Z",
+        "row_count": 118
+      },
+      "target_ref": "datasets/bolivia-dept-disciplines/bolivia_dept_disciplines.csv",
+      "target_sha256": "a42b035a670c7a5c59568b13d99c4d9fba6d01fc47975d5a22428c479d0c5372"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

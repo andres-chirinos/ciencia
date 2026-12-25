@@ -19,7 +19,7 @@
         "mcp",
         "serve",
         "--bundle",
-        "."
+        "knowledge"
       ],
       "cwd": "."
     },

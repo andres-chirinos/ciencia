@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "datasets/bolivia-inst-collaborations",
+  "resources": [
+    {
+      "id": "bolivia-inst-collaborations-csv",
+      "access_kind": "tabular-descriptor",
+      "distribution_ref": "datasets/bolivia-inst-collaborations/bolivia_inst_collaborations.csv",
+      "contract_ref": "datasets/bolivia-inst-collaborations/datapackage.yaml",
+      "connector_id": "duckdb-tabular",
+      "max_bytes_hint": 52428800
+    }
+  ]
+}

@@ -1,220 +1,443 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import OjsCell from '../components/OjsCell.astro';
-
-const countriesCode = `const q = String(state.q || "").trim().toLowerCase();
-const regionFilter = String(state.region || "");
-let rows = (summary.collaborations || []).slice();
-if (regionFilter) rows = rows.filter((r) => String(r.region || "") === regionFilter);
-if (q) {
-  rows = rows.filter((r) =>
-    String(r.country_name || "").toLowerCase().includes(q) ||
-    String(r.country_code || "").toLowerCase().includes(q) ||
-    String(r.region || "").toLowerCase().includes(q)
-  );
-}
-rows = rows.slice(0, 15);
-const plotWidth = Math.max(280, Math.floor(width || container.clientWidth || 480));
-if (!rows.length) {
-  const p = document.createElement("p");
-  p.className = "empty-note";
-  p.textContent = "Sin datos de colaboración.";
-  return p;
-}
-return Plot.plot({
-  width: plotWidth,
-  height: 340,
-  marginLeft: 140,
-  marginRight: 40,
-  style: { background: "transparent", color: "var(--color-text)", fontFamily: "var(--font-sans)" },
-  x: { label: "Coautorías", grid: true },
-  y: { label: null },
-  color: { legend: true },
-  marks: [
-    Plot.barX(rows, {
-      y: "country_name",
-      x: "shared_works_count",
-      fill: "region",
-      sort: { y: "-x" },
-      tip: true,
-      title: (d) => \`\${d.country_name} (\${d.region}): \${d.shared_works_count} coautorías · \${Number(d.avg_citations || 0).toFixed(1)} citas prom.\`
-    }),
-    Plot.ruleX([0])
-  ]
-});`;
-
-const regionsCode = `const q = String(state.q || "").trim().toLowerCase();
-const regionFilter = String(state.region || "");
-let rows = (summary.collaborations || []).slice();
-if (regionFilter) rows = rows.filter((r) => String(r.region || "") === regionFilter);
-if (q) {
-  rows = rows.filter((r) =>
-    String(r.country_name || "").toLowerCase().includes(q) ||
-    String(r.country_code || "").toLowerCase().includes(q) ||
-    String(r.region || "").toLowerCase().includes(q)
-  );
-}
-const plotWidth = Math.max(280, Math.floor(width || container.clientWidth || 480));
-if (!rows.length) {
-  const p = document.createElement("p");
-  p.className = "empty-note";
-  p.textContent = "Sin datos regionales.";
-  return p;
-}
-const rolled = Array.from(
-  d3.rollup(rows, (v) => d3.sum(v, (d) => Number(d.shared_works_count || 0)), (d) => d.region || "Otros"),
-  ([region, works]) => ({ region, works })
-).sort((a, b) => b.works - a.works);
-
-return Plot.plot({
-  width: plotWidth,
-  height: 340,
-  marginLeft: 185,
-  marginRight: 40,
-  style: { background: "transparent", color: "var(--color-text)", fontFamily: "var(--font-sans)" },
-  x: { label: "Coautorías por región", grid: true },
-  y: { label: null },
-  marks: [
-    Plot.barX(rolled, {
-      y: "region",
-      x: "works",
-      sort: { y: "-x" },
-      fill: "var(--color-accent)",
-      tip: true,
-      title: (d) => \`\${d.region}: \${d.works} coautorías\`
-    }),
-    Plot.ruleX([0])
-  ]
-});`;
+import EditorialLayout from '../layouts/EditorialLayout.astro';
 ---
 
-<BaseLayout title="Colaboración" active="colaboracion">
-  <header class="page-header">
-    <h1>Colaboración</h1>
-    <p class="page-lead">Redes de coautoría científica internacional con instituciones bolivianas por país socio, región e impacto bibliométrico.</p>
-  </header>
+<EditorialLayout
+  title="Colaboración"
+  subtitle="Principales países, regiones socias y vínculos institucionales en coautorías científicas con Bolivia."
+  activeRoute="colaboracion"
+>
+  <div id="collab-active-chips" class="obs-chips" aria-label="Filtros activos"></div>
 
-  <div class="toolbar">
-    <label class="field-label" for="collab-q">Buscar</label>
-    <input id="collab-q" type="search" class="input" placeholder="País, código ISO o región…" />
+  <section class="grid-2">
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Países</h2>
+          <p id="countries-caption" class="obs-card-caption">Publicaciones compartidas por país socio (pulse para ver vínculos)</p>
+        </div>
+      </div>
+      <div id="chart-countries" class="chart-mount chart-interactive" aria-label="Gráfico de países socios"></div>
+    </article>
 
-    <label class="field-label" for="collab-region">Región</label>
-    <select id="collab-region" class="select">
-      <option value="">Todas</option>
-    </select>
-  </div>
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Regiones</h2>
+          <p class="obs-card-caption">Distribución agregada por región (pulse una barra para filtrar)</p>
+        </div>
+      </div>
+      <div id="chart-regions" class="chart-mount chart-interactive" aria-label="Gráfico de regiones socias"></div>
+    </article>
+  </section>
 
-  <div class="grid-2">
-    <OjsCell id="collab-countries" title="Colaboración" code={countriesCode} />
-    <OjsCell id="collab-regions" title="Regiones" code={regionsCode} />
-  </div>
-
-  <section class="section-block">
-    <div class="section-head">
-      <h2>Socios externos</h2>
-      <span id="collab-count" class="mono-meta">—</span>
+  <section class="obs-card" style="margin-bottom: 16px;">
+    <div class="obs-card-head">
+      <div>
+        <h2 class="obs-card-title">Vínculos</h2>
+        <p id="links-caption" class="obs-card-caption">
+          Instituciones bolivianas con mayor coautoría junto al país seleccionado
+        </p>
+      </div>
+      <div class="obs-controls">
+        <a id="links-explore-works" class="obs-btn" href="../buscador/">Ver publicaciones compartidas</a>
+      </div>
     </div>
-    <div class="table-wrap">
-      <table>
+    <div id="chart-country-links" class="chart-mount chart-interactive" style="min-height: 190px;" aria-label="Gráfico de instituciones bolivianas vinculadas"></div>
+    <div id="country-links-list" class="work-meta" style="margin-top: 10px;"></div>
+  </section>
+
+  <section class="obs-card">
+    <div class="obs-card-head">
+      <div>
+        <h2 class="obs-card-title">Alianzas</h2>
+        <p id="collab-count-caption" class="obs-card-caption">Principales socios internacionales</p>
+      </div>
+      <div class="obs-controls">
+        <label for="collab-search" class="sr-only">Filtrar países socios</label>
+        <input
+          id="collab-search"
+          type="search"
+          class="obs-input"
+          placeholder="Filtrar por país o región…"
+        />
+      </div>
+    </div>
+
+    <div id="collab-sort-status" class="sr-only" role="status"></div>
+    <div class="table-region" tabindex="0" role="region" aria-labelledby="collab-table-caption">
+      <table id="collab-table" class="obs-table">
+        <caption id="collab-table-caption" class="sr-only">
+          Países socios en colaboración científica con Bolivia
+        </caption>
         <thead>
           <tr>
-            <th>País</th>
-            <th>Código</th>
-            <th>Región</th>
-            <th class="num">Coautorías</th>
-            <th class="num">Citas</th>
-            <th class="num">Prom.</th>
-            <th class="num">OA %</th>
+            <th scope="col" data-type="text">
+              <button type="button" commandfor="collab-table" command="--sort" aria-description="Ordenable">
+                País <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" data-type="text">
+              <button type="button" commandfor="collab-table" command="--sort" aria-description="Ordenable">
+                Región <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" class="num" data-type="number" aria-sort="descending">
+              <button type="button" commandfor="collab-table" command="--sort" aria-description="Ordenable">
+                Compartidas <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" class="num" data-type="number">
+              <button type="button" commandfor="collab-table" command="--sort" aria-description="Ordenable">
+                Abierto <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" class="num" data-type="number">
+              <button type="button" commandfor="collab-table" command="--sort" aria-description="Ordenable">
+                Citaciones <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" class="num" data-type="number">
+              <button type="button" commandfor="collab-table" command="--sort" aria-description="Ordenable">
+                Participación <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
           </tr>
         </thead>
-        <tbody id="collab-tbody">
-          <tr><td colspan="7" class="empty-note">Cargando colaboradores…</td></tr>
-        </tbody>
+        <tbody id="collab-tbody"></tbody>
       </table>
     </div>
   </section>
-</BaseLayout>
+</EditorialLayout>
 
 <script>
-  import { appUrl, esc, fmtNum, fmtPct, loadSummaryData, updateOjsCell } from '../lib/ojs';
+  import * as d3 from 'd3';
+  import * as Plot from '@observablehq/plot';
+  import { assetUrl, enhanceSortableTable, escapeHtml, loadSummary } from '../lib/data';
+  import { countryLabel, formatInt, formatPct } from '../lib/i18n';
 
-  let allCollabs: Array<Record<string, any>> = [];
+  const REGION_COLORS: Record<string, string> = {
+    'América Latina y Caribe': '#1D4E6E',
+    Europa: '#5A626A',
+    'América del Norte': '#C27D2C',
+    África: '#B84A39',
+    Asia: '#2E6B47',
+    Oceanía: '#538BB0',
+  };
 
-  function renderCollabTable() {
-    const q = (document.getElementById('collab-q') as HTMLInputElement | null)?.value.trim().toLowerCase() || '';
-    const region = (document.getElementById('collab-region') as HTMLSelectElement | null)?.value || '';
+  const init = async () => {
+    const summary = await loadSummary();
+    const allRows = (summary.collaborations || []).map((r) => ({
+      ...r,
+      country_code: String(r.country_code || '').toUpperCase(),
+      country_es: countryLabel(String(r.country_name || r.country_code || '')),
+    }));
+    const instCollabs = summary.inst_collaborations || [];
 
-    let rows = allCollabs.slice();
-    if (region) rows = rows.filter((r) => String(r.region || '') === region);
-    if (q) {
-      rows = rows.filter((r) =>
-        String(r.country_name || '').toLowerCase().includes(q) ||
-        String(r.country_code || '').toLowerCase().includes(q) ||
-        String(r.region || '').toLowerCase().includes(q)
-      );
-    }
-
-    const countEl = document.getElementById('collab-count');
-    if (countEl) countEl.textContent = `${rows.length} países`;
-
+    const chipsEl = document.getElementById('collab-active-chips');
+    const countriesEl = document.getElementById('chart-countries');
+    const countriesCaptionEl = document.getElementById('countries-caption');
+    const regionsEl = document.getElementById('chart-regions');
+    const linksChartEl = document.getElementById('chart-country-links');
+    const linksListEl = document.getElementById('country-links-list');
+    const linksCaptionEl = document.getElementById('links-caption');
+    const linksExploreEl = document.getElementById('links-explore-works') as HTMLAnchorElement | null;
     const tbody = document.getElementById('collab-tbody');
-    if (!tbody) return;
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="empty-note">Sin datos para el filtro aplicado.</td></tr>';
-      return;
+    const captionEl = document.getElementById('collab-count-caption');
+    const searchInput = document.getElementById('collab-search') as HTMLInputElement | null;
+    const tableEl = document.getElementById('collab-table') as HTMLTableElement | null;
+    const statusEl = document.getElementById('collab-sort-status');
+
+    const params = new URLSearchParams(window.location.search);
+    let selectedRegion = params.get('region') || '';
+    let selectedCountry = (params.get('country') || '').toUpperCase();
+    if (searchInput && params.get('q')) searchInput.value = params.get('q') || '';
+
+    if (!selectedCountry && allRows.length > 0) {
+      selectedCountry = allRows[0].country_code;
     }
 
-    tbody.innerHTML = rows.map((c) => {
-      const searchHref = appUrl(`/buscador?partner=${encodeURIComponent(String(c.country_code || ''))}&q=${encodeURIComponent(`${c.country_name || c.country_code} Bolivia`)}&bo=1`);
-      return `
-        <tr>
-          <td><a href="${esc(searchHref)}" title="Ver perfil de colaboración y buscar publicaciones">${esc(c.country_name)}</a></td>
-          <td class="mono-meta">${esc(c.country_code)}</td>
-          <td class="mono-meta">${esc(c.region)}</td>
-          <td class="num mono-meta">${fmtNum(c.shared_works_count)}</td>
-          <td class="num mono-meta">${fmtNum(c.cited_by_count)}</td>
-          <td class="num mono-meta">${Number(c.avg_citations || 0).toFixed(1)}</td>
-          <td class="num mono-meta">${fmtPct(c.oa_rate || 0)}</td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  async function initCollab() {
-    const { mode, data } = await loadSummaryData();
-    allCollabs = data.collaborations || [];
-    if (mode === 'api') {
-      try {
-        const res = await fetch('/api/collaborations?limit=50');
-        if (res.ok) {
-          const payload = await res.json();
-          if (Array.isArray(payload.collaborations) && payload.collaborations.length) {
-            allCollabs = payload.collaborations;
-          }
-        }
-      } catch {
-        // Usar snapshot
-      }
-    }
-
-    const regionSel = document.getElementById('collab-region') as HTMLSelectElement | null;
-    if (regionSel) {
-      const regions = Array.from(new Set(allCollabs.map((r) => r.region).filter(Boolean))).sort();
-      regionSel.innerHTML = '<option value="">Todas</option>' + regions.map((reg) => `<option value="${esc(reg)}">${esc(reg)}</option>`).join('');
-    }
-
-    const sync = () => {
-      const q = (document.getElementById('collab-q') as HTMLInputElement | null)?.value || '';
-      const region = (document.getElementById('collab-region') as HTMLSelectElement | null)?.value || '';
-      updateOjsCell('collab-countries', { q, region });
-      updateOjsCell('collab-regions', { q, region });
-      renderCollabTable();
+    const syncUrl = () => {
+      const next = new URLSearchParams();
+      if (selectedRegion) next.set('region', selectedRegion);
+      if (selectedCountry) next.set('country', selectedCountry);
+      const qVal = (searchInput?.value || '').trim();
+      if (qVal) next.set('q', qVal);
+      const qs = next.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
     };
 
-    document.getElementById('collab-q')?.addEventListener('input', sync);
-    document.getElementById('collab-region')?.addEventListener('change', sync);
-    renderCollabTable();
-  }
+    const getRegionFiltered = () =>
+      selectedRegion ? allRows.filter((r) => String(r.region || '') === selectedRegion) : allRows;
 
-  document.addEventListener('DOMContentLoaded', initCollab);
+    const renderChips = () => {
+      if (!chipsEl) return;
+      const parts: string[] = [];
+      if (selectedRegion) {
+        parts.push(
+          `<button type="button" class="obs-chip" data-clear-region>Región: ${escapeHtml(selectedRegion)} ×</button>`
+        );
+      }
+      if (selectedCountry) {
+        const match = allRows.find((r) => r.country_code === selectedCountry);
+        const label = match ? match.country_es : countryLabel(selectedCountry);
+        parts.push(
+          `<button type="button" class="obs-chip" data-clear-country>País activo: ${escapeHtml(label)} ×</button>`
+        );
+      }
+      chipsEl.innerHTML = parts.join('');
+      chipsEl.querySelector('[data-clear-region]')?.addEventListener('click', () => {
+        selectedRegion = '';
+        syncUrl();
+        renderAll();
+      });
+      chipsEl.querySelector('[data-clear-country]')?.addEventListener('click', () => {
+        selectedCountry = allRows[0]?.country_code || '';
+        syncUrl();
+        renderAll();
+      });
+    };
+
+    const renderCharts = () => {
+      const regionRows = getRegionFiltered();
+
+      if (countriesCaptionEl) {
+        countriesCaptionEl.textContent = selectedRegion
+          ? `Países socios en ${selectedRegion} (pulse una barra para ver instituciones vinculadas)`
+          : 'Publicaciones compartidas por país socio (pulse una barra para ver vínculos)';
+      }
+
+      if (countriesEl) {
+        const width = Math.max(280, Math.floor(countriesEl.clientWidth || 520));
+        const marginLeft = Math.min(130, Math.floor(width * 0.36));
+        const top12 = regionRows.slice(0, 12);
+        const plot = Plot.plot({
+          width,
+          height: Math.max(200, top12.length * 26 + 34),
+          marginLeft,
+          marginRight: 24,
+          marginBottom: 28,
+          style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
+          x: { label: null, grid: true },
+          y: { label: null },
+          marks: [
+            Plot.barX(top12, {
+              x: 'shared_works_count',
+              y: 'country_es',
+              sort: { y: '-x' },
+              fill: (d) =>
+                d.country_code === selectedCountry
+                  ? '#B84A39'
+                  : REGION_COLORS[String(d.region)] || '#1D4E6E',
+              rx: 2,
+              tip: true,
+            }),
+          ],
+        });
+
+        plot.querySelectorAll<SVGRectElement>('g[aria-label="bar"] rect').forEach((rect, idx) => {
+          const item = top12[idx];
+          if (!item) return;
+          rect.style.cursor = 'pointer';
+          rect.addEventListener('click', () => {
+            selectedCountry = item.country_code;
+            syncUrl();
+            renderAll();
+          });
+        });
+
+        countriesEl.replaceChildren(plot);
+      }
+
+      if (regionsEl) {
+        const width = Math.max(280, Math.floor(regionsEl.clientWidth || 520));
+        const marginLeft = Math.min(175, Math.floor(width * 0.44));
+        const grouped = Array.from(
+          d3.rollup(
+            allRows,
+            (vals) => d3.sum(vals, (v) => Number(v.shared_works_count || 0)),
+            (d) => String(d.region || 'Otras')
+          ),
+          ([region, shared]) => ({ region, shared })
+        ).sort((a, b) => b.shared - a.shared);
+
+        const plot = Plot.plot({
+          width,
+          height: 260,
+          marginLeft,
+          marginRight: 28,
+          marginBottom: 28,
+          style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
+          x: { label: null, grid: true },
+          y: { label: null },
+          marks: [
+            Plot.barX(grouped, {
+              x: 'shared',
+              y: 'region',
+              sort: { y: '-x' },
+              fill: (d) =>
+                selectedRegion && d.region !== selectedRegion
+                  ? '#CBC8BF'
+                  : REGION_COLORS[d.region] || '#1D4E6E',
+              rx: 2,
+              tip: true,
+            }),
+          ],
+        });
+
+        plot.querySelectorAll<SVGRectElement>('g[aria-label="bar"] rect').forEach((rect, idx) => {
+          const item = grouped[idx];
+          if (!item) return;
+          rect.style.cursor = 'pointer';
+          rect.addEventListener('click', () => {
+            selectedRegion = selectedRegion === item.region ? '' : item.region;
+            const visible = getRegionFiltered();
+            if (visible.length > 0 && !visible.some((v) => v.country_code === selectedCountry)) {
+              selectedCountry = visible[0].country_code;
+            }
+            syncUrl();
+            renderAll();
+          });
+        });
+
+        regionsEl.replaceChildren(plot);
+      }
+    };
+
+    const renderCountryLinks = () => {
+      if (!linksChartEl || !linksListEl) return;
+      const activeObj = allRows.find((r) => r.country_code === selectedCountry);
+      const activeLabel = activeObj ? activeObj.country_es : countryLabel(selectedCountry);
+
+      if (linksCaptionEl) {
+        linksCaptionEl.textContent = selectedCountry
+          ? `Instituciones bolivianas con mayor coautoría con ${activeLabel} (pulse una institución para ver su perfil)`
+          : 'Seleccione un país socio para explorar las instituciones bolivianas vinculadas';
+      }
+      if (linksExploreEl) {
+        linksExploreEl.href = selectedCountry
+          ? `${assetUrl('buscador/')}?country=${encodeURIComponent(selectedCountry)}`
+          : assetUrl('buscador/');
+      }
+
+      const matched = instCollabs
+        .filter((c) => String(c.country_code || '').toUpperCase() === selectedCountry)
+        .sort((a, b) => Number(b.shared_works_count || 0) - Number(a.shared_works_count || 0))
+        .slice(0, 10);
+
+      if (matched.length === 0) {
+        linksChartEl.innerHTML =
+          '<p class="obs-inline-status" style="padding:14px 0;">Sin vínculos institucionales desagregados para este país en el corte actual.</p>';
+        linksListEl.innerHTML = '';
+        return;
+      }
+
+      const width = Math.max(280, Math.floor(linksChartEl.clientWidth || 720));
+      const marginLeft = Math.min(185, Math.floor(width * 0.42));
+      const plot = Plot.plot({
+        width,
+        height: Math.max(180, matched.length * 26 + 34),
+        marginLeft,
+        marginRight: 28,
+        marginBottom: 26,
+        style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
+        x: { label: null, grid: true },
+        y: { label: null },
+        marks: [
+          Plot.barX(matched, {
+            x: 'shared_works_count',
+            y: 'short_name',
+            sort: { y: '-x' },
+            fill: '#1D4E6E',
+            rx: 2,
+            tip: true,
+          }),
+        ],
+      });
+
+      plot.querySelectorAll<SVGRectElement>('g[aria-label="bar"] rect').forEach((rect, idx) => {
+        const item = matched[idx];
+        if (!item?.institution_id) return;
+        rect.style.cursor = 'pointer';
+        rect.addEventListener('click', () => {
+          window.location.href = `${assetUrl('instituciones/')}?inst=${encodeURIComponent(item.institution_id)}`;
+        });
+      });
+
+      linksChartEl.replaceChildren(plot);
+
+      linksListEl.innerHTML = matched
+        .map(
+          (m) =>
+            `<a class="obs-meta-accent" href="${assetUrl('instituciones/')}?inst=${encodeURIComponent(m.institution_id)}">${escapeHtml(m.short_name)} (${escapeHtml(m.department)}) · ${formatInt(m.shared_works_count)}</a>`
+        )
+        .join('');
+    };
+
+    const renderTable = () => {
+      if (!tbody) return;
+      const baseRows = getRegionFiltered();
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      const rows = q
+        ? baseRows.filter((r) =>
+            `${r.country_es} ${r.country_name} ${r.region}`.toLowerCase().includes(q)
+          )
+        : baseRows;
+
+      if (captionEl) {
+        const suffix = selectedRegion ? ` en ${selectedRegion}` : '';
+        captionEl.textContent = `${formatInt(rows.length)} países socios${suffix}`;
+      }
+
+      tbody.innerHTML = rows
+        .map(
+          (r) => `
+          <tr class="${r.country_code === selectedCountry ? 'is-selected' : ''}">
+            <td data-value="${escapeHtml(r.country_es)}">
+              <button type="button" class="obs-link-btn" data-select-country="${escapeHtml(r.country_code)}">${escapeHtml(r.country_es)}</button>
+            </td>
+            <td data-value="${escapeHtml(r.region)}">${escapeHtml(r.region)}</td>
+            <td class="num" data-value="${Number(r.shared_works_count || 0)}">${formatInt(r.shared_works_count)}</td>
+            <td class="num" data-value="${Number(r.oa_rate || 0)}">${formatPct(r.oa_rate)}</td>
+            <td class="num" data-value="${Number(r.cited_by_count || 0)}">${formatInt(r.cited_by_count)}</td>
+            <td class="num" data-value="${Number(r.share_of_intl_pct || 0)}">${formatPct(r.share_of_intl_pct)}</td>
+          </tr>`
+        )
+        .join('');
+
+      tbody.querySelectorAll<HTMLButtonElement>('button[data-select-country]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedCountry = btn.dataset.selectCountry || '';
+          syncUrl();
+          renderAll();
+        });
+      });
+    };
+
+    const renderAll = () => {
+      renderChips();
+      renderCharts();
+      renderCountryLinks();
+      renderTable();
+    };
+
+    if (tableEl) enhanceSortableTable(tableEl, statusEl);
+    renderAll();
+
+    searchInput?.addEventListener('input', () => {
+      syncUrl();
+      renderTable();
+    });
+
+    let timer: number | undefined;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        renderCharts();
+        renderCountryLinks();
+      }, 160);
+    });
+  };
+
+  void init();
 </script>

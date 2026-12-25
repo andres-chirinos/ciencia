@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-25T01:48:18Z",
+  "concept_id": "classifications/partner-regions",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 593,
+        "observed_temporal": {
+          "end": "2010-01-01",
+          "start": "2010-01-01"
+        },
+        "profiled_at": "2026-12-25T01:48:18Z",
+        "row_count": 6
+      },
+      "target_ref": "classifications/partner-regions/partner_regions.csv",
+      "target_sha256": "8d4ac32a50529c34a6787e5b28eb52b4a7d59b5dfefb15141cd0150e0d5c3c59"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

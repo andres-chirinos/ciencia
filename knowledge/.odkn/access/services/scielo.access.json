@@ -1,0 +1,25 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "services/scielo",
+  "resources": [
+    {
+      "id": "scielo-api",
+      "access_kind": "data-service",
+      "endpoint_uri": "https://search.scielo.org/",
+      "conforms_to": "openapi:3.1",
+      "resource_selector": "search",
+      "supported_formats": [
+        "application/json",
+        "text/html"
+      ],
+      "capabilities": [
+        "pagination",
+        "fulltext-search"
+      ],
+      "contract_ref": "services/scielo/openapi.yaml",
+      "max_features_hint": 200,
+      "read_only": true,
+      "connector_id": "biblio-scielo"
+    }
+  ]
+}

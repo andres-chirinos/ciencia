@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "crosswalks/ciencia-departamentos-a-ine-dpa",
+  "resources": [
+    {
+      "id": "ciencia-departamentos-a-ine-dpa-csv",
+      "access_kind": "tabular-descriptor",
+      "distribution_ref": "crosswalks/ciencia-departamentos-a-ine-dpa/ciencia_departamentos_a_ine_dpa.csv",
+      "contract_ref": "crosswalks/ciencia-departamentos-a-ine-dpa/datapackage.yaml",
+      "connector_id": "duckdb-tabular",
+      "max_bytes_hint": 1048576
+    }
+  ]
+}

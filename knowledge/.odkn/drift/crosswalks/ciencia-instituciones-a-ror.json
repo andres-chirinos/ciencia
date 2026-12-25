@@ -1,0 +1,29 @@
+{
+  "checked_at": "2026-12-25T01:48:18Z",
+  "concept_id": "crosswalks/ciencia-instituciones-a-ror",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 2572,
+        "checks": [
+          {
+            "affected_count": 0,
+            "rule_id": "crosswalk-integrity",
+            "severity": "info",
+            "status": "pass"
+          }
+        ],
+        "observed_temporal": {
+          "end": "2010-01-01",
+          "start": "2010-01-01"
+        },
+        "profiled_at": "2026-12-25T01:48:18Z",
+        "row_count": 56
+      },
+      "target_ref": "crosswalks/ciencia-instituciones-a-ror/ciencia_instituciones_a_ror.csv",
+      "target_sha256": "be46c3dc522a57f43b68deaf863f6a2150f674331698915ce75ea13bbc8552a3"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

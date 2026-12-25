@@ -1,0 +1,65 @@
+name: partner-regions
+title: Clasificación de regiones geográficas socias (UN M49)
+description: Vocabulario controlado de 6 macro-regiones internacionales (LAC, EUR, NAM, AFR, ASI, OCE)
+  alineado al estándar UN M49 para armonizar redes de coautoría.
+version: 2.0.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: partner_regions_csv
+  path: partner_regions.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: code
+      type: string
+      title: Código macro-regional de tres letras
+      constraints:
+        required: true
+        unique: true
+    - name: label_es
+      type: string
+      title: Nombre de la región en español
+    - name: label_en
+      type: string
+      title: Nombre de la región en inglés
+    - name: un_m49_ref
+      type: string
+      title: Referencia al estándar UN M49
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia
+- name: partner_regions_parquet
+  path: partner_regions.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: code
+      type: string
+      title: Código macro-regional de tres letras
+      constraints:
+        required: true
+        unique: true
+    - name: label_es
+      type: string
+      title: Nombre de la región en español
+    - name: label_en
+      type: string
+      title: Nombre de la región en inglés
+    - name: un_m49_ref
+      type: string
+      title: Referencia al estándar UN M49
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia

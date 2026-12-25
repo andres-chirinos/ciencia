@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "classifications/work-type",
+  "resources": [
+    {
+      "id": "work-type-csv",
+      "access_kind": "tabular-descriptor",
+      "distribution_ref": "classifications/work-type/work_type.csv",
+      "contract_ref": "classifications/work-type/datapackage.yaml",
+      "connector_id": "duckdb-tabular",
+      "max_bytes_hint": 1048576
+    }
+  ]
+}

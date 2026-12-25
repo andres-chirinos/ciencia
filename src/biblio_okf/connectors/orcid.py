@@ -25,9 +25,6 @@ def _parse_orcid_item(item: dict[str, Any], *, default_country: str | None = Non
     if default_country:
         countries.append(default_country.strip().upper())
 
-    other_names = item.get("other-name") or []
-    topics = [str(t).strip() for t in other_names if str(t).strip()][:5]
-
     return Researcher(
         id=f"orcid:{orcid}",
         source="orcid",
@@ -37,7 +34,7 @@ def _parse_orcid_item(item: dict[str, Any], *, default_country: str | None = Non
         countries=countries,
         works_count=0,
         cited_by_count=0,
-        topics=topics,
+        topics=[],
         url=f"https://orcid.org/{orcid}" if orcid else None,
     )
 
@@ -48,6 +45,34 @@ class ORCIDConnector(BibliographicConnector):
     name = "orcid"
     base_url = "https://pub.orcid.org/v3.0/expanded-search/"
 
+    def _build_solr_query(
+        self,
+        query: str,
+        *,
+        country: str | None = None,
+        ror_id: str | None = None,
+        affiliation: str | None = None,
+    ) -> str:
+        q_parts: list[str] = []
+        cleaned_query = query.strip()
+        if cleaned_query and cleaned_query != "*":
+            q_parts.append(f"({cleaned_query})")
+        if ror_id and ror_id.strip():
+            clean_ror = ror_id.strip()
+            if not clean_ror.startswith(("http://", "https://")):
+                clean_ror = f"https://ror.org/{clean_ror}"
+            q_parts.append(f'ror-org-id:"{clean_ror}"')
+        elif affiliation and affiliation.strip():
+            q_parts.append(f'affiliation-org-name:"{affiliation.strip()}"')
+        elif country:
+            cc = country.strip().upper()
+            if cc in {"BO", "BOL", "BOLIVIA"}:
+                q_parts.append('affiliation-org-name:"Bolivia"')
+            else:
+                q_parts.append(f'affiliation-org-name:"{country.strip()}"')
+
+        return " AND ".join(q_parts) if q_parts else 'affiliation-org-name:"Bolivia"'
+
     def search(
         self,
         query: str,
@@ -57,19 +82,15 @@ class ORCIDConnector(BibliographicConnector):
         year_from: int | None = None,
         year_to: int | None = None,
         open_access: bool = False,
+        ror_id: str | None = None,
+        affiliation: str | None = None,
     ) -> list[Researcher]:
-        q_parts: list[str] = []
-        cleaned_query = query.strip()
-        if cleaned_query and cleaned_query != "*":
-            q_parts.append(f"({cleaned_query})")
-        if country:
-            cc = country.strip().upper()
-            if cc == "BO":
-                q_parts.append('(country:BO OR affiliation-org-name:"Bolivia")')
-            else:
-                q_parts.append(f"country:{cc}")
-
-        solr_query = " AND ".join(q_parts) if q_parts else "country:BO"
+        solr_query = self._build_solr_query(
+            query,
+            country=country,
+            ror_id=ror_id,
+            affiliation=affiliation,
+        )
         params: dict[str, Any] = {
             "q": solr_query,
             "rows": max(1, min(limit, 100)),
@@ -85,3 +106,24 @@ class ORCIDConnector(BibliographicConnector):
             for item in results[:limit]
             if isinstance(item, dict)
         ]
+
+    def search_by_ror(
+        self,
+        ror_id: str,
+        *,
+        limit: int = 10,
+        query: str = "",
+        country: str | None = "BO",
+    ) -> list[Researcher]:
+        """Search ORCID profiles unambiguously affiliated with a ROR organization ID."""
+        return self.search(query, limit=limit, country=country, ror_id=ror_id)
+
+    def count_by_ror(self, ror_id: str) -> int:
+        """Return total ORCID profile count (`num-found`) affiliated with a ROR ID."""
+        solr_query = self._build_solr_query("", ror_id=ror_id)
+        data = self._get_json(
+            self.base_url,
+            params={"q": solr_query, "rows": 1},
+            headers={"Accept": "application/json"},
+        )
+        return int(data.get("num-found") or 0)

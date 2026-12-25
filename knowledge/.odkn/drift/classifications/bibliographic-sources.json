@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-25T01:48:18Z",
+  "concept_id": "classifications/bibliographic-sources",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 797,
+        "observed_temporal": {
+          "end": "2010-01-01",
+          "start": "2010-01-01"
+        },
+        "profiled_at": "2026-12-25T01:48:18Z",
+        "row_count": 7
+      },
+      "target_ref": "classifications/bibliographic-sources/bibliographic_sources.csv",
+      "target_sha256": "c04b09dad36f6a27e2f83ce69a80d1a65d83f252fd7718d5e01894438429a822"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

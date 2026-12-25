@@ -109,6 +109,9 @@ class ArxivConnector(BibliographicConnector):
     name = "arxiv"
     base_url = "https://export.arxiv.org/api/query"
 
+    def __init__(self, *, timeout: float = 30.0, **kwargs: Any) -> None:
+        super().__init__(timeout=timeout, **kwargs)
+
     def search(
         self,
         query: str,
@@ -119,10 +122,18 @@ class ArxivConnector(BibliographicConnector):
         year_to: int | None = None,
         open_access: bool = False,
     ) -> list[Work]:
-        search_expr = f"all:{query}"
-        if country:
-            country_term = "Bolivia" if country.strip().upper() == "BO" else country.strip()
-            search_expr = f"({search_expr}) AND all:{country_term}"
+        cleaned_query = query.strip()
+        is_bolivia = bool(country and country.strip().upper() in {"BO", "BOL", "BOLIVIA"})
+        if is_bolivia:
+            bolivia_clause = '(ti:"Bolivia" OR abs:"Bolivia") ANDNOT au:Bolivia'
+            if cleaned_query and cleaned_query.lower() not in {"*", "bolivia"}:
+                search_expr = f"(all:{cleaned_query}) AND {bolivia_clause}"
+            else:
+                search_expr = bolivia_clause
+        else:
+            search_expr = f"all:{cleaned_query}"
+            if country:
+                search_expr = f"({search_expr}) AND all:{country.strip()}"
 
         params: dict[str, Any] = {
             "search_query": search_expr,
@@ -138,6 +149,11 @@ class ArxivConnector(BibliographicConnector):
             work = _parse_entry(entry)
             if not work.title:
                 continue
+            if is_bolivia:
+                haystack = f"{work.title} {work.abstract or ''}".lower()
+                author_has_bolivia = any("bolivia" in a.lower() for a in work.authors)
+                if author_has_bolivia and "bolivia" not in haystack:
+                    continue
             if year_from is not None and work.year is not None and work.year < year_from:
                 continue
             if year_to is not None and work.year is not None and work.year > year_to:

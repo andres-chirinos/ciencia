@@ -1,6 +1,7 @@
 node_modules/
 dashboard/dist/
 dashboard/.astro/
+dashboard/public/data/
 __pycache__/
 .pytest_cache/
 *.pyc

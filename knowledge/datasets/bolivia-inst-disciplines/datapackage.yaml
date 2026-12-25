@@ -1,0 +1,97 @@
+name: bolivia-inst-disciplines
+title: Especialización disciplinaria por institución científica de Bolivia
+description: Desglose de 298 combinaciones institución-disciplina para las instituciones bolivianas verificadas
+  con volumen, acceso abierto, citas y participación relativa interna.
+version: 2.0.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: bolivia_inst_disciplines_csv
+  path: bolivia_inst_disciplines.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: institution_id
+      type: string
+      description: Identificador OpenAlex de la institución (FK bolivia_institutions)
+      constraints:
+        required: true
+    - name: short_name
+      type: string
+      description: Sigla o nombre corto institucional
+    - name: codigo_ine_dep
+      type: string
+      description: Código oficial INE-DPA del departamento (01-09)
+    - name: department
+      type: string
+      description: Departamento sede de la institución
+    - name: field_id
+      type: string
+      description: Identificador de disciplina OpenAlex (FK scientific-fields)
+      constraints:
+        required: true
+    - name: field_name
+      type: string
+      description: Nombre canónico de la disciplina
+    - name: works_count
+      type: integer
+      description: Publicaciones de la institución en la disciplina
+    - name: oa_works_count
+      type: integer
+      description: Publicaciones en acceso abierto
+    - name: oa_rate
+      type: number
+      description: Tasa de acceso abierto (%)
+    - name: cited_by_count
+      type: integer
+      description: Citas acumuladas en la disciplina
+    - name: inst_share_pct
+      type: number
+      description: Participación de la disciplina sobre la producción de la institución (%)
+- name: bolivia_inst_disciplines_parquet
+  path: bolivia_inst_disciplines.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: institution_id
+      type: string
+      description: Identificador OpenAlex de la institución (FK bolivia_institutions)
+      constraints:
+        required: true
+    - name: short_name
+      type: string
+      description: Sigla o nombre corto institucional
+    - name: codigo_ine_dep
+      type: string
+      description: Código oficial INE-DPA del departamento (01-09)
+    - name: department
+      type: string
+      description: Departamento sede de la institución
+    - name: field_id
+      type: string
+      description: Identificador de disciplina OpenAlex (FK scientific-fields)
+      constraints:
+        required: true
+    - name: field_name
+      type: string
+      description: Nombre canónico de la disciplina
+    - name: works_count
+      type: integer
+      description: Publicaciones de la institución en la disciplina
+    - name: oa_works_count
+      type: integer
+      description: Publicaciones en acceso abierto
+    - name: oa_rate
+      type: number
+      description: Tasa de acceso abierto (%)
+    - name: cited_by_count
+      type: integer
+      description: Citas acumuladas en la disciplina
+    - name: inst_share_pct
+      type: number
+      description: Participación de la disciplina sobre la producción de la institución (%)

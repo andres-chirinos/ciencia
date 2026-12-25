@@ -1,0 +1,104 @@
+name: bolivia-dept-disciplines
+title: Matriz departamental de especialización disciplinaria de Bolivia
+description: Cruce territorial por departamento INE-DPA (9/9 departamentos) y campo científico OpenAlex
+  (118 filas) con volumen, acceso abierto, citas, instituciones activas e índice de Ventaja Comparativa
+  Revelada (RCA).
+version: 2.0.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: bolivia_dept_disciplines_csv
+  path: bolivia_dept_disciplines.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: codigo_ine_dep
+      type: string
+      description: Código oficial INE-DPA del departamento (01-09)
+      constraints:
+        required: true
+    - name: department
+      type: string
+      description: Nombre oficial del departamento
+    - name: sigla
+      type: string
+      description: Sigla departamental de tres letras
+    - name: field_id
+      type: string
+      description: Identificador de disciplina OpenAlex (FK scientific-fields)
+      constraints:
+        required: true
+    - name: field_name
+      type: string
+      description: Nombre canónico de la disciplina
+    - name: works_count
+      type: integer
+      description: Publicaciones del departamento en la disciplina
+    - name: oa_works_count
+      type: integer
+      description: Publicaciones en acceso abierto
+    - name: oa_rate
+      type: number
+      description: Tasa de acceso abierto (%)
+    - name: cited_by_count
+      type: integer
+      description: Citas acumuladas del cruce departamento-disciplina
+    - name: institutions_count
+      type: integer
+      description: Instituciones bolivianas verificadas activas en el cruce
+    - name: dept_share_pct
+      type: number
+      description: Participación de la disciplina dentro del departamento (%)
+    - name: rca_index
+      type: number
+      description: Índice de Ventaja Comparativa Revelada (RCA) departamental
+- name: bolivia_dept_disciplines_parquet
+  path: bolivia_dept_disciplines.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: codigo_ine_dep
+      type: string
+      description: Código oficial INE-DPA del departamento (01-09)
+      constraints:
+        required: true
+    - name: department
+      type: string
+      description: Nombre oficial del departamento
+    - name: sigla
+      type: string
+      description: Sigla departamental de tres letras
+    - name: field_id
+      type: string
+      description: Identificador de disciplina OpenAlex (FK scientific-fields)
+      constraints:
+        required: true
+    - name: field_name
+      type: string
+      description: Nombre canónico de la disciplina
+    - name: works_count
+      type: integer
+      description: Publicaciones del departamento en la disciplina
+    - name: oa_works_count
+      type: integer
+      description: Publicaciones en acceso abierto
+    - name: oa_rate
+      type: number
+      description: Tasa de acceso abierto (%)
+    - name: cited_by_count
+      type: integer
+      description: Citas acumuladas del cruce departamento-disciplina
+    - name: institutions_count
+      type: integer
+      description: Instituciones bolivianas verificadas activas en el cruce
+    - name: dept_share_pct
+      type: number
+      description: Participación de la disciplina dentro del departamento (%)
+    - name: rca_index
+      type: number
+      description: Índice de Ventaja Comparativa Revelada (RCA) departamental

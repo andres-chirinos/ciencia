@@ -1,0 +1,25 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "services/crossref",
+  "resources": [
+    {
+      "id": "crossref-api",
+      "access_kind": "data-service",
+      "endpoint_uri": "https://api.crossref.org/works",
+      "conforms_to": "openapi:3.1",
+      "resource_selector": "works",
+      "supported_formats": [
+        "application/json"
+      ],
+      "capabilities": [
+        "pagination",
+        "fulltext-search",
+        "filtering"
+      ],
+      "contract_ref": "services/crossref/openapi.yaml",
+      "max_features_hint": 200,
+      "read_only": true,
+      "connector_id": "biblio-crossref"
+    }
+  ]
+}

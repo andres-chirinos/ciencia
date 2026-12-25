@@ -122,21 +122,36 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
     },
     {
         "name": "bolivia_science_query",
-        "description": "Query the DuckDB-backed Bolivia Science Observatory using structured presets (summary, annual_trends, institutions, collaborations, topics, search_works) or safe read-only SELECT/WITH SQL.",
+        "description": "Query the DuckDB-backed Bolivia Science Observatory using structured presets (summary, annual_trends, institutions, collaborations, topics, search_works, dept_disciplines, inst_disciplines, inst_collaborations, source_coverage, institution_audit) or safe read-only SELECT/WITH SQL.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "preset": {
                     "type": "string",
-                    "enum": ["summary", "annual_trends", "institutions", "collaborations", "topics", "search_works"],
+                    "enum": [
+                        "summary",
+                        "annual_trends",
+                        "institutions",
+                        "collaborations",
+                        "topics",
+                        "search_works",
+                        "dept_disciplines",
+                        "inst_disciplines",
+                        "inst_collaborations",
+                        "source_coverage",
+                        "institution_audit",
+                    ],
                     "description": "Analytical preset to run.",
                 },
                 "sql": {
                     "type": "string",
-                    "description": "Read-only SELECT/WITH SQL over tables: works, institutions, collaborations, topics, annual.",
+                    "description": "Read-only SELECT/WITH SQL over tables: works, institutions, collaborations, topics, annual, dept_disciplines, inst_disciplines, inst_collaborations, source_coverage, institution_audit.",
                 },
                 "query": {"type": "string", "description": "Keyword filter for search_works preset."},
                 "institution": {"type": "string", "description": "Institution filter for search_works preset."},
+                "institution_id": {"type": "string", "description": "OpenAlex institution_id filter for inst_disciplines / inst_collaborations presets."},
+                "codigo_ine_dep": {"type": "string", "description": "INE-DPA department code (01-09) filter for dept_disciplines preset."},
+                "country_code": {"type": "string", "description": "ISO-2 partner country code filter for inst_collaborations preset."},
                 "topic": {"type": "string", "description": "Topic filter for search_works preset."},
                 "year_from": {"type": "integer", "description": "Minimum year filter."},
                 "year_to": {"type": "integer", "description": "Maximum year filter."},
@@ -245,7 +260,17 @@ class BiblioMCPServer:
         analytics: BoliviaScienceAnalytics | None = None,
     ) -> None:
         self.repo_root = Path(repo_root).resolve() if repo_root else DEFAULT_REPO_ROOT
-        self.data_dir = Path(data_dir).resolve() if data_dir else (self.repo_root / "data")
+        if data_dir is not None:
+            self.data_dir = Path(data_dir).resolve()
+        elif (self.repo_root / "data" / "processed" / "datasets").is_dir():
+            self.data_dir = self.repo_root / "data" / "processed" / "datasets"
+        else:
+            self.data_dir = self.repo_root / "data"
+        self.bundle_root = (
+            self.repo_root / "knowledge"
+            if (self.repo_root / "knowledge").is_dir()
+            else self.repo_root
+        )
         self._searcher = searcher
         self._analytics = analytics
 
@@ -270,7 +295,7 @@ class BiblioMCPServer:
     def list_resources(self) -> list[dict[str, Any]]:
         resources: list[dict[str, Any]] = []
 
-        manifest_file = self.repo_root / ".odkn" / "manifest.json"
+        manifest_file = self.bundle_root / ".odkn" / "manifest.json"
         if manifest_file.is_file():
             resources.append({
                 "uri": f"{CANONICAL_RESOURCE_PREFIX}.odkn/manifest.json",
@@ -285,24 +310,28 @@ class BiblioMCPServer:
             "description": "Progressive disclosure root index of the ODKN v0.4 / OKF v0.3 bundle.",
             "mimeType": "text/markdown",
         })
-
-        if (self.repo_root / "llms.txt").is_file():
+        if (self.bundle_root / "log.md").is_file():
             resources.append({
-                "uri": f"{CANONICAL_RESOURCE_PREFIX}llms.txt",
-                "name": "Bolivia Open Science ODKN Catalog (llms.txt)",
-                "description": "Compact catalog of connectors, datasets, concepts, computations, and metrics.",
-                "mimeType": "text/plain",
+                "uri": f"{CANONICAL_RESOURCE_PREFIX}log.md",
+                "name": "Bolivia Open Science Bundle Changelog (log.md)",
+                "description": "Chronological newest-first changelog of the ODKN v0.4 / OKF v0.3 knowledge bundle.",
+                "mimeType": "text/markdown",
             })
 
         section_specs: tuple[tuple[str, str, str], ...] = (
             ("concepts", "ODKN Concept", "OKF v0.3 / ODKN v0.4 SKOS concept definition for"),
             ("datasets", "ODKN Dataset", "ODKN v0.4 Dataset metadata, contracts, coverage, and lineage for"),
-            ("connectors", "ODKN Connector", "ODKN v0.4 API Endpoint specification and OpenAPI contract for"),
+            ("services", "ODKN Service", "ODKN v0.4 API Endpoint specification and OpenAPI contract for"),
+            ("classifications", "ODKN Classification", "ODKN v0.4 controlled vocabulary classification for"),
+            ("crosswalks", "ODKN Crosswalk", "ODKN v0.4 XKOS crosswalk mapping for"),
+            ("variables", "ODKN Variable", "ODKN v0.4 Contract-First DRY variable definition for"),
+            ("rules", "ODKN Rule", "ODKN v0.4 normative data-quality or governance rule for"),
             ("computations", "ODKN Computation", "OKF v0.3 / ODKN v0.4 Attested Computation specification for"),
             ("metrics", "ODKN Metric", "OKF v0.3 / ODKN v0.4 Metric specification and lineage for"),
+            ("skills", "ODKN Skill", "OKF v0.3 / ODKN v0.4 execution runbook for"),
         )
         for dirname, label, desc_prefix in section_specs:
-            section_dir = self.repo_root / dirname
+            section_dir = self.bundle_root / dirname
             if not section_dir.is_dir():
                 continue
             for md_file in sorted(section_dir.glob("*.md")):
@@ -315,7 +344,7 @@ class BiblioMCPServer:
                     "mimeType": "text/markdown",
                 })
 
-        if (self.repo_root / "attesters" / "index.md").is_file():
+        if (self.bundle_root / "attesters" / "index.md").is_file():
             resources.append({
                 "uri": f"{CANONICAL_RESOURCE_PREFIX}attesters/index.md",
                 "name": "ODKN Attesters Index",
@@ -341,13 +370,18 @@ class BiblioMCPServer:
             raise ValueError(f"Invalid resource path in URI: {uri}")
 
         allowed_top = {
-            "llms.txt",
             "index.md",
             "log.md",
             ".odkn",
+            "services",
             "connectors",
             "datasets",
             "concepts",
+            "classifications",
+            "crosswalks",
+            "variables",
+            "rules",
+            "skills",
             "computations",
             "metrics",
             "attesters",
@@ -367,8 +401,12 @@ class BiblioMCPServer:
             if not (is_manifest or is_sidecar_json):
                 raise ValueError(f"Resource path '{rel_str}' is not exposed via MCP.")
 
-        target = (self.repo_root / rel_str).resolve()
-        if not target.is_relative_to(self.repo_root) or not target.is_file():
+        # Support legacy connectors/<slug> -> services/<slug> resolution
+        if top_part == "connectors" and not (self.bundle_root / rel_str).is_file():
+            rel_str = "services/" + "/".join(parts[1:])
+
+        target = (self.bundle_root / rel_str).resolve()
+        if not target.is_relative_to(self.bundle_root) or not target.is_file():
             raise FileNotFoundError(f"Resource not found: {uri}")
 
         mime_map = {
@@ -377,6 +415,7 @@ class BiblioMCPServer:
             ".yaml": "application/yaml",
             ".yml": "application/yaml",
             ".py": "text/x-python",
+            ".csv": "text/csv",
         }
         mime = mime_map.get(target.suffix.lower(), "text/markdown")
         return {
@@ -573,9 +612,35 @@ class BiblioMCPServer:
                 limit=limit,
             )
             return _tool_result({"mode": "preset", "preset": "search_works", "rows": rows, "count": len(rows)})
+        if selected == "dept_disciplines":
+            rows = self.analytics.get_dept_disciplines(
+                codigo_ine_dep=str(args.get("codigo_ine_dep") or ""),
+                limit=limit,
+            )
+            return _tool_result({"mode": "preset", "preset": "dept_disciplines", "rows": rows, "count": len(rows)})
+        if selected == "inst_disciplines":
+            rows = self.analytics.get_inst_disciplines(
+                institution_id=str(args.get("institution_id") or ""),
+                limit=limit,
+            )
+            return _tool_result({"mode": "preset", "preset": "inst_disciplines", "rows": rows, "count": len(rows)})
+        if selected == "inst_collaborations":
+            rows = self.analytics.get_inst_collaborations(
+                institution_id=str(args.get("institution_id") or ""),
+                country_code=str(args.get("country_code") or ""),
+                limit=limit,
+            )
+            return _tool_result({"mode": "preset", "preset": "inst_collaborations", "rows": rows, "count": len(rows)})
+        if selected == "source_coverage":
+            rows = self.analytics.get_source_coverage()
+            return _tool_result({"mode": "preset", "preset": "source_coverage", "rows": rows, "count": len(rows)})
+        if selected == "institution_audit":
+            rows = self.analytics.get_institution_audit()
+            return _tool_result({"mode": "preset", "preset": "institution_audit", "rows": rows, "count": len(rows)})
 
         raise ValueError(
-            f"Invalid preset '{preset}'. Allowed: summary, annual_trends, institutions, collaborations, topics, search_works."
+            f"Invalid preset '{preset}'. Allowed: summary, annual_trends, institutions, collaborations, topics, "
+            "search_works, dept_disciplines, inst_disciplines, inst_collaborations, source_coverage, institution_audit."
         )
 
     def handle_message(self, msg: Any) -> dict[str, Any] | None:
@@ -669,9 +734,9 @@ def _is_localhost_origin(origin: str | None) -> bool:
 
 
 def _build_well_known_odkn(mcp: BiblioMCPServer) -> dict[str, Any]:
-    """Load .odkn/manifest.json (if present) and merge with ODKN v0.4 / OKF v0.3 MCP discovery info."""
+    """Load knowledge/.odkn/manifest.json (if present) and merge with ODKN v0.4 MCP discovery."""
     manifest_data: dict[str, Any] = {}
-    manifest_path = mcp.repo_root / ".odkn" / "manifest.json"
+    manifest_path = mcp.bundle_root / ".odkn" / "manifest.json"
     if manifest_path.is_file():
         try:
             loaded = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -685,7 +750,8 @@ def _build_well_known_odkn(mcp: BiblioMCPServer) -> dict[str, Any]:
         "odkn_version": ODKN_VERSION,
         "okf_version": OKF_VERSION,
         "name": "bolivia-open-science",
-        "title": "Observatorio de Ciencia Abierta — Bolivia (ODKN / Biblio-OKF)",
+        "title": "Observatorio de Ciencia Abierta — Bolivia (ODKN)",
+        "bundle_subpath": "knowledge",
         "manifest": "/.well-known/odkn.json",
         "mcp_endpoint": "/mcp",
     }
@@ -704,7 +770,6 @@ def _build_well_known_odkn(mcp: BiblioMCPServer) -> dict[str, Any]:
         "resources_count": len(mcp.list_resources()),
         "prompts": [p["name"] for p in PROMPT_DEFINITIONS],
     }
-    payload["llms_txt"] = f"{CANONICAL_RESOURCE_PREFIX}llms.txt"
     return payload
 
 

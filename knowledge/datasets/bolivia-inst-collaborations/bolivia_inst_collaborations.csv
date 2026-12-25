@@ -1,0 +1,556 @@
+institution_id,short_name,codigo_ine_dep,department,country_code,country_name,region_code,region,shared_works_count,oa_shared_works_count,oa_rate,cited_by_count,inst_collab_share_pct
+I104362916,UAGRM,07,Santa Cruz,US,Estados Unidos,NAM,América del Norte,201,172,85.57,6053,19.94
+I104362916,UAGRM,07,Santa Cruz,BR,Brasil,LAC,América Latina y Caribe,179,151,84.36,5391,17.76
+I104362916,UAGRM,07,Santa Cruz,PE,Perú,LAC,América Latina y Caribe,130,118,90.77,3915,12.9
+I104362916,UAGRM,07,Santa Cruz,ES,España,EUR,Europa,117,93,79.49,3524,11.61
+I104362916,UAGRM,07,Santa Cruz,FR,Francia,EUR,Europa,104,94,90.38,3132,10.32
+I104362916,UAGRM,07,Santa Cruz,AR,Argentina,LAC,América Latina y Caribe,78,66,84.62,2349,7.74
+I104362916,UAGRM,07,Santa Cruz,CL,Chile,LAC,América Latina y Caribe,56,49,87.5,1687,5.56
+I104362916,UAGRM,07,Santa Cruz,GB,Reino Unido,EUR,Europa,12,11,91.67,9042,1.19
+I104362916,UAGRM,07,Santa Cruz,AU,Australia,OCE,Oceanía,11,10,90.91,7562,1.09
+I104362916,UAGRM,07,Santa Cruz,CO,Colombia,LAC,América Latina y Caribe,11,11,100.0,7778,1.09
+I104362916,UAGRM,07,Santa Cruz,NL,Países Bajos,EUR,Europa,11,11,100.0,8255,1.09
+I104362916,UAGRM,07,Santa Cruz,VE,Venezuela,LAC,América Latina y Caribe,10,10,100.0,6775,0.99
+I104362916,UAGRM,07,Santa Cruz,BE,Bélgica,EUR,Europa,9,9,100.0,6568,0.89
+I104362916,UAGRM,07,Santa Cruz,EC,Ecuador,LAC,América Latina y Caribe,9,9,100.0,6106,0.89
+I104362916,UAGRM,07,Santa Cruz,PA,Panamá,LAC,América Latina y Caribe,9,9,100.0,7432,0.89
+I104362916,UAGRM,07,Santa Cruz,GF,Guayana Francesa,LAC,América Latina y Caribe,7,7,100.0,5061,0.69
+I104362916,UAGRM,07,Santa Cruz,IT,Italia,EUR,Europa,7,7,100.0,5508,0.69
+I104362916,UAGRM,07,Santa Cruz,DE,Alemania,EUR,Europa,4,4,100.0,4098,0.4
+I104362916,UAGRM,07,Santa Cruz,DK,Dinamarca,EUR,Europa,4,4,100.0,4094,0.4
+I104362916,UAGRM,07,Santa Cruz,JP,Japón,ASI,Asia,4,4,100.0,1938,0.4
+I104362916,UAGRM,07,Santa Cruz,NO,Noruega,EUR,Europa,3,3,100.0,2389,0.3
+I104362916,UAGRM,07,Santa Cruz,CA,Canadá,NAM,América del Norte,3,3,100.0,2076,0.3
+I104362916,UAGRM,07,Santa Cruz,SE,Suecia,EUR,Europa,3,2,66.67,1608,0.3
+I104362916,UAGRM,07,Santa Cruz,CH,Suiza,EUR,Europa,3,3,100.0,1265,0.3
+I104362916,UAGRM,07,Santa Cruz,CN,China,ASI,Asia,3,3,100.0,1265,0.3
+I104362916,UAGRM,07,Santa Cruz,ID,Indonesia,ASI,Asia,3,3,100.0,1265,0.3
+I104362916,UAGRM,07,Santa Cruz,KE,Kenia,AFR,África,2,2,100.0,1632,0.2
+I104362916,UAGRM,07,Santa Cruz,MX,México,LAC,América Latina y Caribe,2,2,100.0,1632,0.2
+I104362916,UAGRM,07,Santa Cruz,AT,Austria,EUR,Europa,2,2,100.0,1342,0.2
+I104362916,UAGRM,07,Santa Cruz,FI,Finlandia,EUR,Europa,2,2,100.0,859,0.2
+I104362916,UAGRM,07,Santa Cruz,IN,India,ASI,Asia,2,2,100.0,524,0.2
+I104362916,UAGRM,07,Santa Cruz,KR,Corea del Sur,ASI,Asia,1,1,100.0,669,0.1
+I104362916,UAGRM,07,Santa Cruz,CZ,Chequia,EUR,Europa,1,1,100.0,444,0.1
+I104362916,UAGRM,07,Santa Cruz,PT,Portugal,EUR,Europa,1,1,100.0,444,0.1
+I104362916,UAGRM,07,Santa Cruz,SN,Senegal,AFR,África,1,1,100.0,192,0.1
+I104362916,UAGRM,07,Santa Cruz,NZ,Nueva Zelanda,OCE,Oceanía,1,1,100.0,152,0.1
+I104362916,UAGRM,07,Santa Cruz,SA,Arabia Saudita,ASI,Asia,1,1,100.0,152,0.1
+I104362916,UAGRM,07,Santa Cruz,ZA,Sudáfrica,AFR,África,1,1,100.0,152,0.1
+I122147150,UMSA,02,La Paz,US,Estados Unidos,NAM,América del Norte,1621,578,35.66,23142,26.84
+I122147150,UMSA,02,La Paz,GE,Georgia,EUR,Europa,1453,28,1.93,20744,24.06
+I122147150,UMSA,02,La Paz,CL,Chile,LAC,América Latina y Caribe,579,280,48.36,8266,9.59
+I122147150,UMSA,02,La Paz,FR,Francia,EUR,Europa,554,383,69.13,7909,9.17
+I122147150,UMSA,02,La Paz,AR,Argentina,LAC,América Latina y Caribe,503,416,82.7,7181,8.33
+I122147150,UMSA,02,La Paz,BR,Brasil,LAC,América Latina y Caribe,479,383,79.96,6838,7.93
+I122147150,UMSA,02,La Paz,ES,España,EUR,Europa,418,315,75.36,5968,6.92
+I122147150,UMSA,02,La Paz,PE,Perú,LAC,América Latina y Caribe,342,262,76.61,4883,5.66
+I122147150,UMSA,02,La Paz,CN,China,ASI,Asia,7,7,100.0,8002,0.12
+I122147150,UMSA,02,La Paz,BE,Bélgica,EUR,Europa,6,2,33.33,2317,0.1
+I122147150,UMSA,02,La Paz,GB,Reino Unido,EUR,Europa,5,5,100.0,7890,0.08
+I122147150,UMSA,02,La Paz,CO,Colombia,LAC,América Latina y Caribe,5,5,100.0,5319,0.08
+I122147150,UMSA,02,La Paz,IT,Italia,EUR,Europa,5,4,80.0,5452,0.08
+I122147150,UMSA,02,La Paz,CA,Canadá,NAM,América del Norte,4,4,100.0,7691,0.07
+I122147150,UMSA,02,La Paz,CH,Suiza,EUR,Europa,4,4,100.0,7691,0.07
+I122147150,UMSA,02,La Paz,IN,India,ASI,Asia,4,4,100.0,6224,0.07
+I122147150,UMSA,02,La Paz,AU,Australia,OCE,Oceanía,4,4,100.0,5319,0.07
+I122147150,UMSA,02,La Paz,CR,Costa Rica,LAC,América Latina y Caribe,4,4,100.0,5319,0.07
+I122147150,UMSA,02,La Paz,DE,Alemania,EUR,Europa,4,4,100.0,5319,0.07
+I122147150,UMSA,02,La Paz,CZ,Chequia,EUR,Europa,3,3,100.0,6189,0.05
+I122147150,UMSA,02,La Paz,KE,Kenia,AFR,África,3,3,100.0,5120,0.05
+I122147150,UMSA,02,La Paz,ZA,Sudáfrica,AFR,África,3,3,100.0,3695,0.05
+I122147150,UMSA,02,La Paz,DK,Dinamarca,EUR,Europa,3,2,66.67,1850,0.05
+I122147150,UMSA,02,La Paz,AT,Austria,EUR,Europa,2,2,100.0,4687,0.03
+I122147150,UMSA,02,La Paz,NL,Países Bajos,EUR,Europa,2,2,100.0,4687,0.03
+I122147150,UMSA,02,La Paz,ID,Indonesia,ASI,Asia,2,2,100.0,3618,0.03
+I122147150,UMSA,02,La Paz,IE,Irlanda,EUR,Europa,2,2,100.0,3618,0.03
+I122147150,UMSA,02,La Paz,SE,Suecia,EUR,Europa,2,2,100.0,3618,0.03
+I122147150,UMSA,02,La Paz,FI,Finlandia,EUR,Europa,2,2,100.0,3004,0.03
+I122147150,UMSA,02,La Paz,PT,Portugal,EUR,Europa,2,2,100.0,1701,0.03
+I122147150,UMSA,02,La Paz,GT,Guatemala,LAC,América Latina y Caribe,2,2,100.0,1701,0.03
+I122147150,UMSA,02,La Paz,SN,Senegal,AFR,África,2,1,50.0,230,0.03
+I122147150,UMSA,02,La Paz,KR,Corea del Sur,ASI,Asia,1,1,100.0,2116,0.02
+I122147150,UMSA,02,La Paz,PA,Panamá,LAC,América Latina y Caribe,1,1,100.0,2116,0.02
+I122147150,UMSA,02,La Paz,UY,Uruguay,LAC,América Latina y Caribe,1,1,100.0,2116,0.02
+I122147150,UMSA,02,La Paz,JP,Japón,ASI,Asia,1,1,100.0,1502,0.02
+I122147150,UMSA,02,La Paz,NZ,Nueva Zelanda,OCE,Oceanía,1,1,100.0,1502,0.02
+I122147150,UMSA,02,La Paz,NO,Noruega,EUR,Europa,1,1,100.0,1502,0.02
+I122147150,UMSA,02,La Paz,MX,México,LAC,América Latina y Caribe,1,1,100.0,199,0.02
+I122147150,UMSA,02,La Paz,EC,Ecuador,LAC,América Latina y Caribe,1,1,100.0,155,0.02
+I122147150,UMSA,02,La Paz,VE,Venezuela,LAC,América Latina y Caribe,1,1,100.0,77,0.02
+I3132485222,UATF,05,Potosí,US,Estados Unidos,NAM,América del Norte,5,1,20.0,1270,26.32
+I3132485222,UATF,05,Potosí,BR,Brasil,LAC,América Latina y Caribe,2,1,50.0,1028,10.53
+I3132485222,UATF,05,Potosí,AR,Argentina,LAC,América Latina y Caribe,1,1,100.0,947,5.26
+I3132485222,UATF,05,Potosí,CA,Canadá,NAM,América del Norte,1,1,100.0,947,5.26
+I3132485222,UATF,05,Potosí,CH,Suiza,EUR,Europa,1,1,100.0,947,5.26
+I3132485222,UATF,05,Potosí,CL,Chile,LAC,América Latina y Caribe,1,1,100.0,947,5.26
+I3132485222,UATF,05,Potosí,CO,Colombia,LAC,América Latina y Caribe,1,1,100.0,947,5.26
+I3132485222,UATF,05,Potosí,CR,Costa Rica,LAC,América Latina y Caribe,1,1,100.0,947,5.26
+I3132485222,UATF,05,Potosí,ES,España,EUR,Europa,1,1,100.0,947,5.26
+I3132485222,UATF,05,Potosí,FR,Francia,EUR,Europa,1,1,100.0,947,5.26
+I3132485222,UATF,05,Potosí,GB,Reino Unido,EUR,Europa,1,1,100.0,947,5.26
+I3132485222,UATF,05,Potosí,GT,Guatemala,LAC,América Latina y Caribe,1,1,100.0,947,5.26
+I3132485222,UATF,05,Potosí,MX,México,LAC,América Latina y Caribe,1,1,100.0,947,5.26
+I3132485222,UATF,05,Potosí,PE,Perú,LAC,América Latina y Caribe,1,1,100.0,947,5.26
+I3133389274,UMSS,03,Cochabamba,US,Estados Unidos,NAM,América del Norte,391,297,75.96,6521,22.76
+I3133389274,UMSS,03,Cochabamba,BR,Brasil,LAC,América Latina y Caribe,294,223,75.85,4903,17.11
+I3133389274,UMSS,03,Cochabamba,FR,Francia,EUR,Europa,251,181,72.11,4186,14.61
+I3133389274,UMSS,03,Cochabamba,ES,España,EUR,Europa,206,156,75.73,3436,11.99
+I3133389274,UMSS,03,Cochabamba,PE,Perú,LAC,América Latina y Caribe,199,159,79.9,3319,11.58
+I3133389274,UMSS,03,Cochabamba,AR,Argentina,LAC,América Latina y Caribe,189,160,84.66,3152,11.0
+I3133389274,UMSS,03,Cochabamba,CL,Chile,LAC,América Latina y Caribe,155,110,70.97,2585,9.02
+I3133389274,UMSS,03,Cochabamba,CH,Suiza,EUR,Europa,6,6,100.0,1347,0.35
+I3133389274,UMSS,03,Cochabamba,GB,Reino Unido,EUR,Europa,3,2,66.67,2623,0.17
+I3133389274,UMSS,03,Cochabamba,SE,Suecia,EUR,Europa,2,2,100.0,765,0.12
+I3133389274,UMSS,03,Cochabamba,BE,Bélgica,EUR,Europa,2,1,50.0,570,0.12
+I3133389274,UMSS,03,Cochabamba,CO,Colombia,LAC,América Latina y Caribe,2,2,100.0,675,0.12
+I3133389274,UMSS,03,Cochabamba,CZ,Chequia,EUR,Europa,2,1,50.0,661,0.12
+I3133389274,UMSS,03,Cochabamba,CA,Canadá,NAM,América del Norte,1,0,0.0,1948,0.06
+I3133389274,UMSS,03,Cochabamba,GF,Guayana Francesa,LAC,América Latina y Caribe,1,1,100.0,486,0.06
+I3133389274,UMSS,03,Cochabamba,MX,México,LAC,América Latina y Caribe,1,1,100.0,486,0.06
+I3133389274,UMSS,03,Cochabamba,PY,Paraguay,LAC,América Latina y Caribe,1,1,100.0,486,0.06
+I3133389274,UMSS,03,Cochabamba,UY,Uruguay,LAC,América Latina y Caribe,1,1,100.0,486,0.06
+I3133389274,UMSS,03,Cochabamba,VE,Venezuela,LAC,América Latina y Caribe,1,1,100.0,486,0.06
+I3133389274,UMSS,03,Cochabamba,AU,Australia,OCE,Oceanía,1,1,100.0,189,0.06
+I3133389274,UMSS,03,Cochabamba,DE,Alemania,EUR,Europa,1,1,100.0,189,0.06
+I3133389274,UMSS,03,Cochabamba,DK,Dinamarca,EUR,Europa,1,1,100.0,189,0.06
+I3133389274,UMSS,03,Cochabamba,IN,India,ASI,Asia,1,1,100.0,189,0.06
+I3133389274,UMSS,03,Cochabamba,IT,Italia,EUR,Europa,1,1,100.0,189,0.06
+I3133389274,UMSS,03,Cochabamba,NZ,Nueva Zelanda,OCE,Oceanía,1,1,100.0,189,0.06
+I3133389274,UMSS,03,Cochabamba,PT,Portugal,EUR,Europa,1,1,100.0,189,0.06
+I3133389274,UMSS,03,Cochabamba,ZA,Sudáfrica,AFR,África,1,1,100.0,189,0.06
+I3133389274,UMSS,03,Cochabamba,SN,Senegal,AFR,África,1,1,100.0,119,0.06
+I3133389274,UMSS,03,Cochabamba,GE,Georgia,EUR,Europa,1,1,100.0,17,0.06
+I4210087195,UPSA,07,Santa Cruz,AR,Argentina,LAC,América Latina y Caribe,4,2,50.0,1612,6.06
+I4210087195,UPSA,07,Santa Cruz,AU,Australia,OCE,Oceanía,4,2,50.0,1612,6.06
+I4210087195,UPSA,07,Santa Cruz,CA,Canadá,NAM,América del Norte,4,2,50.0,1612,6.06
+I4210087195,UPSA,07,Santa Cruz,CL,Chile,LAC,América Latina y Caribe,4,2,50.0,1612,6.06
+I4210087195,UPSA,07,Santa Cruz,ES,España,EUR,Europa,4,2,50.0,1612,6.06
+I4210087195,UPSA,07,Santa Cruz,GB,Reino Unido,EUR,Europa,4,2,50.0,1612,6.06
+I4210087195,UPSA,07,Santa Cruz,JP,Japón,ASI,Asia,4,2,50.0,1612,6.06
+I4210087195,UPSA,07,Santa Cruz,NZ,Nueva Zelanda,OCE,Oceanía,4,2,50.0,1612,6.06
+I4210087195,UPSA,07,Santa Cruz,PE,Perú,LAC,América Latina y Caribe,4,2,50.0,1612,6.06
+I4210087195,UPSA,07,Santa Cruz,US,Estados Unidos,NAM,América del Norte,4,2,50.0,1612,6.06
+I4210087195,UPSA,07,Santa Cruz,CN,China,ASI,Asia,3,1,33.33,1138,4.55
+I4210087195,UPSA,07,Santa Cruz,PL,Polonia,EUR,Europa,3,2,66.67,1254,4.55
+I4210087195,UPSA,07,Santa Cruz,DE,Alemania,EUR,Europa,2,2,100.0,623,3.03
+I4210087195,UPSA,07,Santa Cruz,FI,Finlandia,EUR,Europa,2,2,100.0,623,3.03
+I4210087195,UPSA,07,Santa Cruz,KR,Corea del Sur,ASI,Asia,2,2,100.0,623,3.03
+I4210087195,UPSA,07,Santa Cruz,NL,Países Bajos,EUR,Europa,2,2,100.0,623,3.03
+I4210087195,UPSA,07,Santa Cruz,AT,Austria,EUR,Europa,1,1,100.0,474,1.52
+I4210087195,UPSA,07,Santa Cruz,BE,Bélgica,EUR,Europa,1,1,100.0,474,1.52
+I4210087195,UPSA,07,Santa Cruz,BR,Brasil,LAC,América Latina y Caribe,1,1,100.0,474,1.52
+I4210087195,UPSA,07,Santa Cruz,CH,Suiza,EUR,Europa,1,1,100.0,474,1.52
+I4210087195,UPSA,07,Santa Cruz,CZ,Chequia,EUR,Europa,1,1,100.0,474,1.52
+I4210087195,UPSA,07,Santa Cruz,FR,Francia,EUR,Europa,1,1,100.0,474,1.52
+I4210087195,UPSA,07,Santa Cruz,ID,Indonesia,ASI,Asia,1,1,100.0,474,1.52
+I4210087195,UPSA,07,Santa Cruz,IN,India,ASI,Asia,1,1,100.0,474,1.52
+I4210087195,UPSA,07,Santa Cruz,IT,Italia,EUR,Europa,1,1,100.0,474,1.52
+I4210087195,UPSA,07,Santa Cruz,MX,México,LAC,América Latina y Caribe,1,1,100.0,474,1.52
+I4210087195,UPSA,07,Santa Cruz,PT,Portugal,EUR,Europa,1,1,100.0,474,1.52
+I4210087195,UPSA,07,Santa Cruz,ZA,Sudáfrica,AFR,África,1,1,100.0,474,1.52
+I4210087861,Museo Noel Kempff,07,Santa Cruz,US,Estados Unidos,NAM,América del Norte,307,246,80.13,14503,27.51
+I4210087861,Museo Noel Kempff,07,Santa Cruz,BR,Brasil,LAC,América Latina y Caribe,256,228,89.06,12093,22.94
+I4210087861,Museo Noel Kempff,07,Santa Cruz,PE,Perú,LAC,América Latina y Caribe,157,134,85.35,7417,14.07
+I4210087861,Museo Noel Kempff,07,Santa Cruz,AR,Argentina,LAC,América Latina y Caribe,137,128,93.43,6472,12.28
+I4210087861,Museo Noel Kempff,07,Santa Cruz,FR,Francia,EUR,Europa,104,95,91.35,4913,9.32
+I4210087861,Museo Noel Kempff,07,Santa Cruz,ES,España,EUR,Europa,86,76,88.37,4063,7.71
+I4210087861,Museo Noel Kempff,07,Santa Cruz,CL,Chile,LAC,América Latina y Caribe,44,39,88.64,2079,3.94
+I4210087861,Museo Noel Kempff,07,Santa Cruz,GB,Reino Unido,EUR,Europa,3,1,33.33,2648,0.27
+I4210087861,Museo Noel Kempff,07,Santa Cruz,CO,Colombia,LAC,América Latina y Caribe,2,1,50.0,2473,0.18
+I4210087861,Museo Noel Kempff,07,Santa Cruz,DE,Alemania,EUR,Europa,2,1,50.0,2473,0.18
+I4210087861,Museo Noel Kempff,07,Santa Cruz,ID,Indonesia,ASI,Asia,2,1,50.0,2473,0.18
+I4210087861,Museo Noel Kempff,07,Santa Cruz,PA,Panamá,LAC,América Latina y Caribe,2,1,50.0,2473,0.18
+I4210087861,Museo Noel Kempff,07,Santa Cruz,AT,Austria,EUR,Europa,1,1,100.0,1494,0.09
+I4210087861,Museo Noel Kempff,07,Santa Cruz,AU,Australia,OCE,Oceanía,1,1,100.0,1494,0.09
+I4210087861,Museo Noel Kempff,07,Santa Cruz,CA,Canadá,NAM,América del Norte,1,1,100.0,1494,0.09
+I4210087861,Museo Noel Kempff,07,Santa Cruz,CN,China,ASI,Asia,1,1,100.0,1494,0.09
+I4210087861,Museo Noel Kempff,07,Santa Cruz,CR,Costa Rica,LAC,América Latina y Caribe,1,1,100.0,1494,0.09
+I4210087861,Museo Noel Kempff,07,Santa Cruz,CZ,Chequia,EUR,Europa,1,1,100.0,1494,0.09
+I4210087861,Museo Noel Kempff,07,Santa Cruz,DK,Dinamarca,EUR,Europa,1,1,100.0,1494,0.09
+I4210087861,Museo Noel Kempff,07,Santa Cruz,IN,India,ASI,Asia,1,1,100.0,1494,0.09
+I4210087861,Museo Noel Kempff,07,Santa Cruz,IT,Italia,EUR,Europa,1,1,100.0,1494,0.09
+I4210087861,Museo Noel Kempff,07,Santa Cruz,JP,Japón,ASI,Asia,1,1,100.0,1494,0.09
+I4210087861,Museo Noel Kempff,07,Santa Cruz,KE,Kenia,AFR,África,1,1,100.0,1494,0.09
+I4210087861,Museo Noel Kempff,07,Santa Cruz,MX,México,LAC,América Latina y Caribe,1,1,100.0,1494,0.09
+I4210087861,Museo Noel Kempff,07,Santa Cruz,NL,Países Bajos,EUR,Europa,1,1,100.0,1494,0.09
+I4210087861,Museo Noel Kempff,07,Santa Cruz,VE,Venezuela,LAC,América Latina y Caribe,1,1,100.0,1494,0.09
+I4210095536,Unifranz,02,La Paz,CO,Colombia,LAC,América Latina y Caribe,4,4,100.0,3749,15.38
+I4210095536,Unifranz,02,La Paz,IN,India,ASI,Asia,3,3,100.0,3397,11.54
+I4210095536,Unifranz,02,La Paz,SA,Arabia Saudita,ASI,Asia,3,3,100.0,3397,11.54
+I4210095536,Unifranz,02,La Paz,US,Estados Unidos,NAM,América del Norte,3,3,100.0,3477,11.54
+I4210095536,Unifranz,02,La Paz,MX,México,LAC,América Latina y Caribe,2,2,100.0,3281,7.69
+I4210095536,Unifranz,02,La Paz,PE,Perú,LAC,América Latina y Caribe,2,2,100.0,3281,7.69
+I4210095536,Unifranz,02,La Paz,PL,Polonia,EUR,Europa,2,2,100.0,468,7.69
+I4210095536,Unifranz,02,La Paz,CN,China,ASI,Asia,1,1,100.0,2929,3.85
+I4210095536,Unifranz,02,La Paz,HN,Honduras,LAC,América Latina y Caribe,1,1,100.0,2929,3.85
+I4210095536,Unifranz,02,La Paz,ID,Indonesia,ASI,Asia,1,1,100.0,2929,3.85
+I4210095536,Unifranz,02,La Paz,JP,Japón,ASI,Asia,1,1,100.0,2929,3.85
+I4210095536,Unifranz,02,La Paz,PA,Panamá,LAC,América Latina y Caribe,1,1,100.0,2929,3.85
+I4210095536,Unifranz,02,La Paz,VE,Venezuela,LAC,América Latina y Caribe,1,1,100.0,2929,3.85
+I4210095536,Unifranz,02,La Paz,ES,España,EUR,Europa,1,1,100.0,196,3.85
+I4210108761,UTEPSA,07,Santa Cruz,PE,Perú,LAC,América Latina y Caribe,2,2,100.0,33,15.38
+I4210108761,UTEPSA,07,Santa Cruz,US,Estados Unidos,NAM,América del Norte,2,1,50.0,34,15.38
+I4210108761,UTEPSA,07,Santa Cruz,AR,Argentina,LAC,América Latina y Caribe,1,1,100.0,26,7.69
+I4210108761,UTEPSA,07,Santa Cruz,BR,Brasil,LAC,América Latina y Caribe,1,1,100.0,26,7.69
+I4210108761,UTEPSA,07,Santa Cruz,CA,Canadá,NAM,América del Norte,1,1,100.0,26,7.69
+I4210108761,UTEPSA,07,Santa Cruz,CL,Chile,LAC,América Latina y Caribe,1,1,100.0,26,7.69
+I4210108761,UTEPSA,07,Santa Cruz,CO,Colombia,LAC,América Latina y Caribe,1,1,100.0,26,7.69
+I4210108761,UTEPSA,07,Santa Cruz,DE,Alemania,EUR,Europa,1,1,100.0,26,7.69
+I4210108761,UTEPSA,07,Santa Cruz,EC,Ecuador,LAC,América Latina y Caribe,1,1,100.0,26,7.69
+I4210108761,UTEPSA,07,Santa Cruz,MX,México,LAC,América Latina y Caribe,1,1,100.0,26,7.69
+I4210108761,UTEPSA,07,Santa Cruz,SV,El Salvador,LAC,América Latina y Caribe,1,1,100.0,26,7.69
+I4210119552,UAJMS,06,Tarija,AR,Argentina,LAC,América Latina y Caribe,3,3,100.0,159,25.0
+I4210119552,UAJMS,06,Tarija,US,Estados Unidos,NAM,América del Norte,2,1,50.0,143,16.67
+I4210119552,UAJMS,06,Tarija,CH,Suiza,EUR,Europa,2,2,100.0,107,16.67
+I4210119552,UAJMS,06,Tarija,NL,Países Bajos,EUR,Europa,1,0,0.0,237,8.33
+I4210119552,UAJMS,06,Tarija,IT,Italia,EUR,Europa,1,0,0.0,74,8.33
+I4210119552,UAJMS,06,Tarija,GB,Reino Unido,EUR,Europa,1,1,100.0,52,8.33
+I4210119552,UAJMS,06,Tarija,ES,España,EUR,Europa,1,1,100.0,46,8.33
+I4210119552,UAJMS,06,Tarija,VE,Venezuela,LAC,América Latina y Caribe,1,1,100.0,46,8.33
+I4210120507,PROINPA,03,Cochabamba,FR,Francia,EUR,Europa,2,2,100.0,684,20.0
+I4210120507,PROINPA,03,Cochabamba,US,Estados Unidos,NAM,América del Norte,2,2,100.0,412,20.0
+I4210120507,PROINPA,03,Cochabamba,CL,Chile,LAC,América Latina y Caribe,1,1,100.0,465,10.0
+I4210120507,PROINPA,03,Cochabamba,DK,Dinamarca,EUR,Europa,1,1,100.0,465,10.0
+I4210120507,PROINPA,03,Cochabamba,IT,Italia,EUR,Europa,1,1,100.0,465,10.0
+I4210120507,PROINPA,03,Cochabamba,EC,Ecuador,LAC,América Latina y Caribe,1,1,100.0,162,10.0
+I4210120507,PROINPA,03,Cochabamba,KE,Kenia,AFR,África,1,1,100.0,162,10.0
+I4210120507,PROINPA,03,Cochabamba,PE,Perú,LAC,América Latina y Caribe,1,1,100.0,162,10.0
+I4210124358,Universidad Nur,07,Santa Cruz,GB,Reino Unido,EUR,Europa,1,1,100.0,198,33.33
+I4210124358,Universidad Nur,07,Santa Cruz,NL,Países Bajos,EUR,Europa,1,1,100.0,61,33.33
+I4210124358,Universidad Nur,07,Santa Cruz,BR,Brasil,LAC,América Latina y Caribe,1,0,0.0,45,33.33
+I4210124494,IBIF,07,Santa Cruz,NL,Países Bajos,EUR,Europa,2,1,50.0,1480,15.38
+I4210124494,IBIF,07,Santa Cruz,AU,Australia,OCE,Oceanía,1,1,100.0,340,7.69
+I4210124494,IBIF,07,Santa Cruz,BR,Brasil,LAC,América Latina y Caribe,1,1,100.0,340,7.69
+I4210124494,IBIF,07,Santa Cruz,CO,Colombia,LAC,América Latina y Caribe,1,1,100.0,340,7.69
+I4210124494,IBIF,07,Santa Cruz,DE,Alemania,EUR,Europa,1,1,100.0,340,7.69
+I4210124494,IBIF,07,Santa Cruz,EC,Ecuador,LAC,América Latina y Caribe,1,1,100.0,340,7.69
+I4210124494,IBIF,07,Santa Cruz,FR,Francia,EUR,Europa,1,1,100.0,340,7.69
+I4210124494,IBIF,07,Santa Cruz,GB,Reino Unido,EUR,Europa,1,1,100.0,340,7.69
+I4210124494,IBIF,07,Santa Cruz,GF,Guayana Francesa,LAC,América Latina y Caribe,1,1,100.0,340,7.69
+I4210124494,IBIF,07,Santa Cruz,PE,Perú,LAC,América Latina y Caribe,1,1,100.0,340,7.69
+I4210124494,IBIF,07,Santa Cruz,US,Estados Unidos,NAM,América del Norte,1,1,100.0,340,7.69
+I4210124494,IBIF,07,Santa Cruz,VE,Venezuela,LAC,América Latina y Caribe,1,1,100.0,340,7.69
+I4210126354,Ministerio de Salud,02,La Paz,US,Estados Unidos,NAM,América del Norte,111,90,81.08,3055,26.62
+I4210126354,Ministerio de Salud,02,La Paz,AR,Argentina,LAC,América Latina y Caribe,66,63,95.45,1816,15.83
+I4210126354,Ministerio de Salud,02,La Paz,PE,Perú,LAC,América Latina y Caribe,64,54,84.38,1761,15.35
+I4210126354,Ministerio de Salud,02,La Paz,BR,Brasil,LAC,América Latina y Caribe,45,37,82.22,1238,10.79
+I4210126354,Ministerio de Salud,02,La Paz,FR,Francia,EUR,Europa,43,22,51.16,1183,10.31
+I4210126354,Ministerio de Salud,02,La Paz,CL,Chile,LAC,América Latina y Caribe,40,33,82.5,1101,9.59
+I4210126354,Ministerio de Salud,02,La Paz,ES,España,EUR,Europa,34,28,82.35,936,8.15
+I4210126354,Ministerio de Salud,02,La Paz,BE,Bélgica,EUR,Europa,2,2,100.0,1605,0.48
+I4210126354,Ministerio de Salud,02,La Paz,CO,Colombia,LAC,América Latina y Caribe,2,2,100.0,740,0.48
+I4210126354,Ministerio de Salud,02,La Paz,HN,Honduras,LAC,América Latina y Caribe,2,2,100.0,740,0.48
+I4210126354,Ministerio de Salud,02,La Paz,MX,México,LAC,América Latina y Caribe,1,1,100.0,723,0.24
+I4210126354,Ministerio de Salud,02,La Paz,PA,Panamá,LAC,América Latina y Caribe,1,1,100.0,723,0.24
+I4210126354,Ministerio de Salud,02,La Paz,PY,Paraguay,LAC,América Latina y Caribe,1,1,100.0,723,0.24
+I4210126354,Ministerio de Salud,02,La Paz,UY,Uruguay,LAC,América Latina y Caribe,1,1,100.0,723,0.24
+I4210126354,Ministerio de Salud,02,La Paz,VE,Venezuela,LAC,América Latina y Caribe,1,1,100.0,723,0.24
+I4210126354,Ministerio de Salud,02,La Paz,EC,Ecuador,LAC,América Latina y Caribe,1,1,100.0,17,0.24
+I4210126354,Ministerio de Salud,02,La Paz,KR,Corea del Sur,ASI,Asia,1,1,100.0,17,0.24
+I4210126354,Ministerio de Salud,02,La Paz,DE,Alemania,EUR,Europa,1,1,100.0,3,0.24
+I4210126780,USFX,01,Chuquisaca,US,Estados Unidos,NAM,América del Norte,124,92,74.19,779,23.18
+I4210126780,USFX,01,Chuquisaca,ES,España,EUR,Europa,81,76,93.83,509,15.14
+I4210126780,USFX,01,Chuquisaca,BR,Brasil,LAC,América Latina y Caribe,76,60,78.95,477,14.21
+I4210126780,USFX,01,Chuquisaca,CL,Chile,LAC,América Latina y Caribe,76,67,88.16,477,14.21
+I4210126780,USFX,01,Chuquisaca,PE,Perú,LAC,América Latina y Caribe,61,49,80.33,383,11.4
+I4210126780,USFX,01,Chuquisaca,AR,Argentina,LAC,América Latina y Caribe,60,52,86.67,377,11.21
+I4210126780,USFX,01,Chuquisaca,FR,Francia,EUR,Europa,35,32,91.43,220,6.54
+I4210126780,USFX,01,Chuquisaca,GB,Reino Unido,EUR,Europa,2,1,50.0,350,0.37
+I4210126780,USFX,01,Chuquisaca,MX,México,LAC,América Latina y Caribe,2,2,100.0,373,0.37
+I4210126780,USFX,01,Chuquisaca,ZA,Sudáfrica,AFR,África,2,2,100.0,373,0.37
+I4210126780,USFX,01,Chuquisaca,CO,Colombia,LAC,América Latina y Caribe,1,1,100.0,187,0.19
+I4210126780,USFX,01,Chuquisaca,CR,Costa Rica,LAC,América Latina y Caribe,1,1,100.0,187,0.19
+I4210126780,USFX,01,Chuquisaca,CU,Cuba,LAC,América Latina y Caribe,1,1,100.0,187,0.19
+I4210126780,USFX,01,Chuquisaca,DE,Alemania,EUR,Europa,1,1,100.0,187,0.19
+I4210126780,USFX,01,Chuquisaca,DK,Dinamarca,EUR,Europa,1,1,100.0,187,0.19
+I4210126780,USFX,01,Chuquisaca,EC,Ecuador,LAC,América Latina y Caribe,1,1,100.0,187,0.19
+I4210126780,USFX,01,Chuquisaca,PY,Paraguay,LAC,América Latina y Caribe,1,1,100.0,187,0.19
+I4210126780,USFX,01,Chuquisaca,SV,El Salvador,LAC,América Latina y Caribe,1,1,100.0,187,0.19
+I4210126780,USFX,01,Chuquisaca,VE,Venezuela,LAC,América Latina y Caribe,1,1,100.0,187,0.19
+I4210126780,USFX,01,Chuquisaca,AU,Australia,OCE,Oceanía,1,1,100.0,186,0.19
+I4210126780,USFX,01,Chuquisaca,CA,Canadá,NAM,América del Norte,1,1,100.0,186,0.19
+I4210126780,USFX,01,Chuquisaca,CN,China,ASI,Asia,1,1,100.0,186,0.19
+I4210126780,USFX,01,Chuquisaca,JP,Japón,ASI,Asia,1,1,100.0,186,0.19
+I4210126780,USFX,01,Chuquisaca,KR,Corea del Sur,ASI,Asia,1,1,100.0,186,0.19
+I4210126780,USFX,01,Chuquisaca,NZ,Nueva Zelanda,OCE,Oceanía,1,1,100.0,186,0.19
+I4210126780,USFX,01,Chuquisaca,PT,Portugal,EUR,Europa,1,1,100.0,186,0.19
+I4210127263,UNSXX,05,Potosí,BR,Brasil,LAC,América Latina y Caribe,2,2,100.0,30,13.33
+I4210127263,UNSXX,05,Potosí,CZ,Chequia,EUR,Europa,1,1,100.0,30,6.67
+I4210127263,UNSXX,05,Potosí,IT,Italia,EUR,Europa,1,1,100.0,30,6.67
+I4210127263,UNSXX,05,Potosí,ES,España,EUR,Europa,1,0,0.0,24,6.67
+I4210127263,UNSXX,05,Potosí,MX,México,LAC,América Latina y Caribe,1,0,0.0,24,6.67
+I4210127263,UNSXX,05,Potosí,ZA,Sudáfrica,AFR,África,1,1,100.0,15,6.67
+I4210127263,UNSXX,05,Potosí,AR,Argentina,LAC,América Latina y Caribe,1,1,100.0,9,6.67
+I4210127263,UNSXX,05,Potosí,CL,Chile,LAC,América Latina y Caribe,1,1,100.0,9,6.67
+I4210127263,UNSXX,05,Potosí,CO,Colombia,LAC,América Latina y Caribe,1,1,100.0,9,6.67
+I4210127263,UNSXX,05,Potosí,EC,Ecuador,LAC,América Latina y Caribe,1,1,100.0,9,6.67
+I4210127263,UNSXX,05,Potosí,PE,Perú,LAC,América Latina y Caribe,1,1,100.0,9,6.67
+I4210127263,UNSXX,05,Potosí,PY,Paraguay,LAC,América Latina y Caribe,1,1,100.0,9,6.67
+I4210127263,UNSXX,05,Potosí,UY,Uruguay,LAC,América Latina y Caribe,1,1,100.0,9,6.67
+I4210127263,UNSXX,05,Potosí,VE,Venezuela,LAC,América Latina y Caribe,1,1,100.0,9,6.67
+I4210128405,CENETROP,07,Santa Cruz,EC,Ecuador,LAC,América Latina y Caribe,2,1,50.0,366,18.18
+I4210128405,CENETROP,07,Santa Cruz,US,Estados Unidos,NAM,América del Norte,2,2,100.0,611,18.18
+I4210128405,CENETROP,07,Santa Cruz,PE,Perú,LAC,América Latina y Caribe,1,1,100.0,351,9.09
+I4210128405,CENETROP,07,Santa Cruz,PY,Paraguay,LAC,América Latina y Caribe,1,1,100.0,351,9.09
+I4210128405,CENETROP,07,Santa Cruz,AR,Argentina,LAC,América Latina y Caribe,1,1,100.0,235,9.09
+I4210128405,CENETROP,07,Santa Cruz,BR,Brasil,LAC,América Latina y Caribe,1,1,100.0,235,9.09
+I4210128405,CENETROP,07,Santa Cruz,GB,Reino Unido,EUR,Europa,1,1,100.0,235,9.09
+I4210128405,CENETROP,07,Santa Cruz,VE,Venezuela,LAC,América Latina y Caribe,1,1,100.0,235,9.09
+I4210128405,CENETROP,07,Santa Cruz,FR,Francia,EUR,Europa,1,0,0.0,15,9.09
+I4210131140,UPB,03,Cochabamba,US,Estados Unidos,NAM,América del Norte,85,59,69.41,783,30.04
+I4210131140,UPB,03,Cochabamba,ES,España,EUR,Europa,60,38,63.33,553,21.2
+I4210131140,UPB,03,Cochabamba,CL,Chile,LAC,América Latina y Caribe,41,23,56.1,378,14.49
+I4210131140,UPB,03,Cochabamba,BR,Brasil,LAC,América Latina y Caribe,32,23,71.88,295,11.31
+I4210131140,UPB,03,Cochabamba,PE,Perú,LAC,América Latina y Caribe,31,14,45.16,286,10.95
+I4210131140,UPB,03,Cochabamba,AR,Argentina,LAC,América Latina y Caribe,22,14,63.64,203,7.77
+I4210131140,UPB,03,Cochabamba,FR,Francia,EUR,Europa,8,6,75.0,74,2.83
+I4210131140,UPB,03,Cochabamba,IT,Italia,EUR,Europa,1,0,0.0,408,0.35
+I4210131140,UPB,03,Cochabamba,CN,China,ASI,Asia,1,0,0.0,402,0.35
+I4210131140,UPB,03,Cochabamba,EC,Ecuador,LAC,América Latina y Caribe,1,0,0.0,402,0.35
+I4210131140,UPB,03,Cochabamba,VE,Venezuela,LAC,América Latina y Caribe,1,0,0.0,402,0.35
+I4210131263,Univalle,03,Cochabamba,BR,Brasil,LAC,América Latina y Caribe,116,94,81.03,286,38.67
+I4210131263,Univalle,03,Cochabamba,US,Estados Unidos,NAM,América del Norte,69,54,78.26,170,23.0
+I4210131263,Univalle,03,Cochabamba,PE,Perú,LAC,América Latina y Caribe,44,42,95.45,108,14.67
+I4210131263,Univalle,03,Cochabamba,AR,Argentina,LAC,América Latina y Caribe,28,22,78.57,69,9.33
+I4210131263,Univalle,03,Cochabamba,ES,España,EUR,Europa,21,19,90.48,52,7.0
+I4210131263,Univalle,03,Cochabamba,CL,Chile,LAC,América Latina y Caribe,18,12,66.67,44,6.0
+I4210131263,Univalle,03,Cochabamba,FR,Francia,EUR,Europa,3,2,66.67,7,1.0
+I4210131263,Univalle,03,Cochabamba,JP,Japón,ASI,Asia,1,0,0.0,106,0.33
+I4210132365,UAB,03,Cochabamba,BR,Brasil,LAC,América Latina y Caribe,2,0,0.0,87,8.0
+I4210132365,UAB,03,Cochabamba,CO,Colombia,LAC,América Latina y Caribe,2,0,0.0,87,8.0
+I4210132365,UAB,03,Cochabamba,DO,República Dominicana,LAC,América Latina y Caribe,2,0,0.0,87,8.0
+I4210132365,UAB,03,Cochabamba,EC,Ecuador,LAC,América Latina y Caribe,2,0,0.0,52,8.0
+I4210132365,UAB,03,Cochabamba,AR,Argentina,LAC,América Latina y Caribe,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,CL,Chile,LAC,América Latina y Caribe,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,CR,Costa Rica,LAC,América Latina y Caribe,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,ES,España,EUR,Europa,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,GE,Georgia,EUR,Europa,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,HN,Honduras,LAC,América Latina y Caribe,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,ID,Indonesia,ASI,Asia,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,IT,Italia,EUR,Europa,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,KR,Corea del Sur,ASI,Asia,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,MX,México,LAC,América Latina y Caribe,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,PA,Panamá,LAC,América Latina y Caribe,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,PE,Perú,LAC,América Latina y Caribe,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,PL,Polonia,EUR,Europa,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,PY,Paraguay,LAC,América Latina y Caribe,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,SV,El Salvador,LAC,América Latina y Caribe,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,US,Estados Unidos,NAM,América del Norte,1,0,0.0,23,4.0
+I4210132365,UAB,03,Cochabamba,VE,Venezuela,LAC,América Latina y Caribe,1,0,0.0,23,4.0
+I4210136363,UABJB,08,Beni,AT,Austria,EUR,Europa,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,AU,Australia,OCE,Oceanía,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,BE,Bélgica,EUR,Europa,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,BR,Brasil,LAC,América Latina y Caribe,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,CA,Canadá,NAM,América del Norte,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,CH,Suiza,EUR,Europa,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,CO,Colombia,LAC,América Latina y Caribe,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,EC,Ecuador,LAC,América Latina y Caribe,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,FR,Francia,EUR,Europa,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,GB,Reino Unido,EUR,Europa,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,GF,Guayana Francesa,LAC,América Latina y Caribe,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,ID,Indonesia,ASI,Asia,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,JP,Japón,ASI,Asia,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,KE,Kenia,AFR,África,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,NL,Países Bajos,EUR,Europa,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,NO,Noruega,EUR,Europa,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,PA,Panamá,LAC,América Latina y Caribe,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,PE,Perú,LAC,América Latina y Caribe,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,SE,Suecia,EUR,Europa,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,US,Estados Unidos,NAM,América del Norte,1,1,100.0,510,4.76
+I4210136363,UABJB,08,Beni,VE,Venezuela,LAC,América Latina y Caribe,1,1,100.0,510,4.76
+I4210140168,UPDS,07,Santa Cruz,CL,Chile,LAC,América Latina y Caribe,1,1,100.0,96,50.0
+I4210140168,UPDS,07,Santa Cruz,CU,Cuba,LAC,América Latina y Caribe,1,0,0.0,24,50.0
+I4210141465,IRD Bolivia,02,La Paz,FR,Francia,EUR,Europa,2,0,0.0,1217,66.67
+I4210141465,IRD Bolivia,02,La Paz,CO,Colombia,LAC,América Latina y Caribe,1,0,0.0,321,33.33
+I4210143082,UDABOL,07,Santa Cruz,BR,Brasil,LAC,América Latina y Caribe,4,4,100.0,179,66.67
+I4210143082,UDABOL,07,Santa Cruz,CO,Colombia,LAC,América Latina y Caribe,1,1,100.0,23,16.67
+I4210143082,UDABOL,07,Santa Cruz,PE,Perú,LAC,América Latina y Caribe,1,1,100.0,23,16.67
+I4210145171,UCEBOL,07,Santa Cruz,PE,Perú,LAC,América Latina y Caribe,2,2,100.0,124,50.0
+I4210145171,UCEBOL,07,Santa Cruz,BR,Brasil,LAC,América Latina y Caribe,2,2,100.0,61,50.0
+I4210146466,Observatorio San Calixto,02,La Paz,US,Estados Unidos,NAM,América del Norte,4,2,50.0,1046,16.0
+I4210146466,Observatorio San Calixto,02,La Paz,PE,Perú,LAC,América Latina y Caribe,2,2,100.0,578,8.0
+I4210146466,Observatorio San Calixto,02,La Paz,AT,Austria,EUR,Europa,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,AU,Australia,OCE,Oceanía,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,BE,Bélgica,EUR,Europa,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,CA,Canadá,NAM,América del Norte,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,CH,Suiza,EUR,Europa,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,CL,Chile,LAC,América Latina y Caribe,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,CR,Costa Rica,LAC,América Latina y Caribe,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,DE,Alemania,EUR,Europa,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,ES,España,EUR,Europa,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,FI,Finlandia,EUR,Europa,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,FR,Francia,EUR,Europa,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,GB,Reino Unido,EUR,Europa,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,IE,Irlanda,EUR,Europa,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,IT,Italia,EUR,Europa,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,MX,México,LAC,América Latina y Caribe,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,NL,Países Bajos,EUR,Europa,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,NO,Noruega,EUR,Europa,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,NZ,Nueva Zelanda,OCE,Oceanía,1,1,100.0,442,4.0
+I4210146466,Observatorio San Calixto,02,La Paz,AR,Argentina,LAC,América Latina y Caribe,1,0,0.0,126,4.0
+I4210154090,SENAMHI,02,La Paz,AR,Argentina,LAC,América Latina y Caribe,2,2,100.0,1006,8.7
+I4210154090,SENAMHI,02,La Paz,CL,Chile,LAC,América Latina y Caribe,2,2,100.0,1006,8.7
+I4210154090,SENAMHI,02,La Paz,EC,Ecuador,LAC,América Latina y Caribe,2,2,100.0,1006,8.7
+I4210154090,SENAMHI,02,La Paz,GB,Reino Unido,EUR,Europa,2,2,100.0,1006,8.7
+I4210154090,SENAMHI,02,La Paz,PE,Perú,LAC,América Latina y Caribe,2,2,100.0,1006,8.7
+I4210154090,SENAMHI,02,La Paz,PY,Paraguay,LAC,América Latina y Caribe,2,2,100.0,1006,8.7
+I4210154090,SENAMHI,02,La Paz,UY,Uruguay,LAC,América Latina y Caribe,2,2,100.0,1006,8.7
+I4210154090,SENAMHI,02,La Paz,BR,Brasil,LAC,América Latina y Caribe,1,1,100.0,624,4.35
+I4210154090,SENAMHI,02,La Paz,CA,Canadá,NAM,América del Norte,1,1,100.0,624,4.35
+I4210154090,SENAMHI,02,La Paz,US,Estados Unidos,NAM,América del Norte,1,1,100.0,624,4.35
+I4210154090,SENAMHI,02,La Paz,AU,Australia,OCE,Oceanía,1,1,100.0,382,4.35
+I4210154090,SENAMHI,02,La Paz,CO,Colombia,LAC,América Latina y Caribe,1,1,100.0,382,4.35
+I4210154090,SENAMHI,02,La Paz,ES,España,EUR,Europa,1,1,100.0,382,4.35
+I4210154090,SENAMHI,02,La Paz,PT,Portugal,EUR,Europa,1,1,100.0,382,4.35
+I4210154090,SENAMHI,02,La Paz,SA,Arabia Saudita,ASI,Asia,1,1,100.0,382,4.35
+I4210154090,SENAMHI,02,La Paz,VE,Venezuela,LAC,América Latina y Caribe,1,1,100.0,382,4.35
+I4210157082,UPAL,03,Cochabamba,BR,Brasil,LAC,América Latina y Caribe,2,2,100.0,41,50.0
+I4210157082,UPAL,03,Cochabamba,AR,Argentina,LAC,América Latina y Caribe,1,1,100.0,26,25.0
+I4210157082,UPAL,03,Cochabamba,PY,Paraguay,LAC,América Latina y Caribe,1,1,100.0,26,25.0
+I4210160257,UPEA,02,La Paz,GB,Reino Unido,EUR,Europa,1,0,0.0,43,20.0
+I4210160257,UPEA,02,La Paz,BR,Brasil,LAC,América Latina y Caribe,1,1,100.0,28,20.0
+I4210160257,UPEA,02,La Paz,FR,Francia,EUR,Europa,1,1,100.0,28,20.0
+I4210160257,UPEA,02,La Paz,GF,Guayana Francesa,LAC,América Latina y Caribe,1,1,100.0,28,20.0
+I4210160257,UPEA,02,La Paz,PE,Perú,LAC,América Latina y Caribe,1,1,100.0,28,20.0
+I4210162984,ANCB,02,La Paz,AR,Argentina,LAC,América Latina y Caribe,2,2,100.0,1129,15.38
+I4210162984,ANCB,02,La Paz,AU,Australia,OCE,Oceanía,1,1,100.0,1082,7.69
+I4210162984,ANCB,02,La Paz,BR,Brasil,LAC,América Latina y Caribe,1,1,100.0,1082,7.69
+I4210162984,ANCB,02,La Paz,CZ,Chequia,EUR,Europa,1,1,100.0,1082,7.69
+I4210162984,ANCB,02,La Paz,DE,Alemania,EUR,Europa,1,1,100.0,1082,7.69
+I4210162984,ANCB,02,La Paz,ES,España,EUR,Europa,1,1,100.0,1082,7.69
+I4210162984,ANCB,02,La Paz,FR,Francia,EUR,Europa,1,1,100.0,1082,7.69
+I4210162984,ANCB,02,La Paz,GB,Reino Unido,EUR,Europa,1,1,100.0,1082,7.69
+I4210162984,ANCB,02,La Paz,IT,Italia,EUR,Europa,1,1,100.0,1082,7.69
+I4210162984,ANCB,02,La Paz,MX,México,LAC,América Latina y Caribe,1,1,100.0,1082,7.69
+I4210162984,ANCB,02,La Paz,PL,Polonia,EUR,Europa,1,1,100.0,1082,7.69
+I4210162984,ANCB,02,La Paz,US,Estados Unidos,NAM,América del Norte,1,1,100.0,1082,7.69
+I4210163056,UNITEPC,03,Cochabamba,NL,Países Bajos,EUR,Europa,1,1,100.0,18,50.0
+I4210163056,UNITEPC,03,Cochabamba,US,Estados Unidos,NAM,América del Norte,1,1,100.0,18,50.0
+I4210164842,UAP,09,Pando,US,Estados Unidos,NAM,América del Norte,9,5,55.56,641,27.27
+I4210164842,UAP,09,Pando,BR,Brasil,LAC,América Latina y Caribe,8,4,50.0,557,24.24
+I4210164842,UAP,09,Pando,PE,Perú,LAC,América Latina y Caribe,7,3,42.86,544,21.21
+I4210164842,UAP,09,Pando,ID,Indonesia,ASI,Asia,2,2,100.0,97,6.06
+I4210164842,UAP,09,Pando,DE,Alemania,EUR,Europa,2,1,50.0,80,6.06
+I4210164842,UAP,09,Pando,CZ,Chequia,EUR,Europa,1,0,0.0,42,3.03
+I4210164842,UAP,09,Pando,CL,Chile,LAC,América Latina y Caribe,1,1,100.0,38,3.03
+I4210164842,UAP,09,Pando,CO,Colombia,LAC,América Latina y Caribe,1,1,100.0,38,3.03
+I4210164842,UAP,09,Pando,MX,México,LAC,América Latina y Caribe,1,1,100.0,21,3.03
+I4210164842,UAP,09,Pando,PT,Portugal,EUR,Europa,1,1,100.0,13,3.03
+I4210166115,MUSEF,02,La Paz,US,Estados Unidos,NAM,América del Norte,2,2,100.0,77,28.57
+I4210166115,MUSEF,02,La Paz,AR,Argentina,LAC,América Latina y Caribe,1,1,100.0,50,14.29
+I4210166115,MUSEF,02,La Paz,BR,Brasil,LAC,América Latina y Caribe,1,1,100.0,50,14.29
+I4210166115,MUSEF,02,La Paz,CL,Chile,LAC,América Latina y Caribe,1,1,100.0,50,14.29
+I4210166115,MUSEF,02,La Paz,ES,España,EUR,Europa,1,1,100.0,27,14.29
+I4210166115,MUSEF,02,La Paz,FR,Francia,EUR,Europa,1,1,100.0,21,14.29
+I4387152697,Hospital Fray Quebracho,06,Tarija,CU,Cuba,LAC,América Latina y Caribe,6,6,100.0,118,66.67
+I4387152697,Hospital Fray Quebracho,06,Tarija,ES,España,EUR,Europa,1,1,100.0,50,11.11
+I4387152697,Hospital Fray Quebracho,06,Tarija,BR,Brasil,LAC,América Latina y Caribe,1,1,100.0,13,11.11
+I4387152697,Hospital Fray Quebracho,06,Tarija,AR,Argentina,LAC,América Latina y Caribe,1,1,100.0,10,11.11
+I4387152755,INIAF,02,La Paz,MX,México,LAC,América Latina y Caribe,3,2,66.67,491,27.27
+I4387152755,INIAF,02,La Paz,US,Estados Unidos,NAM,América del Norte,2,1,50.0,337,18.18
+I4387152755,INIAF,02,La Paz,ES,España,EUR,Europa,1,0,0.0,288,9.09
+I4387152755,INIAF,02,La Paz,IN,India,ASI,Asia,1,0,0.0,288,9.09
+I4387152755,INIAF,02,La Paz,KE,Kenia,AFR,África,1,0,0.0,288,9.09
+I4387152755,INIAF,02,La Paz,CO,Colombia,LAC,América Latina y Caribe,1,1,100.0,154,9.09
+I4387152755,INIAF,02,La Paz,EC,Ecuador,LAC,América Latina y Caribe,1,1,100.0,154,9.09
+I4387152755,INIAF,02,La Paz,PE,Perú,LAC,América Latina y Caribe,1,1,100.0,154,9.09
+I4390039314,EMI,02,La Paz,BR,Brasil,LAC,América Latina y Caribe,2,2,100.0,73,18.18
+I4390039314,EMI,02,La Paz,EC,Ecuador,LAC,América Latina y Caribe,2,2,100.0,73,18.18
+I4390039314,EMI,02,La Paz,MX,México,LAC,América Latina y Caribe,2,2,100.0,73,18.18
+I4390039314,EMI,02,La Paz,PA,Panamá,LAC,América Latina y Caribe,2,2,100.0,73,18.18
+I4390039314,EMI,02,La Paz,VE,Venezuela,LAC,América Latina y Caribe,2,2,100.0,73,18.18
+I4390039314,EMI,02,La Paz,PE,Perú,LAC,América Latina y Caribe,1,1,100.0,39,9.09
+I4405259717,FCBC,07,Santa Cruz,BE,Bélgica,EUR,Europa,2,2,100.0,162,15.38
+I4405259717,FCBC,07,Santa Cruz,ES,España,EUR,Europa,2,2,100.0,162,15.38
+I4405259717,FCBC,07,Santa Cruz,AR,Argentina,LAC,América Latina y Caribe,1,1,100.0,109,7.69
+I4405259717,FCBC,07,Santa Cruz,BR,Brasil,LAC,América Latina y Caribe,1,1,100.0,109,7.69
+I4405259717,FCBC,07,Santa Cruz,CA,Canadá,NAM,América del Norte,1,1,100.0,109,7.69
+I4405259717,FCBC,07,Santa Cruz,CZ,Chequia,EUR,Europa,1,1,100.0,109,7.69
+I4405259717,FCBC,07,Santa Cruz,DE,Alemania,EUR,Europa,1,1,100.0,109,7.69
+I4405259717,FCBC,07,Santa Cruz,PE,Perú,LAC,América Latina y Caribe,1,1,100.0,109,7.69
+I4405259717,FCBC,07,Santa Cruz,US,Estados Unidos,NAM,América del Norte,1,1,100.0,109,7.69
+I4405259717,FCBC,07,Santa Cruz,VE,Venezuela,LAC,América Latina y Caribe,1,1,100.0,109,7.69
+I4405259717,FCBC,07,Santa Cruz,IT,Italia,EUR,Europa,1,1,100.0,53,7.69
+I4405260363,FAUTAPO,06,Tarija,FR,Francia,EUR,Europa,2,1,50.0,22,50.0
+I4405260363,FAUTAPO,06,Tarija,US,Estados Unidos,NAM,América del Norte,2,1,50.0,22,50.0
+I4405263528,Faunagua,03,Cochabamba,BR,Brasil,LAC,América Latina y Caribe,1,1,100.0,439,14.29
+I4405263528,Faunagua,03,Cochabamba,CO,Colombia,LAC,América Latina y Caribe,1,1,100.0,439,14.29
+I4405263528,Faunagua,03,Cochabamba,EC,Ecuador,LAC,América Latina y Caribe,1,1,100.0,439,14.29
+I4405263528,Faunagua,03,Cochabamba,FR,Francia,EUR,Europa,1,1,100.0,439,14.29
+I4405263528,Faunagua,03,Cochabamba,PE,Perú,LAC,América Latina y Caribe,1,1,100.0,439,14.29
+I4405263528,Faunagua,03,Cochabamba,PT,Portugal,EUR,Europa,1,1,100.0,439,14.29
+I4405263528,Faunagua,03,Cochabamba,US,Estados Unidos,NAM,América del Norte,1,1,100.0,439,14.29
+I4405266327,INESAD,02,La Paz,DE,Alemania,EUR,Europa,2,2,100.0,215,33.33
+I4405266327,INESAD,02,La Paz,US,Estados Unidos,NAM,América del Norte,2,2,100.0,105,33.33
+I4405266327,INESAD,02,La Paz,FR,Francia,EUR,Europa,1,1,100.0,156,16.67
+I4405266327,INESAD,02,La Paz,IT,Italia,EUR,Europa,1,1,100.0,156,16.67
+I4405267954,UNE,07,Santa Cruz,BR,Brasil,LAC,América Latina y Caribe,3,3,100.0,69,100.0
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,CO,Colombia,LAC,América Latina y Caribe,3,3,100.0,749,10.34
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,US,Estados Unidos,NAM,América del Norte,3,3,100.0,749,10.34
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,AU,Australia,OCE,Oceanía,2,2,100.0,534,6.9
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,BE,Bélgica,EUR,Europa,2,2,100.0,512,6.9
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,BR,Brasil,LAC,América Latina y Caribe,2,2,100.0,512,6.9
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,CA,Canadá,NAM,América del Norte,2,2,100.0,534,6.9
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,CH,Suiza,EUR,Europa,2,2,100.0,534,6.9
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,GB,Reino Unido,EUR,Europa,2,2,100.0,534,6.9
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,MX,México,LAC,América Latina y Caribe,2,2,100.0,534,6.9
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,FR,Francia,EUR,Europa,2,2,100.0,452,6.9
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,CL,Chile,LAC,América Latina y Caribe,1,1,100.0,237,3.45
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,DE,Alemania,EUR,Europa,1,1,100.0,237,3.45
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,DK,Dinamarca,EUR,Europa,1,1,100.0,237,3.45
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,FI,Finlandia,EUR,Europa,1,1,100.0,237,3.45
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,PL,Polonia,EUR,Europa,1,1,100.0,237,3.45
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,PT,Portugal,EUR,Europa,1,1,100.0,237,3.45
+I4405284622,Museo Alcide d'Orbigny,03,Cochabamba,PE,Perú,LAC,América Latina y Caribe,1,1,100.0,215,3.45
+I917866944,UCB,02,La Paz,US,Estados Unidos,NAM,América del Norte,170,124,72.94,1850,18.54
+I917866944,UCB,02,La Paz,BR,Brasil,LAC,América Latina y Caribe,167,128,76.65,1817,18.21
+I917866944,UCB,02,La Paz,ES,España,EUR,Europa,126,112,88.89,1371,13.74
+I917866944,UCB,02,La Paz,CL,Chile,LAC,América Latina y Caribe,119,100,84.03,1295,12.98
+I917866944,UCB,02,La Paz,PE,Perú,LAC,América Latina y Caribe,103,80,77.67,1121,11.23
+I917866944,UCB,02,La Paz,AR,Argentina,LAC,América Latina y Caribe,83,79,95.18,903,9.05
+I917866944,UCB,02,La Paz,FR,Francia,EUR,Europa,46,46,100.0,500,5.02
+I917866944,UCB,02,La Paz,GE,Georgia,EUR,Europa,13,12,92.31,141,1.42
+I917866944,UCB,02,La Paz,CO,Colombia,LAC,América Latina y Caribe,4,4,100.0,4108,0.44
+I917866944,UCB,02,La Paz,AT,Austria,EUR,Europa,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,AU,Australia,OCE,Oceanía,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,CA,Canadá,NAM,América del Norte,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,CH,Suiza,EUR,Europa,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,CN,China,ASI,Asia,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,CZ,Chequia,EUR,Europa,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,DE,Alemania,EUR,Europa,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,DK,Dinamarca,EUR,Europa,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,FI,Finlandia,EUR,Europa,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,GB,Reino Unido,EUR,Europa,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,ID,Indonesia,ASI,Asia,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,IE,Irlanda,EUR,Europa,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,IN,India,ASI,Asia,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,IT,Italia,EUR,Europa,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,JP,Japón,ASI,Asia,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,KR,Corea del Sur,ASI,Asia,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,MX,México,LAC,América Latina y Caribe,3,3,100.0,2875,0.33
+I917866944,UCB,02,La Paz,NL,Países Bajos,EUR,Europa,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,NZ,Nueva Zelanda,OCE,Oceanía,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,PL,Polonia,EUR,Europa,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,PT,Portugal,EUR,Europa,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,SE,Suecia,EUR,Europa,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,ZA,Sudáfrica,AFR,África,3,3,100.0,4108,0.33
+I917866944,UCB,02,La Paz,BE,Bélgica,EUR,Europa,2,2,100.0,2786,0.22
+I917866944,UCB,02,La Paz,EC,Ecuador,LAC,América Latina y Caribe,2,2,100.0,2786,0.22
+I917866944,UCB,02,La Paz,KE,Kenia,AFR,África,2,2,100.0,2786,0.22
+I917866944,UCB,02,La Paz,NO,Noruega,EUR,Europa,2,2,100.0,2786,0.22
+I917866944,UCB,02,La Paz,PA,Panamá,LAC,América Latina y Caribe,2,2,100.0,2786,0.22
+I917866944,UCB,02,La Paz,SA,Arabia Saudita,ASI,Asia,2,2,100.0,2786,0.22
+I917866944,UCB,02,La Paz,UY,Uruguay,LAC,América Latina y Caribe,2,2,100.0,2786,0.22
+I917866944,UCB,02,La Paz,CR,Costa Rica,LAC,América Latina y Caribe,1,1,100.0,1322,0.11
+I917866944,UCB,02,La Paz,CU,Cuba,LAC,América Latina y Caribe,1,1,100.0,1123,0.11
+I917866944,UCB,02,La Paz,SN,Senegal,AFR,África,1,1,100.0,1123,0.11
+I96355252,UTO,04,Oruro,ES,España,EUR,Europa,55,45,81.82,298,39.29
+I96355252,UTO,04,Oruro,CL,Chile,LAC,América Latina y Caribe,26,16,61.54,141,18.57
+I96355252,UTO,04,Oruro,PE,Perú,LAC,América Latina y Caribe,20,18,90.0,108,14.29
+I96355252,UTO,04,Oruro,BR,Brasil,LAC,América Latina y Caribe,15,13,86.67,81,10.71
+I96355252,UTO,04,Oruro,FR,Francia,EUR,Europa,8,3,37.5,43,5.71
+I96355252,UTO,04,Oruro,US,Estados Unidos,NAM,América del Norte,7,3,42.86,38,5.0
+I96355252,UTO,04,Oruro,AR,Argentina,LAC,América Latina y Caribe,7,5,71.43,38,5.0
+I96355252,UTO,04,Oruro,DE,Alemania,EUR,Europa,1,1,100.0,103,0.71
+I96355252,UTO,04,Oruro,PL,Polonia,EUR,Europa,1,1,100.0,103,0.71

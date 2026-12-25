@@ -1,0 +1,89 @@
+name: bolivia-topics
+title: Disciplinas y áreas temáticas de la ciencia en Bolivia
+description: Distribución homonym-free de las 18 principales áreas científicas de la producción boliviana
+  con volumen de obras, tasa real de acceso abierto, impacto por citas y crecimiento observado 2015–2025.
+version: 2.0.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: bolivia_topics_csv
+  path: bolivia_topics.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: topic_id
+      type: string
+      description: Identificador de campo disciplinar OpenAlex (11-36)
+      constraints:
+        required: true
+        unique: true
+    - name: topic_name
+      type: string
+      description: Nombre de la disciplina o área temática
+    - name: field_name
+      type: string
+      description: Nombre canónico de campo científico OpenAlex
+    - name: works_count
+      type: integer
+      description: Total de publicaciones en la disciplina
+    - name: oa_works_count
+      type: integer
+      description: Publicaciones en acceso abierto en la disciplina
+    - name: oa_rate
+      type: number
+      description: Porcentaje de acceso abierto en la disciplina (%)
+    - name: cited_by_count
+      type: integer
+      description: Total de citas recibidas en la disciplina
+    - name: avg_citations
+      type: number
+      description: Promedio de citas por publicación
+    - name: share_pct
+      type: number
+      description: Participación porcentual sobre la producción nacional (%)
+    - name: growth_2015_2025_pct
+      type: number
+      description: Variación porcentual observada entre 2015 y 2025 (%)
+- name: bolivia_topics_parquet
+  path: bolivia_topics.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: topic_id
+      type: string
+      description: Identificador de campo disciplinar OpenAlex (11-36)
+      constraints:
+        required: true
+        unique: true
+    - name: topic_name
+      type: string
+      description: Nombre de la disciplina o área temática
+    - name: field_name
+      type: string
+      description: Nombre canónico de campo científico OpenAlex
+    - name: works_count
+      type: integer
+      description: Total de publicaciones en la disciplina
+    - name: oa_works_count
+      type: integer
+      description: Publicaciones en acceso abierto en la disciplina
+    - name: oa_rate
+      type: number
+      description: Porcentaje de acceso abierto en la disciplina (%)
+    - name: cited_by_count
+      type: integer
+      description: Total de citas recibidas en la disciplina
+    - name: avg_citations
+      type: number
+      description: Promedio de citas por publicación
+    - name: share_pct
+      type: number
+      description: Participación porcentual sobre la producción nacional (%)
+    - name: growth_2015_2025_pct
+      type: number
+      description: Variación porcentual observada entre 2015 y 2025 (%)

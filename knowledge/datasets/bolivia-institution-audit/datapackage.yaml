@@ -1,0 +1,107 @@
+name: bolivia-institution-audit
+title: Auditoría forense de afiliaciones institucionales de Bolivia
+description: Registro auditable de 55 instituciones OpenAlex BO evaluadas (47 verificadas y 8 homónimos
+  en cuarentena) con precisión muestral estimada, países en colisión y referencia normativa.
+version: 2.0.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: bolivia_institution_audit_csv
+  path: bolivia_institution_audit.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: institution_id
+      type: string
+      description: Identificador OpenAlex auditado
+      constraints:
+        required: true
+        unique: true
+    - name: name
+      type: string
+      description: Nombre de la institución en OpenAlex
+    - name: ror_id
+      type: string
+      description: Identificador ROR asociado
+    - name: department
+      type: string
+      description: Departamento boliviano verificado o asignado
+    - name: codigo_ine_dep
+      type: string
+      description: Código oficial INE-DPA (01-09)
+    - name: audit_status
+      type: string
+      description: Resultado de auditoría (verified, quarantined_homonym, unmapped_label)
+    - name: raw_works_count
+      type: integer
+      description: Total de obras crudas atribuidas en OpenAlex antes de auditoría
+    - name: retained_works_count
+      type: integer
+      description: Total de obras retenidas en el directorio verificado
+    - name: quarantined_works_count
+      type: integer
+      description: Total de obras aisladas en cuarentena por homonimia
+    - name: precision_estimate_pct
+      type: number
+      description: Precisión estimada mediante muestreo de afiliaciones crudas (%)
+    - name: homonym_countries
+      type: string
+      description: Códigos ISO-2 de países extranjeros en colisión homónima
+    - name: quarantine_file
+      type: string
+      description: Ruta relativa en el repositorio al archivo de cuarentena
+    - name: rule_ref
+      type: string
+      description: Ruta normativa dentro del paquete (/rules/...) aplicable al registro
+- name: bolivia_institution_audit_parquet
+  path: bolivia_institution_audit.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: institution_id
+      type: string
+      description: Identificador OpenAlex auditado
+      constraints:
+        required: true
+        unique: true
+    - name: name
+      type: string
+      description: Nombre de la institución en OpenAlex
+    - name: ror_id
+      type: string
+      description: Identificador ROR asociado
+    - name: department
+      type: string
+      description: Departamento boliviano verificado o asignado
+    - name: codigo_ine_dep
+      type: string
+      description: Código oficial INE-DPA (01-09)
+    - name: audit_status
+      type: string
+      description: Resultado de auditoría (verified, quarantined_homonym, unmapped_label)
+    - name: raw_works_count
+      type: integer
+      description: Total de obras crudas atribuidas en OpenAlex antes de auditoría
+    - name: retained_works_count
+      type: integer
+      description: Total de obras retenidas en el directorio verificado
+    - name: quarantined_works_count
+      type: integer
+      description: Total de obras aisladas en cuarentena por homonimia
+    - name: precision_estimate_pct
+      type: number
+      description: Precisión estimada mediante muestreo de afiliaciones crudas (%)
+    - name: homonym_countries
+      type: string
+      description: Códigos ISO-2 de países extranjeros en colisión homónima
+    - name: quarantine_file
+      type: string
+      description: Ruta relativa en el repositorio al archivo de cuarentena
+    - name: rule_ref
+      type: string
+      description: Ruta normativa dentro del paquete (/rules/...) aplicable al registro

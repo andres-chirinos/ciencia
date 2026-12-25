@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-25T01:48:18Z",
+  "concept_id": "datasets/bolivia-collaborations",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 2344,
+        "profiled_at": "2026-12-25T01:48:18Z",
+        "row_count": 25
+      },
+      "target_ref": "datasets/bolivia-collaborations/bolivia_collaborations.csv",
+      "target_sha256": "a0cb551bd87b2a18eef62fa0af3a81d763ca6621f9a5a425975ceb03e9ff95f9"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

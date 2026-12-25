@@ -1,0 +1,19 @@
+topic_id,topic_name,field_name,works_count,oa_works_count,oa_rate,cited_by_count,avg_citations,share_pct,growth_2015_2025_pct
+33,Social Sciences,Social Sciences,4448,4081,91.75,46498,10.45,20.57,360.16
+11,Agricultural and Biological Sciences,Agricultural and Biological Sciences,4410,2253,51.09,107610,24.4,20.4,129.91
+27,Medicine,Medicine,3716,3084,82.99,69214,18.63,17.19,445.74
+23,Environmental Science,Environmental Science,2214,1691,76.38,80425,36.33,10.24,186.11
+12,Arts and Humanities,Arts and Humanities,1289,1119,86.81,18408,14.28,5.96,242.11
+22,Engineering,Engineering,796,602,75.63,7919,9.95,3.68,400.0
+14,"Business, Management and Accounting","Business, Management and Accounting",702,632,90.03,3885,5.53,3.25,420.0
+19,Earth and Planetary Sciences,Earth and Planetary Sciences,631,385,61.01,18987,30.09,2.92,40.0
+32,Psychology,Psychology,620,567,91.45,4917,7.93,2.87,433.33
+20,"Economics, Econometrics and Finance","Economics, Econometrics and Finance",582,537,92.27,6195,10.64,2.69,141.67
+17,Computer Science,Computer Science,391,313,80.05,4335,11.09,1.81,425.0
+31,Physics and Astronomy,Physics and Astronomy,375,212,56.53,5507,14.69,1.73,166.67
+13,"Biochemistry, Genetics and Molecular Biology","Biochemistry, Genetics and Molecular Biology",353,248,70.25,7325,20.75,1.63,138.46
+24,Immunology and Microbiology,Immunology and Microbiology,292,228,78.08,7070,24.21,1.35,866.67
+35,Dentistry,Dentistry,239,216,90.38,1398,5.85,1.11,450.0
+36,Health Professions,Health Professions,194,175,90.21,992,5.11,0.9,766.67
+29,Nursing,Nursing,187,151,80.75,2797,14.96,0.86,125.0
+26,Mathematics,Mathematics,182,159,87.36,4077,22.4,0.84,-20.0

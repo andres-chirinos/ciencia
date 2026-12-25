@@ -1,0 +1,9 @@
+institution_id,name,short_name,ror_id,city,department,codigo_ine_dep,institution_type,raw_works_count,precision_estimate_pct,homonym_countries,rule_ref
+I120753068,Universidad La Salle Bolivia,La Salle Bolivia,https://ror.org/05sr4vg14,La Paz,La Paz,02,education,5545,20.8,CO;MX;PH,/rules/cuarentena-homonimos-institucionales.md
+I4210143738,Universidad de Los Andes (Bolivia),UNANDES,https://ror.org/04pqpvr75,La Paz,La Paz,02,education,4105,0.0,CO;CL;VE,/rules/cuarentena-homonimos-institucionales.md
+I4210146931,Universidad Andina Simón Bolívar,UASB,https://ror.org/03jrrzr69,Sucre,Chuquisaca,01,education,3148,0.0,EC;BR,/rules/cuarentena-homonimos-institucionales.md
+I4210107451,Universidad Loyola,U. Loyola,https://ror.org/01ptp0858,La Paz,La Paz,02,education,205,13.3,ES;CO,/rules/cuarentena-homonimos-institucionales.md
+I4210108197,Universidad Central,UNICEN,https://ror.org/01sp0v426,Cochabamba,Cochabamba,03,education,168,13.3,AR;CO;CU;CL,/rules/cuarentena-homonimos-institucionales.md
+I4210149083,Universidad Unidad,Universidad Unidad,https://ror.org/04r00y284,Sucre,Chuquisaca,01,education,52,0.0,ES;AR;CO;IL,/rules/cuarentena-homonimos-institucionales.md
+I4210133381,Universidad Latinoamericana,ULAT,https://ror.org/0342e1268,Cochabamba,Cochabamba,03,education,42,20.0,MX;PE,/rules/cuarentena-homonimos-institucionales.md
+I4210123397,Plan International Bolivia,Plan International,https://ror.org/02t7q9t12,La Paz,La Paz,02,other,36,6.7,GB;US;AU;KE;CO;TZ;UG,/rules/cuarentena-homonimos-institucionales.md

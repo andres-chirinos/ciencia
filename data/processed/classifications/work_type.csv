@@ -1,0 +1,12 @@
+code,label_es,label_en,description_es,valid_from,valid_to
+article,Artículo,Article,Artículo científico publicado en revista periódica.,2010-01-01,
+preprint,Preimpresión,Preprint,Manuscrito científico difundido antes de la revisión formal por pares.,2010-01-01,
+review,Revisión,Review,Artículo de revisión o síntesis bibliográfica especializada.,2010-01-01,
+editorial,Editorial,Editorial,Nota o comentario editorial publicado en revista académica.,2010-01-01,
+book,Libro,Book,Monografía o libro académico completo.,2010-01-01,
+book-chapter,Capítulo,Book chapter,Capítulo publicado dentro de una obra colectiva o libro.,2010-01-01,
+book-review,Reseña,Book review,Reseña crítica de una obra académica.,2010-01-01,
+report,Informe,Report,Informe técnico o documento de trabajo institucional.,2010-01-01,
+dataset,Conjunto,Dataset,Conjunto de datos de investigación publicado con identificador.,2010-01-01,
+conference-paper,Ponencia,Conference paper,Comunicación o memoria científica presentada en congreso.,2010-01-01,
+dissertation,Tesis,Dissertation,"Tesis de grado, maestría o doctorado depositada en repositorio.",2010-01-01,

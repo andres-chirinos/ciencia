@@ -1,199 +1,672 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import OjsCell from '../components/OjsCell.astro';
+import EditorialLayout from '../layouts/EditorialLayout.astro';
 
-const institutionsCode = `const q = String(state.q || "").trim().toLowerCase();
-const dept = String(state.department || "");
-const sortBy = String(state.sortBy || "works_count");
-
-let rows = (summary.institutions || []).slice();
-if (dept) rows = rows.filter((r) => String(r.department || "") === dept);
-if (q) {
-  rows = rows.filter((r) =>
-    String(r.name || "").toLowerCase().includes(q) ||
-    String(r.short_name || "").toLowerCase().includes(q) ||
-    String(r.department || "").toLowerCase().includes(q)
-  );
-}
-rows.sort((a, b) => Number(b[sortBy] || 0) - Number(a[sortBy] || 0));
-const topRows = rows.slice(0, 15).map((r) => ({
-  label: r.short_name ? \`\${r.short_name} (\${r.department})\` : r.name,
-  name: r.name,
-  works: Number(r.works_count || 0),
-  oa_rate: Number(r.oa_rate || 0),
-  value: Number(r[sortBy] || 0)
-}));
-
-if (!topRows.length) {
-  const p = document.createElement("p");
-  p.className = "empty-note";
-  p.textContent = "Sin instituciones para el filtro aplicado.";
-  return p;
-}
-
-const plotWidth = Math.max(320, Math.floor(width || container.clientWidth || 960));
-return Plot.plot({
-  width: plotWidth,
-  height: Math.max(200, topRows.length * 26 + 44),
-  marginLeft: 205,
-  marginRight: 44,
-  style: { background: "transparent", color: "var(--color-text)", fontFamily: "var(--font-sans)" },
-  x: { label: sortBy === "oa_rate" ? "Acceso abierto (%)" : sortBy === "avg_citations" ? "Citas promedio" : "Cantidad", grid: true },
-  y: { label: null },
-  marks: [
-    Plot.barX(topRows, {
-      y: "label",
-      x: "value",
-      sort: { y: "-x" },
-      fill: "var(--color-primary)",
-      tip: true,
-      title: (d) => \`\${d.name} · \${d.works} obras · \${d.oa_rate.toFixed(1)}% OA\`
-    }),
-    Plot.ruleX([0])
-  ]
-});`;
+const dialogAttrs = { closedby: 'any' } as Record<string, string>;
 ---
 
-<BaseLayout title="Instituciones" active="instituciones">
-  <header class="page-header">
-    <h1>Instituciones</h1>
-    <p class="page-lead">Universidades e institutos bolivianos con identificadores ROR, volumen de producción, citación y tasa de acceso abierto.</p>
-  </header>
+<EditorialLayout
+  title="Instituciones"
+  subtitle="Universidades, centros y museos de los 9 departamentos de Bolivia ordenados por producción científica y especialización disciplinar."
+  activeRoute="instituciones"
+>
+  <section class="grid-asymmetric">
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Ranking</h2>
+          <p class="obs-card-caption">Instituciones verificadas con mayor volumen de publicaciones (pulse para abrir perfil)</p>
+        </div>
+        <div class="obs-controls">
+          <label for="inst-dept-filter" class="sr-only">Filtrar por departamento</label>
+          <select id="inst-dept-filter" class="obs-select">
+            <option value="">Todos los departamentos</option>
+          </select>
+        </div>
+      </div>
+      <div id="chart-institutions" class="chart-mount chart-interactive" aria-label="Gráfico de instituciones"></div>
+    </article>
 
-  <div class="toolbar">
-    <label class="field-label" for="inst-q">Buscar</label>
-    <input id="inst-q" type="search" class="input" placeholder="UMSA, UMSS, UAGRM, UCB…" />
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Mapa</h2>
+          <p class="obs-card-caption">Seleccione un departamento para filtrar ranking, especialización y directorio</p>
+        </div>
+      </div>
+      <div id="bolivia-map-inst"></div>
+    </article>
+  </section>
 
-    <label class="field-label" for="inst-dept">Departamento</label>
-    <select id="inst-dept" class="select">
-      <option value="">Todos</option>
-    </select>
-
-    <label class="field-label" for="inst-sort">Ordenar</label>
-    <select id="inst-sort" class="select">
-      <option value="works_count">Publicaciones</option>
-      <option value="cited_by_count">Citaciones</option>
-      <option value="avg_citations">Citas promedio</option>
-      <option value="oa_rate">Acceso abierto</option>
-    </select>
-  </div>
-
-  <OjsCell id="institutions" title="Instituciones" code={institutionsCode} />
-
-  <section class="section-block">
-    <div class="section-head">
-      <h2>Tabla analítica</h2>
-      <span id="inst-summary-count" class="mono-meta">—</span>
+  <section class="obs-card" style="margin-bottom: 16px;">
+    <div class="obs-card-head">
+      <div>
+        <h2 class="obs-card-title">Especialización</h2>
+        <p id="spec-caption" class="obs-card-caption">
+          Distribución disciplinar por departamento (pulse una celda para explorar publicaciones)
+        </p>
+      </div>
+      <div class="obs-controls">
+        <a id="spec-explore-link" class="obs-btn" href="../buscador/">Ver publicaciones</a>
+      </div>
     </div>
-    <div class="table-wrap">
-      <table>
+    <div id="dept-spec-container"></div>
+  </section>
+
+  <section class="obs-card">
+    <div class="obs-card-head">
+      <div>
+        <h2 class="obs-card-title">Directorio</h2>
+        <p id="inst-count-caption" class="obs-card-caption">Instituciones bolivianas verificadas</p>
+      </div>
+      <div class="obs-controls">
+        <label for="inst-search" class="sr-only">Filtrar instituciones</label>
+        <input
+          id="inst-search"
+          type="search"
+          class="obs-input"
+          placeholder="Filtrar por nombre, sigla o ciudad…"
+        />
+      </div>
+    </div>
+
+    <div id="inst-sort-status" class="sr-only" role="status"></div>
+    <div class="table-region" tabindex="0" role="region" aria-labelledby="inst-table-caption">
+      <table id="inst-table" class="obs-table">
+        <caption id="inst-table-caption" class="sr-only">
+          Directorio de instituciones científicas de Bolivia
+        </caption>
         <thead>
           <tr>
-            <th>#</th>
-            <th>Institución</th>
-            <th>Departamento</th>
-            <th class="num">Obras</th>
-            <th class="num">Citas</th>
-            <th class="num">Prom.</th>
-            <th class="num">OA %</th>
-            <th>ROR</th>
+            <th scope="col" class="num" data-type="number" aria-sort="ascending">
+              <button type="button" commandfor="inst-table" command="--sort" aria-description="Ordenable">
+                Posición <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" data-type="text">
+              <button type="button" commandfor="inst-table" command="--sort" aria-description="Ordenable">
+                Institución <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" data-type="text">
+              <button type="button" commandfor="inst-table" command="--sort" aria-description="Ordenable">
+                Departamento <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" data-type="text">
+              <button type="button" commandfor="inst-table" command="--sort" aria-description="Ordenable">
+                Tipo <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" class="num" data-type="number">
+              <button type="button" commandfor="inst-table" command="--sort" aria-description="Ordenable">
+                Publicaciones <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" class="num" data-type="number">
+              <button type="button" commandfor="inst-table" command="--sort" aria-description="Ordenable">
+                Abierto <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" class="num" data-type="number">
+              <button type="button" commandfor="inst-table" command="--sort" aria-description="Ordenable">
+                Citaciones <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" class="num" data-type="number">
+              <button type="button" commandfor="inst-table" command="--sort" aria-description="Ordenable">
+                Índice <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
           </tr>
         </thead>
-        <tbody id="inst-tbody">
-          <tr><td colspan="8" class="empty-note">Cargando instituciones…</td></tr>
-        </tbody>
+        <tbody id="inst-tbody"></tbody>
       </table>
     </div>
   </section>
-</BaseLayout>
+
+  <dialog
+    slot="dialogs"
+    id="inst-profile-dialog"
+    class="inst-dialog inst-dialog-wide"
+    aria-labelledby="inst-dialog-title"
+    {...dialogAttrs}
+  >
+    <div class="inst-dialog-header">
+      <h2 id="inst-dialog-title" class="inst-dialog-title">Perfil</h2>
+      <button
+        type="button"
+        class="inst-dialog-close"
+        id="inst-dialog-close"
+        aria-label="Cerrar perfil institucional"
+        autofocus
+      >
+        Cerrar
+      </button>
+    </div>
+    <div id="inst-dialog-body" class="inst-dialog-body"></div>
+    <div id="inst-dialog-footer" class="inst-dialog-footer"></div>
+  </dialog>
+</EditorialLayout>
 
 <script>
-  import { appUrl, esc, fmtNum, fmtPct, loadSummaryData, safeHttpUrl, updateOjsCell } from '../lib/ojs';
+  import * as Plot from '@observablehq/plot';
+  import {
+    assetUrl,
+    attachDialogLightDismiss,
+    enhanceSortableTable,
+    escapeHtml,
+    loadSummary,
+    loadWorks,
+  } from '../lib/data';
+  import { renderBoliviaMap } from '../lib/boliviaMap';
+  import {
+    countryLabel,
+    disciplineLabel,
+    formatInt,
+    formatPct,
+    institutionTypeLabel,
+    oaStatusLabel,
+  } from '../lib/i18n';
 
-  let allInstitutions: Array<Record<string, any>> = [];
+  const CELL_SCALE = ['#F3F2EE', '#DCE8F0', '#9DC0D7', '#538BB0', '#1D4E6E'];
 
-  function renderTable() {
-    const q = (document.getElementById('inst-q') as HTMLInputElement | null)?.value.trim().toLowerCase() || '';
-    const dept = (document.getElementById('inst-dept') as HTMLSelectElement | null)?.value || '';
-    const sortBy = (document.getElementById('inst-sort') as HTMLSelectElement | null)?.value || 'works_count';
-
-    let rows = allInstitutions.slice();
-    if (dept) rows = rows.filter((r) => String(r.department || '') === dept);
-    if (q) {
-      rows = rows.filter((r) =>
-        String(r.name || '').toLowerCase().includes(q) ||
-        String(r.short_name || '').toLowerCase().includes(q) ||
-        String(r.department || '').toLowerCase().includes(q)
-      );
-    }
-    rows.sort((a, b) => Number(b[sortBy] || 0) - Number(a[sortBy] || 0));
-
-    const countEl = document.getElementById('inst-summary-count');
-    if (countEl) countEl.textContent = `${rows.length} instituciones`;
-
-    const tbody = document.getElementById('inst-tbody');
-    if (!tbody) return;
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="8" class="empty-note">Sin resultados.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = rows.map((r, i) => {
-      const rorUrl = safeHttpUrl(r.ror_id);
-      const rorCode = r.ror_id ? String(r.ror_id).replace(/^https?:\/\/ror\.org\//, '') : '—';
-      const label = r.short_name ? `${r.short_name} — ${r.name}` : r.name;
-      const profileHref = appUrl(`/buscador?institution=${encodeURIComponent(String(r.name || ''))}&q=${encodeURIComponent(String(r.name || ''))}&bo=1`);
-      return `
-        <tr>
-          <td class="mono-meta">${i + 1}</td>
-          <td><a href="${esc(profileHref)}" title="Ver perfil y publicaciones en el buscador">${esc(label)}</a></td>
-          <td class="mono-meta">${esc(r.department || 'Bolivia')}</td>
-          <td class="num mono-meta">${fmtNum(r.works_count)}</td>
-          <td class="num mono-meta">${fmtNum(r.cited_by_count)}</td>
-          <td class="num mono-meta">${Number(r.avg_citations || 0).toFixed(1)}</td>
-          <td class="num mono-meta">${fmtPct(r.oa_rate || 0)}</td>
-          <td class="mono-meta">${rorUrl ? `<a href="${esc(rorUrl)}" target="_blank" rel="noopener noreferrer">${esc(rorCode)}</a>` : '—'}</td>
-        </tr>
-      `;
-    }).join('');
+  function matrixCellColors(value: number, maxValue: number): { bg: string; fg: string } {
+    if (value <= 0 || maxValue <= 0) return { bg: CELL_SCALE[0], fg: '#5A626A' };
+    const ratio = Math.log1p(value) / Math.log1p(maxValue);
+    if (ratio < 0.25) return { bg: CELL_SCALE[1], fg: '#16181A' };
+    if (ratio < 0.55) return { bg: CELL_SCALE[2], fg: '#16181A' };
+    if (ratio < 0.80) return { bg: CELL_SCALE[3], fg: '#FFFFFF' };
+    return { bg: CELL_SCALE[4], fg: '#FFFFFF' };
   }
 
-  async function initInstitutions() {
-    const { mode, data } = await loadSummaryData();
-    allInstitutions = data.institutions || [];
-    if (mode === 'api') {
-      try {
-        const res = await fetch('/api/institutions?limit=100');
-        if (res.ok) {
-          const payload = await res.json();
-          if (Array.isArray(payload.institutions) && payload.institutions.length) {
-            allInstitutions = payload.institutions;
-          }
+  const init = async () => {
+    const [summary, worksPayload] = await Promise.all([loadSummary(), loadWorks()]);
+    const allInst = summary.institutions || [];
+    const departments = summary.departments || [];
+    const deptDiscs = summary.dept_disciplines || [];
+    const instDiscs = summary.inst_disciplines || [];
+    const instCollabs = summary.inst_collaborations || [];
+    const allWorks = worksPayload.works || [];
+
+    const deptSelect = document.getElementById('inst-dept-filter') as HTMLSelectElement | null;
+    const searchInput = document.getElementById('inst-search') as HTMLInputElement | null;
+    const chartEl = document.getElementById('chart-institutions');
+    const mapEl = document.getElementById('bolivia-map-inst');
+    const specContainer = document.getElementById('dept-spec-container');
+    const specCaptionEl = document.getElementById('spec-caption');
+    const specExploreLink = document.getElementById('spec-explore-link') as HTMLAnchorElement | null;
+    const tbody = document.getElementById('inst-tbody');
+    const captionEl = document.getElementById('inst-count-caption');
+    const tableEl = document.getElementById('inst-table') as HTMLTableElement | null;
+    const statusEl = document.getElementById('inst-sort-status');
+    const dialog = document.getElementById('inst-profile-dialog') as HTMLDialogElement | null;
+    const dialogBody = document.getElementById('inst-dialog-body');
+    const dialogFooter = document.getElementById('inst-dialog-footer');
+    const dialogCloseBtn = document.getElementById('inst-dialog-close');
+
+    if (dialog) {
+      attachDialogLightDismiss(dialog);
+      dialogCloseBtn?.addEventListener('click', () => {
+        if (dialog.open) dialog.close();
+      });
+      dialog.addEventListener('close', () => {
+        dialog.returnValue = '';
+        const nextParams = new URLSearchParams(window.location.search);
+        if (nextParams.has('inst')) {
+          nextParams.delete('inst');
+          const qs = nextParams.toString();
+          window.history.replaceState({}, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
         }
-      } catch {
-        // Usar snapshot
+      });
+    }
+
+    if (deptSelect) {
+      for (const dep of departments) {
+        const opt = document.createElement('option');
+        opt.value = dep.department;
+        opt.textContent = `${dep.department} (${formatInt(dep.institutions_count)})`;
+        deptSelect.appendChild(opt);
       }
     }
 
-    const deptSel = document.getElementById('inst-dept') as HTMLSelectElement | null;
-    if (deptSel) {
-      const depts = Array.from(new Set(allInstitutions.map((r) => r.department).filter(Boolean))).sort();
-      deptSel.innerHTML = '<option value="">Todos</option>' + depts.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
-    }
+    const params = new URLSearchParams(window.location.search);
+    let selectedDept = params.get('dept') || '';
+    if (deptSelect && selectedDept) deptSelect.value = selectedDept;
+    if (searchInput && params.get('q')) searchInput.value = params.get('q') || '';
 
-    const sync = () => {
-      const q = (document.getElementById('inst-q') as HTMLInputElement | null)?.value || '';
-      const department = (document.getElementById('inst-dept') as HTMLSelectElement | null)?.value || '';
-      const sortBy = (document.getElementById('inst-sort') as HTMLSelectElement | null)?.value || 'works_count';
-      updateOjsCell('institutions', { q, department, sortBy });
-      renderTable();
+    const syncUrl = (instId?: string) => {
+      const next = new URLSearchParams();
+      if (selectedDept) next.set('dept', selectedDept);
+      const qVal = (searchInput?.value || '').trim();
+      if (qVal) next.set('q', qVal);
+      if (instId) next.set('inst', instId);
+      const qs = next.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
     };
 
-    document.getElementById('inst-q')?.addEventListener('input', sync);
-    document.getElementById('inst-dept')?.addEventListener('change', sync);
-    document.getElementById('inst-sort')?.addEventListener('change', sync);
-    renderTable();
-  }
+    const openInstitutionDialog = (institutionId: string) => {
+      if (!dialog || !dialogBody || !dialogFooter) return;
+      const inst = allInst.find((r) => String(r.institution_id || '') === institutionId);
+      if (!inst) return;
 
-  document.addEventListener('DOMContentLoaded', initInstitutions);
+      const discRows = instDiscs
+        .filter((d) => d.institution_id === institutionId)
+        .sort((a, b) => Number(b.works_count || 0) - Number(a.works_count || 0))
+        .slice(0, 6);
+      const maxDisc = Math.max(1, ...discRows.map((d) => Number(d.works_count || 0)));
+
+      const collabRows = instCollabs
+        .filter((c) => c.institution_id === institutionId)
+        .sort((a, b) => Number(b.shared_works_count || 0) - Number(a.shared_works_count || 0))
+        .slice(0, 6);
+      const maxCollab = Math.max(1, ...collabRows.map((c) => Number(c.shared_works_count || 0)));
+
+      const instWorks = allWorks
+        .filter((w) => w.primary_institution_id === institutionId)
+        .sort((a, b) => Number(b.cited_by_count || 0) - Number(a.cited_by_count || 0))
+        .slice(0, 5);
+
+      const typeEs = institutionTypeLabel(String(inst.institution_type || 'other'));
+      const researchersCount = Number(inst.orcid_researchers_count || 0);
+      const scieloCount = Number(inst.scielo_works_count || 0);
+      const extraMeta = [
+        inst.short_name,
+        `${inst.city || ''}${inst.department ? `, ${inst.department}` : ''}`,
+        typeEs,
+        researchersCount > 0 ? `${formatInt(researchersCount)} perfiles de autoría` : '',
+        scieloCount > 0 ? `${formatInt(scieloCount)} en SciELO Bolivia` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+
+      const discHtml =
+        discRows.length > 0
+          ? `<ul class="inst-mini-list">${discRows
+              .map((d) => {
+                const pct = Math.max(6, Math.round((Number(d.works_count || 0) / maxDisc) * 100));
+                const href = `${assetUrl('buscador/')}?inst=${encodeURIComponent(institutionId)}&field=${encodeURIComponent(d.field_name)}`;
+                return `
+                  <li class="inst-mini-row">
+                    <div class="inst-mini-head">
+                      <a href="${href}">${escapeHtml(disciplineLabel(d.field_name))}</a>
+                      <span>${formatInt(d.works_count)}</span>
+                    </div>
+                    <div class="inst-mini-track"><div class="inst-mini-fill" style="width:${pct}%"></div></div>
+                  </li>`;
+              })
+              .join('')}</ul>`
+          : '<p class="obs-inline-status">Sin desglose disciplinar registrado.</p>';
+
+      const collabHtml =
+        collabRows.length > 0
+          ? `<ul class="inst-mini-list">${collabRows
+              .map((c) => {
+                const pct = Math.max(6, Math.round((Number(c.shared_works_count || 0) / maxCollab) * 100));
+                const href = `${assetUrl('colaboracion/')}?country=${encodeURIComponent(c.country_code)}`;
+                return `
+                  <li class="inst-mini-row">
+                    <div class="inst-mini-head">
+                      <a href="${href}">${escapeHtml(countryLabel(c.country_name || c.country_code))}</a>
+                      <span>${formatInt(c.shared_works_count)}</span>
+                    </div>
+                    <div class="inst-mini-track"><div class="inst-mini-fill" style="width:${pct}%;background:var(--accent-warm)"></div></div>
+                  </li>`;
+              })
+              .join('')}</ul>`
+          : '<p class="obs-inline-status">Sin coautorías internacionales registradas en el corpus.</p>';
+
+      const worksHtml =
+        instWorks.length > 0
+          ? `<ul class="work-list">${instWorks
+              .map((w) => {
+                const href = String(w.oa_url || w.url || '');
+                const safeTitle = escapeHtml(w.title || 'Sin título');
+                const titleLink = href
+                  ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`
+                  : safeTitle;
+                return `
+                  <li class="work-row" style="padding:9px 0;">
+                    <p class="work-title" style="font-size:0.94rem;">${titleLink}</p>
+                    <div class="work-meta">
+                      <span>${escapeHtml(w.year || '')}</span>
+                      <span>${escapeHtml(disciplineLabel(w.field_name || w.primary_topic || ''))}</span>
+                      <span>Acceso: ${escapeHtml(oaStatusLabel(w.oa_status || 'closed'))}</span>
+                      <span>${formatInt(w.cited_by_count)} citas</span>
+                    </div>
+                  </li>`;
+              })
+              .join('')}</ul>`
+          : '<p class="obs-inline-status">Sin registros detallados en el corpus local para esta institución.</p>';
+
+      dialogBody.innerHTML = `
+        <div>
+          <p class="inst-dialog-name">${escapeHtml(inst.name)}</p>
+          <p class="inst-dialog-sub">${escapeHtml(extraMeta)}</p>
+        </div>
+        <div class="inst-dialog-kpis">
+          <div class="inst-dialog-kpi">
+            <div class="inst-dialog-kpi-label">Publicaciones</div>
+            <div class="inst-dialog-kpi-value">${formatInt(inst.works_count)}</div>
+          </div>
+          <div class="inst-dialog-kpi">
+            <div class="inst-dialog-kpi-label">Abierto</div>
+            <div class="inst-dialog-kpi-value">${formatPct(inst.oa_rate)}</div>
+          </div>
+          <div class="inst-dialog-kpi">
+            <div class="inst-dialog-kpi-label">Citaciones</div>
+            <div class="inst-dialog-kpi-value">${formatInt(inst.cited_by_count)}</div>
+          </div>
+          <div class="inst-dialog-kpi">
+            <div class="inst-dialog-kpi-label">Índice</div>
+            <div class="inst-dialog-kpi-value">${formatInt(inst.h_index_est)}</div>
+          </div>
+        </div>
+        <div class="inst-dialog-grid">
+          <div>
+            <p class="inst-dialog-heading">Disciplinas principales</p>
+            ${discHtml}
+          </div>
+          <div>
+            <p class="inst-dialog-heading">Países socios</p>
+            ${collabHtml}
+          </div>
+        </div>
+        <div>
+          <p class="inst-dialog-heading">Publicaciones destacadas en el corpus</p>
+          ${worksHtml}
+        </div>`;
+
+      dialogFooter.innerHTML = `
+        <span class="obs-inline-status">Departamento: ${escapeHtml(inst.department || '')}</span>
+        <div class="obs-controls">
+          <a class="obs-btn obs-btn-primary" href="${assetUrl('buscador/')}?inst=${encodeURIComponent(institutionId)}">
+            Explorar publicaciones
+          </a>
+        </div>`;
+
+      syncUrl(institutionId);
+      if (!dialog.open) dialog.showModal();
+    };
+
+    const getFiltered = () => {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      return allInst.filter((row) => {
+        if (selectedDept && String(row.department || '') !== selectedDept) return false;
+        if (!q) return true;
+        const hay = `${row.name || ''} ${row.short_name || ''} ${row.city || ''} ${row.department || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+    };
+
+    const renderChart = (rows: Array<Record<string, any>>) => {
+      if (!chartEl) return;
+      const width = Math.max(280, Math.floor(chartEl.clientWidth || 560));
+      const marginLeft = Math.min(180, Math.floor(width * 0.42));
+      const top = rows.slice(0, 12);
+
+      if (top.length === 0) {
+        chartEl.innerHTML =
+          '<p class="obs-inline-status" style="padding:20px 0;">Sin instituciones registradas en el filtro seleccionado.</p>';
+        return;
+      }
+
+      const plot = Plot.plot({
+        width,
+        height: Math.max(220, top.length * 28 + 44),
+        marginLeft,
+        marginRight: 28,
+        marginBottom: 28,
+        style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
+        x: { label: null, grid: true },
+        y: { label: null },
+        marks: [
+          Plot.barX(top, {
+            x: 'works_count',
+            y: 'short_name',
+            sort: { y: '-x' },
+            fill: '#1D4E6E',
+            rx: 2,
+            tip: true,
+          }),
+        ],
+      });
+
+      plot.querySelectorAll<SVGRectElement>('g[aria-label="bar"] rect').forEach((rect, idx) => {
+        const inst = top[idx];
+        if (!inst?.institution_id) return;
+        rect.style.cursor = 'pointer';
+        rect.addEventListener('click', () => openInstitutionDialog(String(inst.institution_id)));
+      });
+
+      chartEl.replaceChildren(plot);
+    };
+
+    const renderSpecialization = () => {
+      if (!specContainer) return;
+      if (specExploreLink) {
+        specExploreLink.href = selectedDept
+          ? `${assetUrl('buscador/')}?dept=${encodeURIComponent(selectedDept)}`
+          : assetUrl('buscador/');
+      }
+
+      if (selectedDept) {
+        const rows = deptDiscs
+          .filter((d) => d.department === selectedDept)
+          .sort((a, b) => Number(b.works_count || 0) - Number(a.works_count || 0))
+          .slice(0, 10)
+          .map((d) => ({
+            ...d,
+            label: disciplineLabel(d.field_name),
+          }));
+
+        if (specCaptionEl) {
+          specCaptionEl.textContent = `Disciplinas destacadas en ${selectedDept} (pulse una barra para ver publicaciones)`;
+        }
+
+        if (rows.length === 0) {
+          specContainer.innerHTML =
+            '<p class="obs-inline-status">Sin registros disciplinares para el departamento seleccionado.</p>';
+          return;
+        }
+
+        const width = Math.max(280, Math.floor(specContainer.clientWidth || 720));
+        const marginLeft = Math.min(200, Math.floor(width * 0.42));
+        const plot = Plot.plot({
+          width,
+          height: Math.max(210, rows.length * 28 + 40),
+          marginLeft,
+          marginRight: 28,
+          marginBottom: 28,
+          style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
+          x: { label: null, grid: true },
+          y: { label: null },
+          marks: [
+            Plot.barX(rows, {
+              x: 'works_count',
+              y: 'label',
+              sort: { y: '-x' },
+              fill: '#1D4E6E',
+              rx: 2,
+              tip: true,
+            }),
+          ],
+        });
+
+        plot.querySelectorAll<SVGRectElement>('g[aria-label="bar"] rect').forEach((rect, idx) => {
+          const item = rows[idx];
+          if (!item) return;
+          rect.style.cursor = 'pointer';
+          rect.addEventListener('click', () => {
+            window.location.href = `${assetUrl('buscador/')}?dept=${encodeURIComponent(selectedDept)}&field=${encodeURIComponent(item.field_name)}`;
+          });
+        });
+
+        specContainer.replaceChildren(plot);
+        return;
+      }
+
+      if (specCaptionEl) {
+        specCaptionEl.textContent =
+          'Matriz departamental por disciplina (los 9 departamentos; pulse una celda para explorar publicaciones)';
+      }
+
+      // Compute top 7 disciplines across all departments
+      const fieldTotals = new Map<string, number>();
+      for (const row of deptDiscs) {
+        fieldTotals.set(row.field_name, (fieldTotals.get(row.field_name) || 0) + Number(row.works_count || 0));
+      }
+      const topFields = Array.from(fieldTotals.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 7)
+        .map(([field]) => field);
+
+      const lookup = new Map<string, number>();
+      let maxVal = 1;
+      for (const row of deptDiscs) {
+        const key = `${row.department}::${row.field_name}`;
+        const val = Number(row.works_count || 0);
+        lookup.set(key, val);
+        if (topFields.includes(row.field_name) && val > maxVal) maxVal = val;
+      }
+
+      const orderedDepts = [...departments].sort(
+        (a, b) => Number(b.works_count || 0) - Number(a.works_count || 0)
+      );
+
+      const theadHtml = `<tr><th scope="col">Departamento</th>${topFields
+        .map((f) => `<th scope="col">${escapeHtml(disciplineLabel(f))}</th>`)
+        .join('')}</tr>`;
+
+      const tbodyHtml = orderedDepts
+        .map((dep) => {
+          const cells = topFields
+            .map((field) => {
+              const val = lookup.get(`${dep.department}::${field}`) || 0;
+              const { bg, fg } = matrixCellColors(val, maxVal);
+              if (val <= 0) {
+                return `<td><span style="color:var(--ink-subtle)">—</span></td>`;
+              }
+              return `<td><button type="button" class="matrix-cell-btn" data-mdept="${escapeHtml(dep.department)}" data-mfield="${escapeHtml(field)}" style="background:${bg};color:${fg}" title="${escapeHtml(dep.department)} · ${escapeHtml(disciplineLabel(field))}: ${formatInt(val)} publicaciones">${formatInt(val)}</button></td>`;
+            })
+            .join('');
+          return `<tr><td><button type="button" class="obs-link-btn" data-select-dept="${escapeHtml(dep.department)}">${escapeHtml(dep.department)}</button></td>${cells}</tr>`;
+        })
+        .join('');
+
+      specContainer.innerHTML = `
+        <div class="table-region" tabindex="0" role="region" aria-labelledby="spec-matrix-caption">
+          <table class="matrix-table">
+            <caption id="spec-matrix-caption" class="sr-only">Matriz departamental de publicaciones por disciplina</caption>
+            <thead>${theadHtml}</thead>
+            <tbody>${tbodyHtml}</tbody>
+          </table>
+        </div>`;
+
+      specContainer.querySelectorAll<HTMLButtonElement>('button[data-mdept]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const d = btn.dataset.mdept || '';
+          const f = btn.dataset.mfield || '';
+          window.location.href = `${assetUrl('buscador/')}?dept=${encodeURIComponent(d)}&field=${encodeURIComponent(f)}`;
+        });
+      });
+
+      specContainer.querySelectorAll<HTMLButtonElement>('button[data-select-dept]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedDept = btn.dataset.selectDept || '';
+          if (deptSelect) deptSelect.value = selectedDept;
+          syncUrl();
+          renderAll();
+        });
+      });
+    };
+
+    const renderTable = (rows: Array<Record<string, any>>) => {
+      if (!tbody) return;
+      if (captionEl) {
+        const suffix = selectedDept ? ` en ${selectedDept}` : '';
+        captionEl.textContent = `${formatInt(rows.length)} instituciones verificadas${suffix}`;
+      }
+      if (rows.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="8" style="color:var(--ink-muted);padding:16px 10px;">Sin instituciones registradas para el criterio actual.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows
+        .map((r) => {
+          const typeEs = institutionTypeLabel(String(r.institution_type || 'other'));
+          const instId = String(r.institution_id || '');
+          return `
+            <tr>
+              <td class="num" data-value="${Number(r.rank || 0)}">${formatInt(r.rank)}</td>
+              <td data-value="${escapeHtml(r.name)}">
+                <button type="button" class="obs-link-btn" data-open-inst="${escapeHtml(instId)}">${escapeHtml(r.name)}</button>
+                <div style="font-size:0.78rem;color:var(--ink-muted)">${escapeHtml(r.short_name)} · ${escapeHtml(r.city)}</div>
+              </td>
+              <td data-value="${escapeHtml(r.department)}">${escapeHtml(r.department)}</td>
+              <td data-value="${escapeHtml(typeEs)}">${escapeHtml(typeEs)}</td>
+              <td class="num" data-value="${Number(r.works_count || 0)}">${formatInt(r.works_count)}</td>
+              <td class="num" data-value="${Number(r.oa_rate || 0)}">${formatPct(r.oa_rate)}</td>
+              <td class="num" data-value="${Number(r.cited_by_count || 0)}">${formatInt(r.cited_by_count)}</td>
+              <td class="num" data-value="${Number(r.h_index_est || 0)}">${formatInt(r.h_index_est)}</td>
+            </tr>`;
+        })
+        .join('');
+
+      tbody.querySelectorAll<HTMLButtonElement>('button[data-open-inst]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.openInst || '';
+          if (id) openInstitutionDialog(id);
+        });
+      });
+    };
+
+    const renderAll = () => {
+      const filtered = getFiltered();
+      renderChart(filtered);
+      renderSpecialization();
+      renderTable(filtered);
+      if (mapEl) {
+        renderBoliviaMap({
+          container: mapEl,
+          departments,
+          selectedDepartment: selectedDept,
+          onSelect: (dept) => {
+            selectedDept = dept;
+            if (deptSelect) deptSelect.value = dept;
+            syncUrl();
+            renderAll();
+          },
+        });
+      }
+    };
+
+    if (tableEl) enhanceSortableTable(tableEl, statusEl);
+    renderAll();
+
+    const initialInst = params.get('inst');
+    if (initialInst) {
+      openInstitutionDialog(initialInst);
+    }
+
+    deptSelect?.addEventListener('change', () => {
+      selectedDept = deptSelect.value;
+      syncUrl();
+      renderAll();
+    });
+    searchInput?.addEventListener('input', () => {
+      syncUrl();
+      renderAll();
+    });
+
+    let timer: number | undefined;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        renderChart(getFiltered());
+        if (selectedDept) renderSpecialization();
+      }, 160);
+    });
+  };
+
+  void init();
 </script>

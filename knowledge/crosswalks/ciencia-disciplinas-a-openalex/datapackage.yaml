@@ -1,0 +1,59 @@
+name: ciencia-disciplinas-a-openalex
+title: 'Crosswalk: Disciplinas Ciencia Bolivia -> OpenAlex Fields'
+description: Correspondencia XKOS determinista de 27 entradas (26 campos científicos 1:1 y 1 entrada 1:0
+  para obras sin clasificación disciplinar) hacia identificadores de campo de OpenAlex.
+version: 2.0.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: ciencia_disciplinas_a_openalex_csv
+  path: ciencia_disciplinas_a_openalex.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: source_code
+      type: string
+      title: Código o etiqueta fuente
+    - name: target_code
+      type: string
+      title: Código o URI destino
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia (vacío si vigente)
+    - name: cardinality
+      type: string
+      title: Cardinalidad XKOS
+    - name: rule_ref
+      type: string
+      title: Regla normativa de respaldo
+- name: ciencia_disciplinas_a_openalex_parquet
+  path: ciencia_disciplinas_a_openalex.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: source_code
+      type: string
+      title: Código o etiqueta fuente
+    - name: target_code
+      type: string
+      title: Código o URI destino
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia (vacío si vigente)
+    - name: cardinality
+      type: string
+      title: Cardinalidad XKOS
+    - name: rule_ref
+      type: string
+      title: Regla normativa de respaldo

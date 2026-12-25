@@ -1,0 +1,119 @@
+codigo_ine_dep,department,sigla,field_id,field_name,works_count,oa_works_count,oa_rate,cited_by_count,institutions_count,dept_share_pct,rca_index
+01,Chuquisaca,CHQ,33,Social Sciences,274,248,90.51,1720,1,29.53,1.742
+01,Chuquisaca,CHQ,11,Agricultural and Biological Sciences,211,191,90.52,1326,1,22.74,0.641
+01,Chuquisaca,CHQ,23,Environmental Science,160,145,90.62,1006,1,17.24,1.36
+01,Chuquisaca,CHQ,27,Medicine,137,124,90.51,860,1,14.76,1.149
+01,Chuquisaca,CHQ,14,"Business, Management and Accounting",90,81,90.0,568,1,9.7,3.69
+01,Chuquisaca,CHQ,12,Arts and Humanities,30,27,90.0,189,1,3.23,0.512
+01,Chuquisaca,CHQ,24,Immunology and Microbiology,26,24,92.31,160,1,2.8,3.451
+02,La Paz,LPZ,11,Agricultural and Biological Sciences,6039,3797,62.87,85085,12,48.78,1.375
+02,La Paz,LPZ,33,Social Sciences,2074,1692,81.58,22211,14,16.75,0.988
+02,La Paz,LPZ,12,Arts and Humanities,1341,1024,76.36,16053,7,10.83,1.717
+02,La Paz,LPZ,27,Medicine,948,709,74.79,23384,12,7.66,0.596
+02,La Paz,LPZ,23,Environmental Science,676,415,61.39,12650,9,5.46,0.431
+02,La Paz,LPZ,19,Earth and Planetary Sciences,299,179,59.87,6630,7,2.42,1.017
+02,La Paz,LPZ,20,"Economics, Econometrics and Finance",214,185,86.45,2290,5,1.73,0.994
+02,La Paz,LPZ,14,"Business, Management and Accounting",157,137,87.26,1382,4,1.27,0.483
+02,La Paz,LPZ,31,Physics and Astronomy,149,92,61.74,2152,3,1.2,1.957
+02,La Paz,LPZ,13,"Biochemistry, Genetics and Molecular Biology",134,82,61.19,2464,4,1.08,0.805
+02,La Paz,LPZ,24,Immunology and Microbiology,103,76,73.79,3132,3,0.83,1.025
+02,La Paz,LPZ,32,Psychology,84,74,88.1,950,4,0.68,0.571
+02,La Paz,LPZ,26,Mathematics,40,33,82.5,970,2,0.32,1.876
+02,La Paz,LPZ,35,Dentistry,35,31,88.57,747,1,0.28,0.234
+02,La Paz,LPZ,30,"Pharmacology, Toxicology and Pharmaceutics",17,8,47.06,726,1,0.14,0.881
+02,La Paz,LPZ,29,Nursing,16,13,81.25,417,2,0.13,1.017
+02,La Paz,LPZ,28,Neuroscience,14,13,92.86,36,2,0.11,0.788
+02,La Paz,LPZ,36,Health Professions,14,12,85.71,303,1,0.11,0.23
+02,La Paz,LPZ,17,Computer Science,13,12,92.31,146,2,0.11,0.377
+02,La Paz,LPZ,22,Engineering,8,6,75.0,229,3,0.06,0.033
+02,La Paz,LPZ,21,Energy,3,2,66.67,38,1,0.02,0.185
+02,La Paz,LPZ,18,Decision Sciences,1,1,100.0,6,1,0.01,0.058
+03,Cochabamba,CBB,27,Medicine,1325,1140,86.04,15136,6,21.42,1.667
+03,Cochabamba,CBB,11,Agricultural and Biological Sciences,1180,953,80.76,21291,6,19.08,0.538
+03,Cochabamba,CBB,23,Environmental Science,1164,936,80.41,18933,4,18.82,1.485
+03,Cochabamba,CBB,33,Social Sciences,992,833,83.97,9471,7,16.04,0.946
+03,Cochabamba,CBB,22,Engineering,394,329,83.5,2844,3,6.37,3.298
+03,Cochabamba,CBB,35,Dentistry,226,214,94.69,461,3,3.65,3.021
+03,Cochabamba,CBB,14,"Business, Management and Accounting",198,178,89.9,627,4,3.2,1.218
+03,Cochabamba,CBB,20,"Economics, Econometrics and Finance",161,118,73.29,1479,1,2.6,1.497
+03,Cochabamba,CBB,19,Earth and Planetary Sciences,161,120,74.53,1810,2,2.6,1.096
+03,Cochabamba,CBB,13,"Biochemistry, Genetics and Molecular Biology",106,85,80.19,1973,3,1.71,1.274
+03,Cochabamba,CBB,32,Psychology,64,53,82.81,134,2,1.03,0.87
+03,Cochabamba,CBB,36,Health Professions,42,41,97.62,66,3,0.68,1.38
+03,Cochabamba,CBB,24,Immunology and Microbiology,41,38,92.68,66,2,0.66,0.816
+03,Cochabamba,CBB,17,Computer Science,33,24,72.73,303,1,0.53,1.914
+03,Cochabamba,CBB,12,Arts and Humanities,31,25,80.65,66,1,0.5,0.079
+03,Cochabamba,CBB,21,Energy,29,21,72.41,267,1,0.47,3.573
+03,Cochabamba,CBB,16,Chemistry,25,23,92.0,62,1,0.4,3.943
+03,Cochabamba,CBB,29,Nursing,7,6,85.71,16,1,0.11,0.89
+03,Cochabamba,CBB,30,"Pharmacology, Toxicology and Pharmaceutics",6,5,83.33,130,1,0.1,0.623
+04,Oruro,ORU,33,Social Sciences,169,154,91.12,915,1,32.94,1.943
+04,Oruro,ORU,11,Agricultural and Biological Sciences,102,93,91.18,553,1,19.88,0.561
+04,Oruro,ORU,23,Environmental Science,78,71,91.03,422,1,15.2,1.2
+04,Oruro,ORU,14,"Business, Management and Accounting",45,41,91.11,241,1,8.77,3.337
+04,Oruro,ORU,22,Engineering,33,30,90.91,181,1,6.43,3.331
+04,Oruro,ORU,25,Materials Science,32,29,90.62,171,1,6.24,41.116
+04,Oruro,ORU,27,Medicine,24,22,91.67,131,1,4.68,0.364
+04,Oruro,ORU,13,"Biochemistry, Genetics and Molecular Biology",17,15,88.24,90,1,3.31,2.464
+04,Oruro,ORU,20,"Economics, Econometrics and Finance",13,12,92.31,70,1,2.53,1.458
+05,Potosí,PTS,33,Social Sciences,108,92,85.19,1564,2,32.05,1.891
+05,Potosí,PTS,19,Earth and Planetary Sciences,80,66,82.5,1528,1,23.74,9.999
+05,Potosí,PTS,23,Environmental Science,47,41,87.23,648,2,13.95,1.1
+05,Potosí,PTS,14,"Business, Management and Accounting",19,16,84.21,364,1,5.64,2.145
+05,Potosí,PTS,12,Arts and Humanities,19,16,84.21,364,1,5.64,0.893
+05,Potosí,PTS,11,Agricultural and Biological Sciences,12,11,91.67,58,1,3.56,0.1
+05,Potosí,PTS,32,Psychology,11,10,90.91,129,2,3.26,2.745
+05,Potosí,PTS,35,Dentistry,11,10,90.91,53,1,3.26,2.698
+05,Potosí,PTS,22,Engineering,10,9,90.0,142,2,2.97,1.536
+05,Potosí,PTS,28,Neuroscience,8,7,87.5,146,1,2.37,16.541
+05,Potosí,PTS,13,"Biochemistry, Genetics and Molecular Biology",5,4,80.0,97,1,1.48,1.103
+05,Potosí,PTS,25,Materials Science,5,5,100.0,27,1,1.48,9.779
+05,Potosí,PTS,17,Computer Science,2,2,100.0,11,1,0.59,2.128
+06,Tarija,TJA,27,Medicine,77,71,92.21,626,2,39.09,3.042
+06,Tarija,TJA,33,Social Sciences,33,29,87.88,399,2,16.75,0.988
+06,Tarija,TJA,22,Engineering,21,18,85.71,274,1,10.66,5.52
+06,Tarija,TJA,23,Environmental Science,15,13,86.67,202,1,7.61,0.601
+06,Tarija,TJA,14,"Business, Management and Accounting",12,11,91.67,125,2,6.09,2.318
+06,Tarija,TJA,24,Immunology and Microbiology,11,10,90.91,122,2,5.58,6.878
+06,Tarija,TJA,11,Agricultural and Biological Sciences,7,5,71.43,82,2,3.55,0.1
+06,Tarija,TJA,17,Computer Science,4,3,75.0,58,1,2.03,7.282
+06,Tarija,TJA,32,Psychology,3,3,100.0,43,1,1.52,1.281
+06,Tarija,TJA,19,Earth and Planetary Sciences,3,3,100.0,43,1,1.52,0.641
+06,Tarija,TJA,18,Decision Sciences,3,3,100.0,11,1,1.52,10.923
+06,Tarija,TJA,30,"Pharmacology, Toxicology and Pharmaceutics",3,3,100.0,11,1,1.52,9.773
+06,Tarija,TJA,36,Health Professions,3,3,100.0,11,1,1.52,3.095
+06,Tarija,TJA,26,Mathematics,2,2,100.0,6,1,1.02,5.895
+07,Santa Cruz,SCZ,11,Agricultural and Biological Sciences,935,755,80.75,47566,8,27.55,0.777
+07,Santa Cruz,SCZ,23,Environmental Science,757,613,80.98,38450,7,22.3,1.76
+07,Santa Cruz,SCZ,27,Medicine,611,549,89.85,6148,8,18.0,1.401
+07,Santa Cruz,SCZ,33,Social Sciences,428,405,94.63,2975,10,12.61,0.744
+07,Santa Cruz,SCZ,32,Psychology,128,119,92.97,1027,5,3.77,3.172
+07,Santa Cruz,SCZ,14,"Business, Management and Accounting",120,118,98.33,200,4,3.54,1.345
+07,Santa Cruz,SCZ,12,Arts and Humanities,115,101,87.83,2721,7,3.39,0.537
+07,Santa Cruz,SCZ,13,"Biochemistry, Genetics and Molecular Biology",66,58,87.88,1542,5,1.94,1.446
+07,Santa Cruz,SCZ,36,Health Professions,61,59,96.72,130,4,1.8,3.653
+07,Santa Cruz,SCZ,20,"Economics, Econometrics and Finance",36,33,91.67,505,4,1.06,0.61
+07,Santa Cruz,SCZ,18,Decision Sciences,30,27,90.0,345,2,0.88,6.34
+07,Santa Cruz,SCZ,19,Earth and Planetary Sciences,26,21,80.77,1843,3,0.77,0.323
+07,Santa Cruz,SCZ,35,Dentistry,20,19,95.0,40,2,0.59,0.487
+07,Santa Cruz,SCZ,24,Immunology and Microbiology,17,14,82.35,324,2,0.5,0.617
+07,Santa Cruz,SCZ,17,Computer Science,16,16,100.0,26,2,0.47,1.691
+07,Santa Cruz,SCZ,28,Neuroscience,13,13,100.0,33,2,0.38,2.669
+07,Santa Cruz,SCZ,29,Nursing,8,8,100.0,10,2,0.24,1.854
+07,Santa Cruz,SCZ,22,Engineering,5,5,100.0,4,1,0.15,0.076
+07,Santa Cruz,SCZ,15,Chemical Engineering,1,1,100.0,1,1,0.03,7.186
+07,Santa Cruz,SCZ,31,Physics and Astronomy,1,1,100.0,10,1,0.03,0.048
+08,Beni,BEN,23,Environmental Science,154,144,93.51,6703,1,50.99,4.023
+08,Beni,BEN,11,Agricultural and Biological Sciences,123,115,93.5,5358,1,40.73,1.148
+08,Beni,BEN,30,"Pharmacology, Toxicology and Pharmaceutics",9,8,88.89,397,1,2.98,19.126
+08,Beni,BEN,19,Earth and Planetary Sciences,7,7,100.0,309,1,2.32,0.976
+08,Beni,BEN,12,Arts and Humanities,3,3,100.0,132,1,0.99,0.157
+08,Beni,BEN,33,Social Sciences,3,3,100.0,110,1,0.99,0.059
+08,Beni,BEN,27,Medicine,3,3,100.0,110,1,0.99,0.077
+09,Pando,PND,33,Social Sciences,53,47,88.68,417,1,34.64,2.044
+09,Pando,PND,11,Agricultural and Biological Sciences,42,37,88.1,327,1,27.45,0.774
+09,Pando,PND,23,Environmental Science,40,36,90.0,318,1,26.14,2.063
+09,Pando,PND,27,Medicine,9,8,88.89,73,1,5.88,0.458
+09,Pando,PND,35,Dentistry,3,3,100.0,27,1,1.96,1.621
+09,Pando,PND,30,"Pharmacology, Toxicology and Pharmaceutics",3,3,100.0,27,1,1.96,12.584
+09,Pando,PND,19,Earth and Planetary Sciences,3,3,100.0,27,1,1.96,0.826

@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-25T01:48:18Z",
+  "concept_id": "classifications/institution-type",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 510,
+        "observed_temporal": {
+          "end": "2010-01-01",
+          "start": "2010-01-01"
+        },
+        "profiled_at": "2026-12-25T01:48:18Z",
+        "row_count": 4
+      },
+      "target_ref": "classifications/institution-type/institution_type.csv",
+      "target_sha256": "17e7c0e34a813b8a861d5d080a45ff1e46a95b71e5b49c7e191386678ff4443f"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}

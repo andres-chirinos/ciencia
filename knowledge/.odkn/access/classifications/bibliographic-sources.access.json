@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.4",
+  "concept_id": "classifications/bibliographic-sources",
+  "resources": [
+    {
+      "id": "bibliographic-sources-csv",
+      "access_kind": "tabular-descriptor",
+      "distribution_ref": "classifications/bibliographic-sources/bibliographic_sources.csv",
+      "contract_ref": "classifications/bibliographic-sources/datapackage.yaml",
+      "connector_id": "duckdb-tabular",
+      "max_bytes_hint": 1048576
+    }
+  ]
+}

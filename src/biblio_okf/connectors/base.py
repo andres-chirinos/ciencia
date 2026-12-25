@@ -99,6 +99,47 @@ def strip_html_tags(text: str | None) -> str | None:
     return cleaned or None
 
 
+def normalize_license(raw_license: str | None) -> str:
+    """Normalize a Creative Commons / SPDX license URL or code into a concise SPDX-like slug."""
+    if not raw_license:
+        return ""
+    cleaned = raw_license.strip().lower()
+    if not cleaned:
+        return ""
+    if "creativecommons.org/publicdomain/zero" in cleaned or cleaned in {"cc0", "cc0-1.0"}:
+        return "cc0-1.0"
+    cc_match = re.search(
+        r"creativecommons\.org/licenses/([a-z-]+)(?:/(\d+\.\d+))?",
+        cleaned,
+    )
+    if cc_match:
+        variant = cc_match.group(1).strip("-")
+        version = cc_match.group(2)
+        return f"cc-{variant}-{version}" if version else f"cc-{variant}"
+    if cleaned.startswith("cc-"):
+        return cleaned
+    if cleaned.startswith(("http://", "https://")):
+        return ""
+    return cleaned
+
+
+def _is_daily_quota_429(response: httpx.Response) -> bool:
+    """Detect long-window daily-budget HTTP 429 responses that should not be retried immediately."""
+    if response.status_code != 429:
+        return False
+    retry_after = (response.headers.get("Retry-After") or "").strip()
+    if retry_after.isdigit() and int(retry_after) > 60:
+        return True
+    rem_usd = (response.headers.get("X-RateLimit-Remaining-USD") or "").strip()
+    if rem_usd in {"0", "0.0", "0.00"}:
+        return True
+    try:
+        body_lower = response.text.lower()
+    except (UnicodeDecodeError, RuntimeError):
+        return False
+    return "daily budget" in body_lower or "insufficient budget" in body_lower
+
+
 class BibliographicConnector(ABC):
     """Abstract base class for bibliographic API connectors."""
 
@@ -137,8 +178,9 @@ class BibliographicConnector(ABC):
         *,
         params: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
+        json_body: Any | None = None,
     ) -> httpx.Response:
-        """Execute a validated HTTP request with exponential backoff on 429/5xx."""
+        """Execute a validated HTTP request with exponential backoff on transient 429/5xx."""
         safe_url = validate_http_url(url)
         merged_headers = {"User-Agent": USER_AGENT}
         if headers:
@@ -146,14 +188,17 @@ class BibliographicConnector(ABC):
 
         last_response: httpx.Response | None = None
         for attempt in range(self.max_retries + 1):
-            response = self.client.request(
-                method,
-                safe_url,
-                params=params,
-                headers=merged_headers,
-            )
+            req_kwargs: dict[str, Any] = {
+                "params": params,
+                "headers": merged_headers,
+            }
+            if json_body is not None:
+                req_kwargs["json"] = json_body
+            response = self.client.request(method, safe_url, **req_kwargs)
             last_response = response
             if response.status_code not in _RETRYABLE_STATUS_CODES:
+                return response
+            if _is_daily_quota_429(response):
                 return response
             if attempt < self.max_retries:
                 retry_after = response.headers.get("Retry-After")

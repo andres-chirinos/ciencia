@@ -1,0 +1,59 @@
+name: ciencia-instituciones-a-ror
+title: 'Crosswalk: Instituciones Ciencia Bolivia -> ROR'
+description: Correspondencia XKOS determinista de 56 entradas (47 verificadas 1:1 y 9 entradas 1:0 respaldadas
+  por reglas normativas) entre identificadores institucionales OpenAlex BO y códigos ROR.
+version: 2.0.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: ciencia_instituciones_a_ror_csv
+  path: ciencia_instituciones_a_ror.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: source_code
+      type: string
+      title: Código o etiqueta fuente
+    - name: target_code
+      type: string
+      title: Código o URI destino
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia (vacío si vigente)
+    - name: cardinality
+      type: string
+      title: Cardinalidad XKOS
+    - name: rule_ref
+      type: string
+      title: Regla normativa de respaldo
+- name: ciencia_instituciones_a_ror_parquet
+  path: ciencia_instituciones_a_ror.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: source_code
+      type: string
+      title: Código o etiqueta fuente
+    - name: target_code
+      type: string
+      title: Código o URI destino
+    - name: valid_from
+      type: date
+      title: Inicio de vigencia
+    - name: valid_to
+      type: string
+      title: Fin de vigencia (vacío si vigente)
+    - name: cardinality
+      type: string
+      title: Cardinalidad XKOS
+    - name: rule_ref
+      type: string
+      title: Regla normativa de respaldo

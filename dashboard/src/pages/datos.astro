@@ -1,0 +1,526 @@
+---
+import EditorialLayout from '../layouts/EditorialLayout.astro';
+---
+
+<EditorialLayout
+  title="Datos"
+  subtitle="Base de datos abierta de publicaciones y tablas temáticas de ciencia en Bolivia, lista para consulta, filtrado cruzado y descarga."
+  activeRoute="datos"
+>
+  <section class="grid-asymmetric">
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Conjuntos</h2>
+          <p class="obs-card-caption">Base de publicaciones y matrices temáticas del observatorio</p>
+        </div>
+      </div>
+
+      <div id="dataset-tabs" class="obs-tabs" role="tablist" aria-label="Conjuntos temáticos"></div>
+      <div id="dataset-detail"></div>
+    </article>
+
+    <article class="obs-card">
+      <div class="obs-card-head">
+        <div>
+          <h2 class="obs-card-title">Cobertura</h2>
+          <p class="obs-card-caption">Registros disponibles por conjunto (pulse una barra para cambiar)</p>
+        </div>
+      </div>
+      <div id="chart-datasets" class="chart-mount chart-interactive" style="min-height: 230px;"></div>
+    </article>
+  </section>
+
+  <section class="obs-card">
+    <div class="obs-card-head">
+      <div>
+        <h2 class="obs-card-title">Vista</h2>
+        <p id="preview-caption" class="obs-card-caption">Tabla interactiva completa del conjunto activo</p>
+      </div>
+      <div class="obs-controls">
+        <label for="datos-year-from" class="sr-only">Año desde</label>
+        <select id="datos-year-from" class="obs-select" aria-label="Año desde" hidden>
+          <option value="">Desde</option>
+        </select>
+        <label for="datos-year-to" class="sr-only">Año hasta</label>
+        <select id="datos-year-to" class="obs-select" aria-label="Año hasta" hidden>
+          <option value="">Hasta</option>
+        </select>
+        <label for="datos-dept" class="sr-only">Departamento</label>
+        <select id="datos-dept" class="obs-select" aria-label="Departamento" hidden>
+          <option value="">Todos los departamentos</option>
+        </select>
+        <label for="datos-field" class="sr-only">Disciplina</label>
+        <select id="datos-field" class="obs-select" aria-label="Disciplina" hidden>
+          <option value="">Todas las disciplinas</option>
+        </select>
+        <label for="datos-access" class="sr-only">Acceso</label>
+        <select id="datos-access" class="obs-select" aria-label="Acceso" hidden>
+          <option value="">Cualquier acceso</option>
+        </select>
+        <label for="preview-filter" class="sr-only">Filtrar registros</label>
+        <input
+          id="preview-filter"
+          type="search"
+          class="obs-input"
+          placeholder="Filtrar filas…"
+        />
+        <button type="button" id="download-filtered-btn" class="obs-btn">
+          Descargar selección
+        </button>
+        <a id="download-csv-btn" class="obs-btn obs-btn-primary" href="#" download>
+          Descargar tabla
+        </a>
+      </div>
+    </div>
+
+    <div id="preview-sort-status" class="sr-only" role="status"></div>
+    <div class="table-region" tabindex="0" role="region" aria-labelledby="preview-table-caption">
+      <table id="preview-table" class="obs-table">
+        <caption id="preview-table-caption" class="sr-only">
+          Base de datos interactiva del conjunto seleccionado
+        </caption>
+        <thead id="preview-thead"></thead>
+        <tbody id="preview-tbody"></tbody>
+      </table>
+    </div>
+
+    <div
+      id="datos-pagination"
+      class="obs-controls"
+      style="justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);"
+    >
+      <span id="datos-page-info" class="obs-inline-status"></span>
+      <div class="obs-controls">
+        <button type="button" id="datos-prev" class="obs-btn">Anterior</button>
+        <button type="button" id="datos-next" class="obs-btn">Siguiente</button>
+      </div>
+    </div>
+  </section>
+</EditorialLayout>
+
+<script>
+  import * as Plot from '@observablehq/plot';
+  import {
+    assetUrl,
+    enhanceSortableTable,
+    escapeHtml,
+    loadDatasetsCatalog,
+    triggerCsvDownload,
+    type DatasetEntry,
+  } from '../lib/data';
+  import {
+    countryLabel,
+    departmentLabel,
+    disciplineLabel,
+    formatIndex,
+    formatInt,
+    formatPct,
+    institutionTypeLabel,
+    oaStatusLabel,
+    sourceLabel,
+    sourceRoleLabel,
+  } from '../lib/i18n';
+
+  const PAGE_SIZE = 25;
+
+  const formatCell = (
+    row: Record<string, string>,
+    key: string,
+    type: string
+  ): { html: string; plain: string; sortVal: string } => {
+    const value = String(row[key] ?? '');
+    if (type === 'number') {
+      const n = Number(value);
+      const display = formatInt(n);
+      return { html: escapeHtml(display), plain: display, sortVal: String(Number.isFinite(n) ? n : 0) };
+    }
+    if (type === 'percent') {
+      const n = Number(value);
+      const display = formatPct(n);
+      return { html: escapeHtml(display), plain: display, sortVal: String(Number.isFinite(n) ? n : 0) };
+    }
+    if (type === 'decimal') {
+      const n = Number(value);
+      const display = formatIndex(n);
+      return { html: escapeHtml(display), plain: display, sortVal: String(Number.isFinite(n) ? n : 0) };
+    }
+    if (type === 'country') {
+      const es = countryLabel(value);
+      return { html: escapeHtml(es), plain: es, sortVal: es };
+    }
+    if (type === 'discipline') {
+      const es = disciplineLabel(value);
+      return { html: escapeHtml(es), plain: es, sortVal: es };
+    }
+    if (type === 'department') {
+      const es = departmentLabel(value);
+      return { html: escapeHtml(es), plain: es, sortVal: es };
+    }
+    if (type === 'oa_status') {
+      const es = oaStatusLabel(value);
+      return { html: escapeHtml(es), plain: es, sortVal: es };
+    }
+    if (type === 'institution_type') {
+      const es = institutionTypeLabel(value);
+      return { html: escapeHtml(es), plain: es, sortVal: es };
+    }
+    if (type === 'source') {
+      const es = sourceLabel(value);
+      return { html: escapeHtml(es), plain: es, sortVal: es };
+    }
+    if (type === 'source_role') {
+      const es = sourceRoleLabel(value);
+      return { html: escapeHtml(es), plain: es, sortVal: es };
+    }
+    if (type === 'authors') {
+      const parts = value.split(';').map((s) => s.trim()).filter(Boolean);
+      const short = parts.length > 3 ? `${parts.slice(0, 3).join(', ')} y otros` : parts.join(', ');
+      return { html: escapeHtml(short), plain: value, sortVal: short };
+    }
+    if (type === 'work_link') {
+      const href = String(row.oa_url || row.url || '').trim();
+      const safeTitle = escapeHtml(value || 'Sin título');
+      const html = href
+        ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`
+        : safeTitle;
+      return { html, plain: value, sortVal: value };
+    }
+    return { html: escapeHtml(value), plain: value, sortVal: value };
+  };
+
+  const init = async () => {
+    const catalog = await loadDatasetsCatalog();
+    const datasets = catalog.datasets || [];
+
+    const tabsEl = document.getElementById('dataset-tabs');
+    const detailEl = document.getElementById('dataset-detail');
+    const chartEl = document.getElementById('chart-datasets');
+    const captionEl = document.getElementById('preview-caption');
+    const filterInput = document.getElementById('preview-filter') as HTMLInputElement | null;
+    const yearFromSel = document.getElementById('datos-year-from') as HTMLSelectElement | null;
+    const yearToSel = document.getElementById('datos-year-to') as HTMLSelectElement | null;
+    const deptSel = document.getElementById('datos-dept') as HTMLSelectElement | null;
+    const fieldSel = document.getElementById('datos-field') as HTMLSelectElement | null;
+    const accessSel = document.getElementById('datos-access') as HTMLSelectElement | null;
+    const dlFilteredBtn = document.getElementById('download-filtered-btn') as HTMLButtonElement | null;
+    const dlBtn = document.getElementById('download-csv-btn') as HTMLAnchorElement | null;
+    const theadEl = document.getElementById('preview-thead');
+    const tbodyEl = document.getElementById('preview-tbody');
+    const tableEl = document.getElementById('preview-table') as HTMLTableElement | null;
+    const statusEl = document.getElementById('preview-sort-status');
+    const pageInfoEl = document.getElementById('datos-page-info');
+    const prevBtn = document.getElementById('datos-prev') as HTMLButtonElement | null;
+    const nextBtn = document.getElementById('datos-next') as HTMLButtonElement | null;
+
+    let activeIndex = 0;
+    let currentPage = 1;
+    let lastMatchedRows: Array<Record<string, string>> = [];
+
+    const renderChart = () => {
+      if (!chartEl) return;
+      const ordered = datasets
+        .map((ds, idx) => ({ ...ds, origIdx: idx }))
+        .sort((a, b) => b.rows_count - a.rows_count);
+      const width = Math.max(260, Math.floor(chartEl.clientWidth || 420));
+      const plot = Plot.plot({
+        width,
+        height: 240,
+        marginLeft: 112,
+        marginRight: 24,
+        marginBottom: 26,
+        style: { background: 'transparent', fontSize: '12px', color: '#5A626A' },
+        x: { label: null, grid: true },
+        y: { label: null },
+        marks: [
+          Plot.barX(ordered, {
+            x: 'rows_count',
+            y: 'title',
+            sort: { y: '-x' },
+            fill: (d) => (d.origIdx === activeIndex ? '#1D4E6E' : '#9DC0D7'),
+            rx: 2,
+            tip: true,
+          }),
+        ],
+      });
+
+      plot.querySelectorAll<SVGRectElement>('g[aria-label="bar"] rect').forEach((rect, idx) => {
+        const entry = ordered[idx];
+        if (!entry) return;
+        rect.style.cursor = 'pointer';
+        rect.addEventListener('click', () => {
+          activeIndex = entry.origIdx;
+          if (filterInput) filterInput.value = '';
+          renderActiveDataset();
+          renderChart();
+        });
+      });
+
+      chartEl.replaceChildren(plot);
+    };
+
+    const syncDynamicControls = (ds: DatasetEntry) => {
+      const colKeys = new Set(ds.visible_columns.map((c) => c.key));
+
+      if (yearFromSel && yearToSel) {
+        const hasYear = colKeys.has('year');
+        yearFromSel.hidden = !hasYear;
+        yearToSel.hidden = !hasYear;
+        yearFromSel.innerHTML = '<option value="">Desde</option>';
+        yearToSel.innerHTML = '<option value="">Hasta</option>';
+        if (hasYear) {
+          const years = Array.from(
+            new Set(ds.rows.map((r) => Number(r.year || 0)).filter((y) => y > 0))
+          ).sort((a, b) => a - b);
+          for (const y of years) {
+            const o1 = document.createElement('option');
+            o1.value = String(y);
+            o1.textContent = `Desde ${y}`;
+            yearFromSel.appendChild(o1);
+            const o2 = document.createElement('option');
+            o2.value = String(y);
+            o2.textContent = `Hasta ${y}`;
+            yearToSel.appendChild(o2);
+          }
+        }
+      }
+
+      if (deptSel) {
+        const hasDept = colKeys.has('department');
+        deptSel.hidden = !hasDept;
+        deptSel.innerHTML = '<option value="">Todos los departamentos</option>';
+        if (hasDept) {
+          const vals = Array.from(
+            new Set(ds.rows.map((r) => String(r.department || '')).filter(Boolean))
+          ).sort((a, b) => {
+            if (a === 'Bolivia') return 1;
+            if (b === 'Bolivia') return -1;
+            return a.localeCompare(b, 'es');
+          });
+          for (const v of vals) {
+            const opt = document.createElement('option');
+            opt.value = v;
+            opt.textContent = departmentLabel(v);
+            deptSel.appendChild(opt);
+          }
+        }
+      }
+
+      if (fieldSel) {
+        const hasField = colKeys.has('field_name');
+        fieldSel.hidden = !hasField;
+        fieldSel.innerHTML = '<option value="">Todas las disciplinas</option>';
+        if (hasField) {
+          const vals = Array.from(
+            new Set(ds.rows.map((r) => String(r.field_name || '')).filter(Boolean))
+          ).sort((a, b) => disciplineLabel(a).localeCompare(disciplineLabel(b), 'es'));
+          for (const v of vals) {
+            const opt = document.createElement('option');
+            opt.value = v;
+            opt.textContent = disciplineLabel(v);
+            fieldSel.appendChild(opt);
+          }
+        }
+      }
+
+      if (accessSel) {
+        const hasAccess = colKeys.has('oa_status');
+        accessSel.hidden = !hasAccess;
+        accessSel.innerHTML = '<option value="">Cualquier acceso</option>';
+        if (hasAccess) {
+          const vals = Array.from(
+            new Set(ds.rows.map((r) => String(r.oa_status || '')).filter(Boolean))
+          ).sort((a, b) => oaStatusLabel(a).localeCompare(oaStatusLabel(b), 'es'));
+          for (const v of vals) {
+            const opt = document.createElement('option');
+            opt.value = v;
+            opt.textContent = oaStatusLabel(v);
+            accessSel.appendChild(opt);
+          }
+        }
+      }
+    };
+
+    const renderRows = (ds: DatasetEntry) => {
+      if (!tbodyEl) return;
+      const q = (filterInput?.value || '').trim().toLowerCase();
+      const rawFrom = yearFromSel && !yearFromSel.hidden ? Number(yearFromSel.value || 0) : 0;
+      const rawTo = yearToSel && !yearToSel.hidden ? Number(yearToSel.value || 0) : 0;
+      const minYear = rawFrom && rawTo ? Math.min(rawFrom, rawTo) : rawFrom;
+      const maxYear = rawFrom && rawTo ? Math.max(rawFrom, rawTo) : rawTo;
+      const depVal = deptSel && !deptSel.hidden ? deptSel.value : '';
+      const fieldVal = fieldSel && !fieldSel.hidden ? fieldSel.value : '';
+      const accessVal = accessSel && !accessSel.hidden ? accessSel.value : '';
+
+      const matched = ds.rows.filter((r) => {
+        if (minYear || maxYear) {
+          const y = Number(r.year || 0);
+          if (minYear && y < minYear) return false;
+          if (maxYear && y > maxYear) return false;
+        }
+        if (depVal && String(r.department || '') !== depVal) return false;
+        if (fieldVal && String(r.field_name || '') !== fieldVal) return false;
+        if (accessVal && String(r.oa_status || '') !== accessVal) return false;
+        if (!q) return true;
+        return ds.visible_columns.some((col) => {
+          const formatted = formatCell(r, col.key, col.type);
+          return formatted.plain.toLowerCase().includes(q);
+        });
+      });
+
+      lastMatchedRows = matched;
+      if (dlFilteredBtn) dlFilteredBtn.disabled = matched.length === 0;
+
+      const totalPages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const startIdx = (currentPage - 1) * PAGE_SIZE;
+      const pageRows = matched.slice(startIdx, startIdx + PAGE_SIZE);
+
+      if (captionEl) {
+        const endNum = Math.min(matched.length, startIdx + pageRows.length);
+        captionEl.textContent =
+          matched.length > 0
+            ? `${ds.title}: mostrando ${formatInt(startIdx + 1)}–${formatInt(endNum)} de ${formatInt(matched.length)} registros`
+            : `${ds.title}: 0 registros coinciden con el filtro`;
+      }
+      if (pageInfoEl) {
+        pageInfoEl.textContent = `Página ${currentPage} de ${totalPages}`;
+      }
+      if (prevBtn) prevBtn.disabled = currentPage <= 1;
+      if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+      if (pageRows.length === 0) {
+        tbodyEl.innerHTML = `<tr><td colspan="${ds.visible_columns.length}" style="color:var(--ink-muted);padding:16px 10px;">Sin registros para el filtro seleccionado.</td></tr>`;
+        return;
+      }
+
+      tbodyEl.innerHTML = pageRows
+        .map(
+          (row) =>
+            `<tr>${ds.visible_columns
+              .map((col) => {
+                const isNum = col.type === 'number' || col.type === 'percent' || col.type === 'decimal';
+                const { html, sortVal } = formatCell(row, col.key, col.type);
+                return `<td class="${isNum ? 'num' : ''}" data-value="${escapeHtml(sortVal)}">${html}</td>`;
+              })
+              .join('')}</tr>`
+        )
+        .join('');
+    };
+
+    const renderActiveDataset = () => {
+      const ds: DatasetEntry | undefined = datasets[activeIndex];
+      if (!ds) return;
+      currentPage = 1;
+
+      if (tabsEl) {
+        tabsEl.innerHTML = datasets
+          .map(
+            (item, i) => `
+            <button
+              type="button"
+              role="tab"
+              class="obs-tab"
+              aria-selected="${i === activeIndex ? 'true' : 'false'}"
+              data-ds-idx="${i}"
+            >${escapeHtml(item.title)}</button>`
+          )
+          .join('');
+        tabsEl.querySelectorAll<HTMLButtonElement>('button[data-ds-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeIndex = Number(btn.dataset.dsIdx);
+            if (filterInput) filterInput.value = '';
+            renderActiveDataset();
+            renderChart();
+          });
+        });
+      }
+
+      if (detailEl) {
+        const kb = Math.max(1, Math.round(ds.size_bytes / 1024));
+        detailEl.innerHTML = `
+          <p style="margin:0 0 6px;font-weight:600;color:var(--ink)">${escapeHtml(ds.subtitle)}</p>
+          <p style="margin:0 0 10px;color:var(--ink-muted);font-size:0.9rem">${escapeHtml(ds.description)}</p>
+          <div class="work-meta">
+            <span>Período: ${escapeHtml(ds.period)}</span>
+            <span>${formatInt(ds.rows_count)} registros</span>
+            <span>${formatInt(ds.columns_count)} columnas en descarga</span>
+            <span>${formatInt(kb)} KB</span>
+          </div>`;
+      }
+
+      if (dlBtn) {
+        dlBtn.href = assetUrl(ds.download_csv);
+        dlBtn.setAttribute('download', `${ds.slug}.csv`);
+      }
+
+      if (theadEl) {
+        theadEl.innerHTML = `<tr>${ds.visible_columns
+          .map((col) => {
+            const isNum = col.type === 'number' || col.type === 'percent' || col.type === 'decimal';
+            return `
+              <th scope="col" class="${isNum ? 'num' : ''}" data-type="${isNum ? 'number' : 'text'}">
+                <button type="button" commandfor="preview-table" command="--sort" aria-description="Ordenable">
+                  ${escapeHtml(col.label)} <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>`;
+          })
+          .join('')}</tr>`;
+      }
+
+      syncDynamicControls(ds);
+      renderRows(ds);
+    };
+
+    if (tableEl) enhanceSortableTable(tableEl, statusEl);
+    renderActiveDataset();
+    renderChart();
+
+    const onFilterChange = () => {
+      currentPage = 1;
+      const ds = datasets[activeIndex];
+      if (ds) renderRows(ds);
+    };
+
+    filterInput?.addEventListener('input', onFilterChange);
+    yearFromSel?.addEventListener('change', onFilterChange);
+    yearToSel?.addEventListener('change', onFilterChange);
+    deptSel?.addEventListener('change', onFilterChange);
+    fieldSel?.addEventListener('change', onFilterChange);
+    accessSel?.addEventListener('change', onFilterChange);
+
+    dlFilteredBtn?.addEventListener('click', () => {
+      const ds = datasets[activeIndex];
+      if (!ds || lastMatchedRows.length === 0) return;
+      const formattedRows = lastMatchedRows.map((row) => {
+        const out: Record<string, string> = {};
+        for (const col of ds.visible_columns) {
+          out[col.key] = formatCell(row, col.key, col.type).plain;
+        }
+        return out;
+      });
+      triggerCsvDownload(`${ds.slug}-seleccion.csv`, ds.visible_columns, formattedRows);
+    });
+
+    prevBtn?.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage -= 1;
+        const ds = datasets[activeIndex];
+        if (ds) renderRows(ds);
+      }
+    });
+    nextBtn?.addEventListener('click', () => {
+      currentPage += 1;
+      const ds = datasets[activeIndex];
+      if (ds) renderRows(ds);
+    });
+
+    let timer: number | undefined;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(renderChart, 160);
+    });
+  };
+
+  void init();
+</script>

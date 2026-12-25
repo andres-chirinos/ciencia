@@ -1,0 +1,264 @@
+name: bolivia-science-works
+title: Corpus de publicaciones científicas de Bolivia (1996–2026)
+description: Registro bibliográfico enriquecido (38 columnas) de 505 publicaciones científicas bolivianas
+  verificadas con 67.33% de corroboración multifuente (340/505), 341 obras con atribución departamental
+  9/9 y 164 en cobertura nacional explícita 1:0.
+version: 2.0.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: bolivia_works_csv
+  path: bolivia_works.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: id
+      type: string
+      description: Identificador canónico de la obra
+      constraints:
+        required: true
+        unique: true
+    - name: openalex_id
+      type: string
+      description: Identificador de la obra en OpenAlex
+    - name: doi
+      type: string
+      description: Digital Object Identifier normalizado
+    - name: arxiv_id
+      type: string
+      description: Identificador arXiv cuando aplica
+    - name: pmid
+      type: string
+      description: PubMed ID cuando aplica
+    - name: title
+      type: string
+      description: Título de la publicación
+      constraints:
+        required: true
+    - name: abstract
+      type: string
+      description: Resumen reconstruido de la publicación
+    - name: authors
+      type: string
+      description: Lista de autores separada por punto y coma
+    - name: institutions
+      type: string
+      description: Instituciones afiliadas separadas por punto y coma
+    - name: primary_institution
+      type: string
+      description: Institución boliviana principal
+    - name: department
+      type: string
+      description: Departamento de Bolivia de la institución principal o agregado nacional 'Bolivia'
+    - name: countries
+      type: string
+      description: Códigos ISO-2 de países coautores
+    - name: year
+      type: integer
+      description: Año de publicación
+    - name: publication_date
+      type: string
+      description: Fecha ISO YYYY-MM-DD
+    - name: venue
+      type: string
+      description: Revista científica o repositorio
+    - name: primary_topic
+      type: string
+      description: Tópico o subárea temática principal
+    - name: topics
+      type: string
+      description: Subtemas separados por punto y coma
+    - name: is_open_access
+      type: boolean
+      description: Indicador de acceso abierto
+    - name: oa_status
+      type: string
+      description: Modalidad de acceso abierto (diamond, gold, green, hybrid, bronze, closed)
+    - name: oa_url
+      type: string
+      description: Enlace al texto completo en acceso abierto
+    - name: url
+      type: string
+      description: Enlace canónico de la publicación
+    - name: cited_by_count
+      type: integer
+      description: Total de citas recibidas
+    - name: language
+      type: string
+      description: Idioma principal ISO-639-1
+    - name: work_type
+      type: string
+      description: Tipo documental (article, preprint, review, etc.)
+    - name: source
+      type: string
+      description: Fuente bibliográfica primaria
+    - name: sources
+      type: string
+      description: Lista de fuentes que registran la obra separada por punto y coma
+    - name: primary_institution_id
+      type: string
+      description: Identificador OpenAlex de la institución boliviana principal (vacío si no mapeada)
+    - name: primary_ror_id
+      type: string
+      description: Identificador ROR canónico de la institución boliviana principal
+    - name: codigo_ine_dep
+      type: string
+      description: Código departamental INE-DPA (01-09) o vacío cuando corresponde al agregado nacional
+        1:0
+    - name: field_id
+      type: string
+      description: Identificador de disciplina amplia OpenAlex (11-36)
+    - name: field_name
+      type: string
+      description: Nombre canónico de la disciplina científica OpenAlex
+    - name: sources_count
+      type: integer
+      description: Número de fuentes bibliográficas independientes que corroboran la obra
+    - name: corroborated_sources
+      type: string
+      description: Códigos canónicos ordenados de las fuentes corroborantes separados por punto y coma
+    - name: is_scielo_bolivia
+      type: boolean
+      description: Indicador de pertenencia a revistas o cosecha SciELO Bolivia
+    - name: pmcid
+      type: string
+      description: Identificador de texto completo en Europe PMC / PubMed Central
+    - name: funder_names
+      type: string
+      description: Entidades financiadoras declaradas separadas por punto y coma
+    - name: license
+      type: string
+      description: Licencia SPDX/Creative Commons normalizada
+    - name: orcid_count
+      type: integer
+      description: Número de autores con identificador ORCID verificado en la obra
+- name: bolivia_works_parquet
+  path: bolivia_works.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: id
+      type: string
+      description: Identificador canónico de la obra
+      constraints:
+        required: true
+        unique: true
+    - name: openalex_id
+      type: string
+      description: Identificador de la obra en OpenAlex
+    - name: doi
+      type: string
+      description: Digital Object Identifier normalizado
+    - name: arxiv_id
+      type: string
+      description: Identificador arXiv cuando aplica
+    - name: pmid
+      type: string
+      description: PubMed ID cuando aplica
+    - name: title
+      type: string
+      description: Título de la publicación
+      constraints:
+        required: true
+    - name: abstract
+      type: string
+      description: Resumen reconstruido de la publicación
+    - name: authors
+      type: string
+      description: Lista de autores separada por punto y coma
+    - name: institutions
+      type: string
+      description: Instituciones afiliadas separadas por punto y coma
+    - name: primary_institution
+      type: string
+      description: Institución boliviana principal
+    - name: department
+      type: string
+      description: Departamento de Bolivia de la institución principal o agregado nacional 'Bolivia'
+    - name: countries
+      type: string
+      description: Códigos ISO-2 de países coautores
+    - name: year
+      type: integer
+      description: Año de publicación
+    - name: publication_date
+      type: string
+      description: Fecha ISO YYYY-MM-DD
+    - name: venue
+      type: string
+      description: Revista científica o repositorio
+    - name: primary_topic
+      type: string
+      description: Tópico o subárea temática principal
+    - name: topics
+      type: string
+      description: Subtemas separados por punto y coma
+    - name: is_open_access
+      type: boolean
+      description: Indicador de acceso abierto
+    - name: oa_status
+      type: string
+      description: Modalidad de acceso abierto (diamond, gold, green, hybrid, bronze, closed)
+    - name: oa_url
+      type: string
+      description: Enlace al texto completo en acceso abierto
+    - name: url
+      type: string
+      description: Enlace canónico de la publicación
+    - name: cited_by_count
+      type: integer
+      description: Total de citas recibidas
+    - name: language
+      type: string
+      description: Idioma principal ISO-639-1
+    - name: work_type
+      type: string
+      description: Tipo documental (article, preprint, review, etc.)
+    - name: source
+      type: string
+      description: Fuente bibliográfica primaria
+    - name: sources
+      type: string
+      description: Lista de fuentes que registran la obra separada por punto y coma
+    - name: primary_institution_id
+      type: string
+      description: Identificador OpenAlex de la institución boliviana principal (vacío si no mapeada)
+    - name: primary_ror_id
+      type: string
+      description: Identificador ROR canónico de la institución boliviana principal
+    - name: codigo_ine_dep
+      type: string
+      description: Código departamental INE-DPA (01-09) o vacío cuando corresponde al agregado nacional
+        1:0
+    - name: field_id
+      type: string
+      description: Identificador de disciplina amplia OpenAlex (11-36)
+    - name: field_name
+      type: string
+      description: Nombre canónico de la disciplina científica OpenAlex
+    - name: sources_count
+      type: integer
+      description: Número de fuentes bibliográficas independientes que corroboran la obra
+    - name: corroborated_sources
+      type: string
+      description: Códigos canónicos ordenados de las fuentes corroborantes separados por punto y coma
+    - name: is_scielo_bolivia
+      type: boolean
+      description: Indicador de pertenencia a revistas o cosecha SciELO Bolivia
+    - name: pmcid
+      type: string
+      description: Identificador de texto completo en Europe PMC / PubMed Central
+    - name: funder_names
+      type: string
+      description: Entidades financiadoras declaradas separadas por punto y coma
+    - name: license
+      type: string
+      description: Licencia SPDX/Creative Commons normalizada
+    - name: orcid_count
+      type: integer
+      description: Número de autores con identificador ORCID verificado en la obra

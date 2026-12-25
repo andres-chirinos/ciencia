@@ -1,0 +1,108 @@
+name: bolivia-source-coverage
+title: Cobertura y corroboración por fuente bibliográfica de Bolivia
+description: Resumen cuantitativo de las 7 fuentes bibliográficas integradas (OpenAlex, Crossref, Europe
+  PMC, SciELO Bolivia, arXiv, Semantic Scholar y ORCID) con registros totales, únicos, corroborados, OA,
+  DOI y ORCID.
+version: 2.0.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: bolivia_source_coverage_csv
+  path: bolivia_source_coverage.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: source_code
+      type: string
+      description: Código canónico de la fuente bibliográfica (FK bibliographic-sources)
+      constraints:
+        required: true
+        unique: true
+    - name: source_label_es
+      type: string
+      description: Nombre editorial de la fuente en español
+    - name: source_role
+      type: string
+      description: Rol funcional de la fuente en el ecosistema federado
+    - name: harvest_status
+      type: string
+      description: Estado operativo de cosecha (active, enrichment, limited)
+    - name: works_total
+      type: integer
+      description: Total de registros o perfiles cosechados desde la fuente
+    - name: unique_works_count
+      type: integer
+      description: Obras presentes únicamente en esta fuente dentro del corpus
+    - name: corroborated_works_count
+      type: integer
+      description: Obras confirmadas por al menos dos fuentes independientes
+    - name: corroboration_rate
+      type: number
+      description: Porcentaje de obras corroboradas por múltiples fuentes (%)
+    - name: oa_works_count
+      type: integer
+      description: Obras en acceso abierto dentro de la fuente
+    - name: oa_rate
+      type: number
+      description: Tasa de acceso abierto de la fuente (%)
+    - name: with_doi_pct
+      type: number
+      description: Porcentaje de registros con DOI válido (%)
+    - name: with_orcid_pct
+      type: number
+      description: Porcentaje de registros con ORCID verificado (%)
+    - name: last_harvest_at
+      type: string
+      description: Marca temporal ISO-8601 UTC de la última cosecha
+- name: bolivia_source_coverage_parquet
+  path: bolivia_source_coverage.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: source_code
+      type: string
+      description: Código canónico de la fuente bibliográfica (FK bibliographic-sources)
+      constraints:
+        required: true
+        unique: true
+    - name: source_label_es
+      type: string
+      description: Nombre editorial de la fuente en español
+    - name: source_role
+      type: string
+      description: Rol funcional de la fuente en el ecosistema federado
+    - name: harvest_status
+      type: string
+      description: Estado operativo de cosecha (active, enrichment, limited)
+    - name: works_total
+      type: integer
+      description: Total de registros o perfiles cosechados desde la fuente
+    - name: unique_works_count
+      type: integer
+      description: Obras presentes únicamente en esta fuente dentro del corpus
+    - name: corroborated_works_count
+      type: integer
+      description: Obras confirmadas por al menos dos fuentes independientes
+    - name: corroboration_rate
+      type: number
+      description: Porcentaje de obras corroboradas por múltiples fuentes (%)
+    - name: oa_works_count
+      type: integer
+      description: Obras en acceso abierto dentro de la fuente
+    - name: oa_rate
+      type: number
+      description: Tasa de acceso abierto de la fuente (%)
+    - name: with_doi_pct
+      type: number
+      description: Porcentaje de registros con DOI válido (%)
+    - name: with_orcid_pct
+      type: number
+      description: Porcentaje de registros con ORCID verificado (%)
+    - name: last_harvest_at
+      type: string
+      description: Marca temporal ISO-8601 UTC de la última cosecha

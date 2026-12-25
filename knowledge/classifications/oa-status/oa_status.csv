@@ -1,0 +1,7 @@
+code,label_es,label_en,is_open_access,description_es,valid_from,valid_to
+diamond,Diamante,Diamond,true,Publicación en revista de acceso abierto sin cargos por procesamiento para autores ni lectores.,2010-01-01,
+gold,Dorado,Gold,true,Publicación en revista de acceso abierto inmediato con licencia abierta.,2010-01-01,
+green,Verde,Green,true,Versión depositada en repositorio institucional o temático de libre acceso.,2010-01-01,
+hybrid,Híbrido,Hybrid,true,Artículo en acceso abierto publicado dentro de una revista por suscripción.,2010-01-01,
+bronze,Bronce,Bronze,true,Texto completo legible gratuitamente en el portal editorial sin licencia abierta explícita.,2010-01-01,
+closed,Cerrado,Closed,false,Publicación con acceso restringido o sin copia abierta verificada.,2010-01-01,

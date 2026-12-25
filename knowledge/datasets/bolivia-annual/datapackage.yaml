@@ -1,0 +1,89 @@
+name: bolivia-annual
+title: Serie anual de producción científica de Bolivia (2010–2026)
+description: Serie temporal anual homonym-free con 19,975 publicaciones verificadas (2010–2026), 80.42%
+  de acceso abierto, 360,141 citas y 48.54% de colaboración internacional.
+version: 2.0.0
+licenses:
+- name: CC-BY-4.0
+  title: Creative Commons Attribution 4.0 International
+  path: https://creativecommons.org/licenses/by/4.0/
+resources:
+- name: bolivia_annual_csv
+  path: bolivia_annual.csv
+  format: csv
+  mediatype: text/csv
+  encoding: utf-8
+  schema:
+    fields:
+    - name: year
+      type: integer
+      description: Año calendario de publicación
+      constraints:
+        required: true
+        unique: true
+    - name: works_count
+      type: integer
+      description: Total de publicaciones bolivianas en el año
+    - name: oa_works_count
+      type: integer
+      description: Publicaciones disponibles en acceso abierto
+    - name: closed_works_count
+      type: integer
+      description: Publicaciones de acceso cerrado
+    - name: oa_rate
+      type: number
+      description: Porcentaje de publicaciones en acceso abierto (%)
+    - name: cited_by_count
+      type: integer
+      description: Citas acumuladas por las obras del año
+    - name: avg_citations
+      type: number
+      description: Promedio de citas por publicación
+    - name: intl_collab_works
+      type: integer
+      description: Publicaciones con coautoría internacional
+    - name: intl_collab_rate
+      type: number
+      description: Porcentaje de colaboración internacional (%)
+    - name: active_institutions
+      type: integer
+      description: Instituciones bolivianas activas en el año
+- name: bolivia_annual_parquet
+  path: bolivia_annual.parquet
+  format: parquet
+  mediatype: application/vnd.apache.parquet
+  schema:
+    fields:
+    - name: year
+      type: integer
+      description: Año calendario de publicación
+      constraints:
+        required: true
+        unique: true
+    - name: works_count
+      type: integer
+      description: Total de publicaciones bolivianas en el año
+    - name: oa_works_count
+      type: integer
+      description: Publicaciones disponibles en acceso abierto
+    - name: closed_works_count
+      type: integer
+      description: Publicaciones de acceso cerrado
+    - name: oa_rate
+      type: number
+      description: Porcentaje de publicaciones en acceso abierto (%)
+    - name: cited_by_count
+      type: integer
+      description: Citas acumuladas por las obras del año
+    - name: avg_citations
+      type: number
+      description: Promedio de citas por publicación
+    - name: intl_collab_works
+      type: integer
+      description: Publicaciones con coautoría internacional
+    - name: intl_collab_rate
+      type: number
+      description: Porcentaje de colaboración internacional (%)
+    - name: active_institutions
+      type: integer
+      description: Instituciones bolivianas activas en el año

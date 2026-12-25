@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-25T01:48:18Z",
+  "concept_id": "classifications/bolivia-departments",
+  "distributions": [
+    {
+      "observed_profile": {
+        "byte_size": 323,
+        "observed_temporal": {
+          "end": "2010-01-01",
+          "start": "2010-01-01"
+        },
+        "profiled_at": "2026-12-25T01:48:18Z",
+        "row_count": 9
+      },
+      "target_ref": "classifications/bolivia-departments/bolivia_departments.csv",
+      "target_sha256": "9bf9d60b8d88fc2b0490dd589932ef838111847887743af3ff01d9e3f0714af8"
+    }
+  ],
+  "evidence_class": "observed_attestation",
+  "status": "ok"
+}
