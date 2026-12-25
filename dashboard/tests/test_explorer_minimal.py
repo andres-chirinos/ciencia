@@ -156,15 +156,35 @@ def run_suite() -> None:
             page.wait_for_timeout(150)
             assert page.locator("#global-search-dialog").evaluate("el => el.open") is False
 
-            # Verify accessible sortable table on /instituciones/
+            # Verify accessible sortable table and UNANDES exclusion on /instituciones/
             page.goto(f"http://127.0.0.1:{port}/instituciones/", wait_until="networkidle")
             page.wait_for_timeout(400)
             assert page.locator("#bolivia-map-inst path.map-dept").count() == 9
+            assert "UNANDES" not in page.locator("#inst-tbody").inner_text()
             sort_btn = page.locator('#inst-table thead th button:has-text("Citaciones")')
             sort_btn.click()
             page.wait_for_timeout(200)
-            sorted_th = page.locator('#inst-table thead th[aria-sort]')
+            sorted_th = page.locator("#inst-table thead th[aria-sort]")
             assert sorted_th.count() == 1
+
+            # Verify time range selector on /buscador/
+            page.goto(f"http://127.0.0.1:{port}/buscador/", wait_until="networkidle")
+            page.wait_for_timeout(400)
+            assert page.locator("#f-year-from option").count() >= 5
+            page.locator("#f-year-from").select_option("2020")
+            page.locator("#f-year-to").select_option("2026")
+            page.wait_for_timeout(200)
+            assert "2020–2026" in page.locator("#search-status").inner_text()
+
+            # Verify /datos/ opens on Publicaciones (articles DB) and paginates
+            page.goto(f"http://127.0.0.1:{port}/datos/", wait_until="networkidle")
+            page.wait_for_timeout(400)
+            active_tab = page.locator('#dataset-tabs [role="tab"][aria-selected="true"]').inner_text().strip()
+            assert active_tab == "Publicaciones"
+            assert "Página 1 de" in page.locator("#datos-page-info").inner_text()
+            page.locator("#datos-next").click()
+            page.wait_for_timeout(150)
+            assert "Página 2 de" in page.locator("#datos-page-info").inner_text()
 
             # Verify mobile 390x844 has zero horizontal overflow on all routes
             mobile = browser.new_context(viewport={"width": 390, "height": 844})

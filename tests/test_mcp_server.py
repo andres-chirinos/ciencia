@@ -347,7 +347,7 @@ def test_resources_and_prompts(mcp_server: BiblioMCPServer) -> None:
         "params": {"uri": "odkn://bolivia-science/.odkn/manifest.json"},
     })
     manifest_data = json.loads(read_manifest["result"]["contents"][0]["text"])
-    assert len(manifest_data["concepts"]) == 37
+    assert len(manifest_data["concepts"]) == 38
 
     read_svc = mcp_server.handle_message({
         "jsonrpc": "2.0",
@@ -444,7 +444,7 @@ def test_streamable_http_endpoints(mcp_server: BiblioMCPServer) -> None:
     assert wk_odkn_json["okf_version"] == "0.3"
     assert wk_odkn_json["bundle_subpath"] == "knowledge"
     assert wk_odkn_json["mcp"]["protocolVersion"] == PROTOCOL_VERSION
-    assert len(wk_odkn_json["concepts"]) == 37
+    assert len(wk_odkn_json["concepts"]) == 38
 
     wk_okf = client.get("/.well-known/okf.json")
     assert wk_okf.status_code == 200

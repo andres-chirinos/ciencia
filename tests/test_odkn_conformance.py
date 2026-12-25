@@ -67,8 +67,9 @@ EXPECTED_CONCEPT_IDS = {
     "variables/oa-rate",
     "variables/oa-status",
     "variables/work-type",
-    # rules (2)
+    # rules (3)
     "rules/cobertura-territorial-nacional",
+    "rules/cuarentena-homonimo-unandes",
     "rules/deduplicacion-federada",
     # computations (3)
     "computations/annual-production-bo",
@@ -260,7 +261,14 @@ def test_layer2_layer3_drift_manifest_and_reconciliation() -> None:
     assert rec["reconciliation_checks"]["rows_dropped"] == 0
     assert rec["reconciliation_checks"]["all_csv_parquet_parity"] is True
     assert rec["reconciliation_checks"]["institutions_departments_zero_count"] == ["Tarija", "Pando"]
-    assert rec["reconciliation_checks"]["works_national_aggregate_quarantine_1_0"]["row_count"] == 180
+    assert rec["reconciliation_checks"]["works_national_aggregate_quarantine_1_0"]["row_count"] == 168
+    homonyms = rec["reconciliation_checks"]["quarantined_homonyms"]
+    assert len(homonyms) == 1
+    assert homonyms[0]["institution_id"] == "I4210143738"
+    assert homonyms[0]["institutions_quarantined"] == 1
+    assert homonyms[0]["works_quarantined"] == 12
+    for q_rel in homonyms[0]["quarantine_files"]:
+        assert (REPO_ROOT / q_rel).is_file()
 
 
 def test_odkn_cli_strict_validation_and_schema_index() -> None:

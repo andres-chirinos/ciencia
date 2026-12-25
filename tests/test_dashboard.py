@@ -38,7 +38,7 @@ def test_sync_pages_assets_read_only_domain_output(tmp_path: Path) -> None:
     out_public = tmp_path / "public"
     result = sync_pages_assets(repo_root=REPO_ROOT, public_dir=out_public)
     assert result["datasets_count"] == 5
-    assert result["works_count"] == 180
+    assert result["works_count"] == 168
 
     assert (out_public / ".nojekyll").is_file()
     assert (out_public / "data" / "dashboard_summary.json").is_file()
@@ -53,11 +53,11 @@ def test_sync_pages_assets_read_only_domain_output(tmp_path: Path) -> None:
     catalog = json.loads((out_public / "data" / "datasets_catalog.json").read_text(encoding="utf-8"))
     slugs = [d["slug"] for d in catalog["datasets"]]
     assert slugs == [
+        "bolivia-science-works",
         "bolivia-annual",
         "bolivia-institutions",
         "bolivia-collaborations",
         "bolivia-topics",
-        "bolivia-science-works",
     ]
     for ds in catalog["datasets"]:
         assert len(ds["title"].split()) == 1, f"Dataset tab title must be single word: {ds['title']}"
@@ -80,15 +80,20 @@ def test_fastapi_editorial_routes_and_domain_apis() -> None:
     assert summary.status_code == 200
     sdata = summary.json()
     assert len(sdata["departments"]) == 9
-    assert sdata["kpis"]["corpus_works_count"] == 180
+    assert sdata["kpis"]["corpus_works_count"] == 168
+    assert sdata["kpis"]["active_institutions"] == 24
+    inst_ids = {i["institution_id"] for i in sdata["institutions"]}
+    assert "I4210143738" not in inst_ids, "UNANDES homonym must be quarantined"
 
     datasets = client.get("/api/datasets")
     assert datasets.status_code == 200
     assert datasets.json()["count"] == 5
 
-    search = client.get("/api/search", params={"q": "Bolivia", "limit": 5})
+    search = client.get("/api/search", params={"year_from": 2020, "year_to": 2026, "limit": 20})
     assert search.status_code == 200
     assert search.json()["count"] >= 1
+    for w in search.json()["works"]:
+        assert 2020 <= int(w["year"]) <= 2026
 
     # Technical /catalogo and legacy /api/okf/catalog are retired
     assert client.get("/catalogo").status_code == 404
