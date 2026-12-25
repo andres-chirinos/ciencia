@@ -22,6 +22,24 @@ DEFAULT_PUBLIC_DIR = REPO_ROOT / "dashboard" / "public"
 # classifications/crosswalks stay inside `knowledge/` and `data/processed/`).
 THEMATIC_DATASETS: tuple[dict[str, Any], ...] = (
     {
+        "slug": "bolivia-science-works",
+        "file_stem": "bolivia_works",
+        "title": "Publicaciones",
+        "subtitle": "Base de datos completa de artículos y publicaciones científicas de Bolivia",
+        "description": "Todos los artículos verificados con afiliación boliviana: título, autoría, institución, disciplina, modalidad de acceso abierto, año y citaciones.",
+        "period": "2000–2026",
+        "visible_columns": [
+            {"key": "year", "label": "Año", "type": "number"},
+            {"key": "title", "label": "Título", "type": "work_link"},
+            {"key": "authors", "label": "Autoría", "type": "authors"},
+            {"key": "primary_institution", "label": "Institución", "type": "text"},
+            {"key": "primary_topic", "label": "Disciplina", "type": "discipline"},
+            {"key": "oa_status", "label": "Acceso", "type": "oa_status"},
+            {"key": "cited_by_count", "label": "Citaciones", "type": "number"},
+        ],
+        "extra_keys": ("oa_url", "url", "work_type"),
+    },
+    {
         "slug": "bolivia-annual",
         "file_stem": "bolivia_annual",
         "title": "Serie",
@@ -43,7 +61,7 @@ THEMATIC_DATASETS: tuple[dict[str, Any], ...] = (
         "file_stem": "bolivia_institutions",
         "title": "Instituciones",
         "subtitle": "Universidades, centros y repositorios bolivianos con producción académica",
-        "description": "Directorio departamental de 25 instituciones bolivianas con volumen de obras, acceso abierto, citas e índice estimado.",
+        "description": "Directorio departamental de 24 instituciones bolivianas verificadas con volumen de obras, acceso abierto, citas e índice estimado.",
         "period": "2010–2026",
         "visible_columns": [
             {"key": "rank", "label": "Posición", "type": "number"},
@@ -85,22 +103,6 @@ THEMATIC_DATASETS: tuple[dict[str, Any], ...] = (
             {"key": "cited_by_count", "label": "Citaciones", "type": "number"},
             {"key": "share_pct", "label": "Participación", "type": "percent"},
             {"key": "growth_2015_2025_pct", "label": "Crecimiento", "type": "percent"},
-        ],
-    },
-    {
-        "slug": "bolivia-science-works",
-        "file_stem": "bolivia_works",
-        "title": "Publicaciones",
-        "subtitle": "Corpus bibliográfico de publicaciones científicas con afiliación boliviana",
-        "description": "Muestra de 180 publicaciones con título, autoría, año, disciplina, modalidad de acceso abierto y citas.",
-        "period": "2000–2026",
-        "visible_columns": [
-            {"key": "year", "label": "Año", "type": "number"},
-            {"key": "title", "label": "Título", "type": "text"},
-            {"key": "primary_institution", "label": "Institución", "type": "text"},
-            {"key": "primary_topic", "label": "Disciplina", "type": "discipline"},
-            {"key": "oa_status", "label": "Acceso", "type": "oa_status"},
-            {"key": "cited_by_count", "label": "Citaciones", "type": "number"},
         ],
     },
 )
@@ -194,7 +196,9 @@ def sync_pages_assets(
             works_records = [_coerce_work_record(r) for r in rows]
 
         visible_keys = [col["key"] for col in spec["visible_columns"]]
-        preview_rows = [{k: row.get(k, "") for k in visible_keys} for row in rows]
+        extra_keys = list(spec.get("extra_keys", ()))
+        export_keys = [*visible_keys, *(k for k in extra_keys if k not in visible_keys)]
+        preview_rows = [{k: row.get(k, "") for k in export_keys} for row in rows]
 
         catalog_entries.append({
             "slug": spec["slug"],

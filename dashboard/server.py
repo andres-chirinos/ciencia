@@ -166,6 +166,8 @@ def create_app(
         q: str = Query(default=""),
         topic: str | None = Query(default=None),
         oa_status: str | None = Query(default=None),
+        year_from: int | None = Query(default=None, ge=1900, le=2100),
+        year_to: int | None = Query(default=None, ge=1900, le=2100),
         limit: int = Query(default=40, ge=1, le=200),
     ) -> dict[str, Any]:
         works_csv = resolved_data_dir / "bolivia_works.csv"
@@ -175,6 +177,12 @@ def create_app(
         results: list[dict[str, Any]] = []
         with works_csv.open("r", encoding="utf-8", newline="") as handle:
             for row in csv.DictReader(handle):
+                raw_year = str(row.get("year", "")).strip()
+                row_year = int(raw_year) if raw_year.isdigit() else 0
+                if year_from is not None and row_year < year_from:
+                    continue
+                if year_to is not None and row_year > year_to:
+                    continue
                 if topic and str(row.get("primary_topic", "")).lower() != topic.lower():
                     continue
                 if oa_status and str(row.get("oa_status", "")).lower() != oa_status.lower():

@@ -4,7 +4,7 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
 
 <EditorialLayout
   title="Buscador"
-  subtitle="Consulta local sobre publicaciones científicas bolivianas, filtrable por disciplina, modalidad de acceso abierto y tipo de obra."
+  subtitle="Consulta local sobre publicaciones científicas bolivianas, filtrable por período, disciplina, modalidad de acceso abierto y tipo de obra."
   activeRoute="buscador"
 >
   <section class="grid-asymmetric">
@@ -25,6 +25,16 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
           style="flex: 1 1 240px;"
           placeholder="Título, autoría, institución o tema…"
         />
+
+        <label for="f-year-from" class="sr-only">Año desde</label>
+        <select id="f-year-from" class="obs-select" aria-label="Año desde">
+          <option value="">Desde</option>
+        </select>
+
+        <label for="f-year-to" class="sr-only">Año hasta</label>
+        <select id="f-year-to" class="obs-select" aria-label="Año hasta">
+          <option value="">Hasta</option>
+        </select>
 
         <label for="f-topic" class="sr-only">Disciplina</label>
         <select id="f-topic" class="obs-select">
@@ -74,12 +84,25 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
         <select id="f-sort" class="obs-select">
           <option value="citations">Más citadas</option>
           <option value="recent">Más recientes</option>
+          <option value="oldest">Más antiguas</option>
           <option value="title">Alfabético</option>
         </select>
       </div>
     </div>
 
     <ul id="search-works-list" class="work-list"></ul>
+
+    <div
+      id="search-pagination"
+      class="obs-controls"
+      style="justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);"
+    >
+      <span id="search-page-info" class="obs-inline-status"></span>
+      <div class="obs-controls">
+        <button type="button" id="search-prev" class="obs-btn">Anterior</button>
+        <button type="button" id="search-next" class="obs-btn">Siguiente</button>
+      </div>
+    </div>
   </section>
 </EditorialLayout>
 
@@ -97,11 +120,15 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
     Cerrado: '#B84A39',
   };
 
+  const PAGE_SIZE = 25;
+
   const init = async () => {
     const payload = await loadWorks();
     const allWorks = payload.works || [];
 
     const qInput = document.getElementById('q-input') as HTMLInputElement | null;
+    const yearFromSel = document.getElementById('f-year-from') as HTMLSelectElement | null;
+    const yearToSel = document.getElementById('f-year-to') as HTMLSelectElement | null;
     const topicSel = document.getElementById('f-topic') as HTMLSelectElement | null;
     const accessSel = document.getElementById('f-access') as HTMLSelectElement | null;
     const typeSel = document.getElementById('f-type') as HTMLSelectElement | null;
@@ -111,6 +138,27 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
     const captionEl = document.getElementById('results-caption');
     const listEl = document.getElementById('search-works-list');
     const chartEl = document.getElementById('chart-search-oa');
+    const pageInfoEl = document.getElementById('search-page-info');
+    const prevBtn = document.getElementById('search-prev') as HTMLButtonElement | null;
+    const nextBtn = document.getElementById('search-next') as HTMLButtonElement | null;
+
+    const years = Array.from(
+      new Set(allWorks.map((w) => Number(w.year || 0)).filter((y) => y > 0))
+    ).sort((a, b) => a - b);
+
+    if (yearFromSel && yearToSel) {
+      for (const y of years) {
+        const optFrom = document.createElement('option');
+        optFrom.value = String(y);
+        optFrom.textContent = `Desde ${y}`;
+        yearFromSel.appendChild(optFrom);
+
+        const optTo = document.createElement('option');
+        optTo.value = String(y);
+        optTo.textContent = `Hasta ${y}`;
+        yearToSel.appendChild(optTo);
+      }
+    }
 
     const topics = Array.from(
       new Set(allWorks.map((w) => String(w.primary_topic || '')).filter(Boolean))
@@ -138,6 +186,10 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
 
     const params = new URLSearchParams(window.location.search);
     if (qInput && params.get('q')) qInput.value = params.get('q') || '';
+    if (yearFromSel && params.get('from')) yearFromSel.value = params.get('from') || '';
+    if (yearToSel && params.get('to')) yearToSel.value = params.get('to') || '';
+
+    let currentPage = 1;
 
     const buildCitation = (w: Record<string, any>) => {
       const authors = String(w.authors || 'Autoría institucional').split(';').slice(0, 3).join(', ');
@@ -150,12 +202,19 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
 
     const render = () => {
       const q = (qInput?.value || '').trim().toLowerCase();
+      const rawFrom = Number(yearFromSel?.value || 0);
+      const rawTo = Number(yearToSel?.value || 0);
+      const minYear = rawFrom && rawTo ? Math.min(rawFrom, rawTo) : rawFrom;
+      const maxYear = rawFrom && rawTo ? Math.max(rawFrom, rawTo) : rawTo;
       const topic = topicSel?.value || '';
       const access = accessSel?.value || '';
       const wtype = typeSel?.value || '';
       const sort = sortSel?.value || 'citations';
 
       const filtered = allWorks.filter((w) => {
+        const y = Number(w.year || 0);
+        if (minYear && y < minYear) return false;
+        if (maxYear && y > maxYear) return false;
         if (topic && String(w.primary_topic || '') !== topic) return false;
         if (access && String(w.oa_status || '') !== access) return false;
         if (wtype && String(w.work_type || '') !== wtype) return false;
@@ -167,16 +226,35 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
 
       filtered.sort((a, b) => {
         if (sort === 'recent') return Number(b.year || 0) - Number(a.year || 0);
+        if (sort === 'oldest') return Number(a.year || 0) - Number(b.year || 0);
         if (sort === 'title') return String(a.title || '').localeCompare(String(b.title || ''), 'es');
         return Number(b.cited_by_count || 0) - Number(a.cited_by_count || 0);
       });
 
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const startIdx = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+      const periodNote =
+        minYear || maxYear
+          ? ` (${minYear || years[0] || ''}–${maxYear || years[years.length - 1] || ''})`
+          : '';
       if (statusEl) {
-        statusEl.textContent = `${formatInt(filtered.length)} de ${formatInt(allWorks.length)} publicaciones coinciden con la consulta.`;
+        statusEl.textContent = `${formatInt(filtered.length)} de ${formatInt(allWorks.length)} publicaciones coinciden con la consulta${periodNote}.`;
       }
       if (captionEl) {
-        captionEl.textContent = `Mostrando ${formatInt(Math.min(filtered.length, 40))} de ${formatInt(filtered.length)} obras`;
+        const endNum = Math.min(filtered.length, startIdx + pageItems.length);
+        captionEl.textContent =
+          filtered.length > 0
+            ? `Mostrando ${formatInt(startIdx + 1)}–${formatInt(endNum)} de ${formatInt(filtered.length)} obras`
+            : '0 obras encontradas';
       }
+      if (pageInfoEl) {
+        pageInfoEl.textContent = `Página ${currentPage} de ${totalPages}`;
+      }
+      if (prevBtn) prevBtn.disabled = currentPage <= 1;
+      if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
 
       if (chartEl) {
         const counts = new Map<string, number>();
@@ -210,14 +288,13 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
       }
 
       if (listEl) {
-        if (filtered.length === 0) {
+        if (pageItems.length === 0) {
           listEl.innerHTML =
             '<li class="work-row"><p class="obs-inline-status">No se encontraron publicaciones para los filtros seleccionados.</p></li>';
           return;
         }
 
-        listEl.innerHTML = filtered
-          .slice(0, 40)
+        listEl.innerHTML = pageItems
           .map((w, idx) => {
             const title = escapeHtml(w.title || 'Sin título');
             const href = String(w.oa_url || w.url || '');
@@ -250,7 +327,7 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
 
         listEl.querySelectorAll<HTMLButtonElement>('button[data-copy-idx]').forEach((btn) => {
           btn.addEventListener('click', async () => {
-            const item = filtered[Number(btn.dataset.copyIdx)];
+            const item = pageItems[Number(btn.dataset.copyIdx)];
             if (!item) return;
             try {
               await navigator.clipboard.writeText(buildCitation(item));
@@ -266,21 +343,42 @@ import EditorialLayout from '../layouts/EditorialLayout.astro';
       }
     };
 
+    const resetPageAndRender = () => {
+      currentPage = 1;
+      render();
+    };
+
     document.getElementById('search-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
+      resetPageAndRender();
+    });
+    qInput?.addEventListener('input', resetPageAndRender);
+    yearFromSel?.addEventListener('change', resetPageAndRender);
+    yearToSel?.addEventListener('change', resetPageAndRender);
+    topicSel?.addEventListener('change', resetPageAndRender);
+    accessSel?.addEventListener('change', resetPageAndRender);
+    typeSel?.addEventListener('change', resetPageAndRender);
+    sortSel?.addEventListener('change', resetPageAndRender);
+
+    prevBtn?.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage -= 1;
+        render();
+      }
+    });
+    nextBtn?.addEventListener('click', () => {
+      currentPage += 1;
       render();
     });
-    qInput?.addEventListener('input', render);
-    topicSel?.addEventListener('change', render);
-    accessSel?.addEventListener('change', render);
-    typeSel?.addEventListener('change', render);
-    sortSel?.addEventListener('change', render);
+
     resetBtn?.addEventListener('click', () => {
       if (qInput) qInput.value = '';
+      if (yearFromSel) yearFromSel.value = '';
+      if (yearToSel) yearToSel.value = '';
       if (topicSel) topicSel.value = '';
       if (accessSel) accessSel.value = '';
       if (typeSel) typeSel.value = '';
-      render();
+      resetPageAndRender();
     });
 
     render();
