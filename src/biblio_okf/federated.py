@@ -110,16 +110,44 @@ def merge_works(existing: Work, incoming: Work) -> Work:
     if not existing.url and incoming.url:
         existing.url = incoming.url
 
+    if (not existing.oa_status or existing.oa_status == "closed") and incoming.oa_status:
+        existing.oa_status = incoming.oa_status
+    if not existing.primary_institution_id and incoming.primary_institution_id:
+        existing.primary_institution_id = incoming.primary_institution_id
+    if not existing.primary_ror_id and incoming.primary_ror_id:
+        existing.primary_ror_id = incoming.primary_ror_id
+    if not existing.codigo_ine_dep and incoming.codigo_ine_dep:
+        existing.codigo_ine_dep = incoming.codigo_ine_dep
+    if not existing.field_id and incoming.field_id:
+        existing.field_id = incoming.field_id
+    if not existing.field_name and incoming.field_name:
+        existing.field_name = incoming.field_name
+    existing.is_scielo_bolivia = existing.is_scielo_bolivia or incoming.is_scielo_bolivia
+    if not existing.pmcid and incoming.pmcid:
+        existing.pmcid = incoming.pmcid
+    existing.funder_names = _merge_unique_lists(existing.funder_names, incoming.funder_names)
+    if not existing.license and incoming.license:
+        existing.license = incoming.license
+    if not existing.publisher and incoming.publisher:
+        existing.publisher = incoming.publisher
+    existing.orcid_count = max(existing.orcid_count, incoming.orcid_count)
+    existing.influential_citations = max(
+        existing.influential_citations,
+        incoming.influential_citations,
+    )
+    existing.reference_count = max(existing.reference_count, incoming.reference_count)
+
     existing.cited_by_count = max(existing.cited_by_count, incoming.cited_by_count)
     existing.raw_ids.update(incoming.raw_ids)
     return existing
 
 
 def deduplicate_works(works: list[Work]) -> list[Work]:
-    """Deduplicate works deterministically by DOI -> arXiv ID -> normalized title+year."""
+    """Deduplicate works deterministically by DOI -> arXiv ID -> PMID -> normalized title+year."""
     canonical_list: list[Work] = []
     doi_index: dict[str, Work] = {}
     arxiv_index: dict[str, Work] = {}
+    pmid_index: dict[str, Work] = {}
     title_year_index: dict[str, Work] = {}
 
     for raw_work in works:
@@ -135,6 +163,8 @@ def deduplicate_works(works: list[Work]) -> list[Work]:
             match = doi_index[work.doi]
         elif work.arxiv_id and work.arxiv_id in arxiv_index:
             match = arxiv_index[work.arxiv_id]
+        elif work.pmid and work.pmid in pmid_index:
+            match = pmid_index[work.pmid]
         elif ty_key and ty_key in title_year_index:
             match = title_year_index[ty_key]
 
@@ -148,6 +178,8 @@ def deduplicate_works(works: list[Work]) -> list[Work]:
             doi_index[merged.doi] = merged
         if merged.arxiv_id:
             arxiv_index[merged.arxiv_id] = merged
+        if merged.pmid:
+            pmid_index[merged.pmid] = merged
         merged_title = normalize_title(merged.title)
         if merged_title:
             title_year_index[f"{merged_title}|{merged.year or ''}"] = merged

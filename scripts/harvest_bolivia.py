@@ -15,7 +15,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import random
+import re
 import sys
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime
@@ -29,13 +31,33 @@ import pyarrow.parquet as pq
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT_DIR = REPO_ROOT / "data" / "processed" / "datasets"
-USER_AGENT = "BiblioOKF-BoliviaHarvester/0.1 (+https://github.com/andres-chirinos/ciencia)"
+USER_AGENT = "BiblioOKF-BoliviaHarvester/0.2 (+https://github.com/andres-chirinos/ciencia)"
 
 OPENALEX_WORKS_URL = "https://api.openalex.org/works"
 ARXIV_QUERY_URL = "https://export.arxiv.org/api/query"
 SCIELO_SEARCH_URL = "https://search.scielo.org/"
-# Known OpenAlex homonym collisions (e.g. UNANDES Bolivia I4210143738 conflated with Colombia/Venezuela/Chile).
-HOMONYM_QUARANTINE_IDS: frozenset[str] = frozenset({"I4210143738"})
+# All 8 audited OpenAlex Bolivian homonym collisions (quarantined in data/processed/quarantine/).
+HOMONYM_QUARANTINE_IDS: frozenset[str] = frozenset(
+    {
+        "I4210143738",  # Universidad de Los Andes (UNANDES - CO/VE/CL collision)
+        "I120753068",   # Universidad La Salle (CO/MX/PH collision)
+        "I4210146931",  # Universidad Andina Simón Bolívar (UASB Sede Ecuador collision)
+        "I4210107451",  # Universidad Loyola (ES/CO collision)
+        "I4210108197",  # Universidad Central / UNICEN (AR/CO/CL/CU collision)
+        "I4210123397",  # Plan International (global HQ collision)
+        "I4210149083",  # Universidad Unidad (bare word "Unidad" collision)
+        "I4210133381",  # Universidad Latinoamericana / ULAT (MX/PE collision)
+    }
+)
+
+
+def _openalex_bo_filter(*extra: str) -> str:
+    """Build OpenAlex Bolivia filter excluding all 8 audited institutional homonyms."""
+    parts = ["authorships.institutions.country_code:BO"]
+    for hid in sorted(HOMONYM_QUARANTINE_IDS):
+        parts.append(f"authorships.institutions.id:!{hid}")
+    parts.extend(p for p in extra if p)
+    return ",".join(parts)
 
 # Canonical Bolivian academic & research institutions with real ROR & OpenAlex-style IDs.
 BOLIVIA_INSTITUTIONS_SEED: list[dict[str, Any]] = [
@@ -631,19 +653,27 @@ def _canonical_openalex_id(raw_id: str | None) -> str:
     return ""
 
 
-def _try_live_harvest(timeout_sec: float = 5.0) -> dict[str, Any] | None:
+def _try_live_harvest(timeout_sec: float = 10.0) -> dict[str, Any] | None:
     """Attempt live harvest from OpenAlex (+ optional arXiv/SciELO enrichment).
 
+    Applies all 8 audited homonym exclusions (`HOMONYM_QUARANTINE_IDS`), supports
+    `OPENALEX_API_KEY`, recovers `>100`-author truncated works via single-entity
+    GET `/works/<id>`, and filters arXiv author-name false positives.
     Returns parsed raw payload dict on success, or None if unreachable.
     """
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+    api_key = (os.environ.get("OPENALEX_API_KEY") or "").strip()
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    bo_filter = _openalex_bo_filter()
+
     try:
         with httpx.Client(timeout=timeout_sec, headers=headers, follow_redirects=True) as client:
-            # 1. Annual production (2010-2026) total + OA
+            # 1. Annual production (2010-2026) total + OA (excluding all 8 audited homonyms)
             r_annual = client.get(
                 OPENALEX_WORKS_URL,
                 params={
-                    "filter": "authorships.institutions.country_code:BO,publication_year:2010-2026",
+                    "filter": _openalex_bo_filter("publication_year:2010-2026"),
                     "group_by": "publication_year",
                 },
             )
@@ -653,50 +683,55 @@ def _try_live_harvest(timeout_sec: float = 5.0) -> dict[str, Any] | None:
             r_annual_oa = client.get(
                 OPENALEX_WORKS_URL,
                 params={
-                    "filter": "authorships.institutions.country_code:BO,open_access.is_oa:true,publication_year:2010-2026",
+                    "filter": _openalex_bo_filter("open_access.is_oa:true", "publication_year:2010-2026"),
                     "group_by": "publication_year",
                 },
             )
             annual_oa_groups = r_annual_oa.json().get("group_by", []) if r_annual_oa.status_code == 200 else []
 
-            # 2. Top Bolivian institutions directly from /institutions + works group_by
+            # 2. Bolivian institutions directly from /institutions (per-page=60 covers Tarija & Pando)
             r_inst_entities = client.get(
                 "https://api.openalex.org/institutions",
                 params={
                     "filter": "country_code:BO",
                     "sort": "works_count:desc",
-                    "per-page": "25",
+                    "per-page": "60",
                 },
             )
-            inst_entities = r_inst_entities.json().get("results", []) if r_inst_entities.status_code == 200 else []
+            raw_insts = r_inst_entities.json().get("results", []) if r_inst_entities.status_code == 200 else []
+            inst_entities = [
+                inst
+                for inst in raw_insts
+                if str(inst.get("id") or "").rsplit("/", 1)[-1] not in HOMONYM_QUARANTINE_IDS
+            ]
 
-            # 3. International collaborations
+            # 3. International collaborations (homonym-filtered)
             r_collab = client.get(
                 OPENALEX_WORKS_URL,
                 params={
-                    "filter": "authorships.institutions.country_code:BO",
+                    "filter": bo_filter,
                     "group_by": "authorships.countries",
                 },
             )
             r_collab.raise_for_status()
             collab_groups = r_collab.json().get("group_by", [])
 
-            # 4. Fields / Topics
+            # 4. Fields / Topics (homonym-filtered)
             r_topics = client.get(
                 OPENALEX_WORKS_URL,
                 params={
-                    "filter": "authorships.institutions.country_code:BO",
+                    "filter": bo_filter,
                     "group_by": "primary_topic.field.id",
                 },
             )
             r_topics.raise_for_status()
             topic_groups = r_topics.json().get("group_by", [])
 
-            # 5. Top cited & recent works (two pages)
+            # 5. Top cited & recent works (homonym-filtered)
             r_top = client.get(
                 OPENALEX_WORKS_URL,
                 params={
-                    "filter": "authorships.institutions.country_code:BO",
+                    "filter": bo_filter,
                     "sort": "cited_by_count:desc",
                     "per-page": "80",
                 },
@@ -707,7 +742,7 @@ def _try_live_harvest(timeout_sec: float = 5.0) -> dict[str, Any] | None:
             r_recent = client.get(
                 OPENALEX_WORKS_URL,
                 params={
-                    "filter": "authorships.institutions.country_code:BO",
+                    "filter": bo_filter,
                     "sort": "publication_date:desc",
                     "per-page": "80",
                 },
@@ -715,31 +750,80 @@ def _try_live_harvest(timeout_sec: float = 5.0) -> dict[str, Any] | None:
             r_recent.raise_for_status()
             recent_works = r_recent.json().get("results", [])
 
-            # 6. Optional arXiv Bolivia enrichment (best-effort)
+            # Recover full authorships for >100-author consortium works where list API truncated BO affiliation
+            combined_works: list[dict[str, Any]] = []
+            for w in top_works + recent_works:
+                auths = w.get("authorships") or []
+                has_bo_inst = any(
+                    (inst.get("country_code") == "BO")
+                    and (str(inst.get("id") or "").rsplit("/", 1)[-1] not in HOMONYM_QUARANTINE_IDS)
+                    for a in auths
+                    for inst in (a.get("institutions") or [])
+                )
+                if not has_bo_inst and len(auths) >= 100:
+                    oa_tail = str(w.get("id") or "").rsplit("/", 1)[-1]
+                    if oa_tail.startswith("W"):
+                        try:
+                            r_single = client.get(f"{OPENALEX_WORKS_URL}/{oa_tail}")
+                            if r_single.status_code == 200:
+                                w = r_single.json()
+                        except (httpx.HTTPError, OSError, ValueError):
+                            pass
+                combined_works.append(w)
+
+            # 6. Optional arXiv Bolivia enrichment (excludes author-first-name false positives like Bolivia Cuevas-Otahola)
             arxiv_entries: list[dict[str, Any]] = []
             try:
                 r_arxiv = client.get(
                     ARXIV_QUERY_URL,
-                    params={"search_query": "all:Bolivia", "start": "0", "max_results": "20"},
+                    params={
+                        "search_query": '(ti:"Bolivia" OR abs:"Bolivia") ANDNOT au:Bolivia',
+                        "start": "0",
+                        "max_results": "25",
+                    },
+                    timeout=max(timeout_sec, 30.0),
                 )
                 if r_arxiv.status_code == 200 and "<!DOCTYPE" not in r_arxiv.text and "<!ENTITY" not in r_arxiv.text:
                     root = ET.fromstring(r_arxiv.text)
-                    ns = {"atom": "http://www.w3.org/2005/Atom"}
+                    ns = {
+                        "atom": "http://www.w3.org/2005/Atom",
+                        "arxiv": "http://arxiv.org/schemas/atom",
+                    }
                     for entry in root.findall("atom:entry", ns):
-                        title = (entry.findtext("atom:title", default="", namespaces=ns) or "").strip()
-                        summary = (entry.findtext("atom:summary", default="", namespaces=ns) or "").strip()
+                        title = " ".join((entry.findtext("atom:title", default="", namespaces=ns) or "").split())
+                        summary = " ".join((entry.findtext("atom:summary", default="", namespaces=ns) or "").split())
                         published = (entry.findtext("atom:published", default="", namespaces=ns) or "")[:10]
                         link_id = (entry.findtext("atom:id", default="", namespaces=ns) or "").strip()
                         authors = [
                             (a.findtext("atom:name", default="", namespaces=ns) or "").strip()
                             for a in entry.findall("atom:author", ns)
                         ]
+                        affs = [
+                            (af.text or "").strip()
+                            for af in entry.findall(".//arxiv:affiliation", ns)
+                            if (af.text or "").strip()
+                        ]
+                        cats = [
+                            c.attrib.get("term", "").strip()
+                            for c in entry.findall("atom:category", ns)
+                            if c.attrib.get("term", "").strip()
+                        ]
+                        if any("bolivia" in a.lower() for a in authors) and "bolivia" not in f"{title} {summary}".lower():
+                            continue
+                        raw_aid = link_id.rsplit("/", 1)[-1]
+                        clean_aid = re.sub(r"v\d+$", "", raw_aid)
+                        entry_doi = _normalize_doi(entry.findtext("arxiv:doi", default="", namespaces=ns))
+                        if not entry_doi and re.match(r"^\d{4}\.\d{4,5}$", clean_aid):
+                            entry_doi = f"10.48550/arXiv.{clean_aid}"
                         arxiv_entries.append({
-                            "id": link_id.rsplit("/", 1)[-1],
-                            "title": " ".join(title.split()),
-                            "abstract": " ".join(summary.split()),
+                            "id": clean_aid,
+                            "doi": entry_doi,
+                            "title": title,
+                            "abstract": summary,
                             "publication_date": published,
                             "authors": authors,
+                            "affiliations": affs,
+                            "categories": cats,
                             "url": link_id,
                         })
             except (httpx.HTTPError, ET.ParseError, OSError, ValueError) as exc:
@@ -751,7 +835,7 @@ def _try_live_harvest(timeout_sec: float = 5.0) -> dict[str, Any] | None:
                 "inst_entities": inst_entities,
                 "collab_groups": collab_groups,
                 "topic_groups": topic_groups,
-                "works": top_works + recent_works,
+                "works": combined_works,
                 "arxiv_entries": arxiv_entries,
             }
     except (httpx.HTTPError, OSError, ValueError) as exc:
@@ -1135,6 +1219,14 @@ def _transform_live_harvest(raw: dict[str, Any]) -> tuple[
     df_topics = pd.DataFrame(topic_rows) if len(topic_rows) >= 5 else b_topics
 
     # 5. Live works from OpenAlex + arXiv
+    dept_by_inst_name: dict[str, str] = {}
+    if not df_inst.empty and "name" in df_inst.columns and "department" in df_inst.columns:
+        dept_by_inst_name = {
+            str(r["name"]).strip().lower(): str(r["department"]).strip()
+            for r in df_inst.to_dict(orient="records")
+            if str(r.get("name", "")).strip() and str(r.get("department", "")).strip()
+        }
+
     seen_ids: set[str] = set()
     works_rows: list[dict[str, Any]] = []
     for w in raw.get("works", []):
@@ -1148,17 +1240,22 @@ def _transform_live_harvest(raw: dict[str, Any]) -> tuple[
         authors = [a.get("author", {}).get("display_name", "") for a in authorships if a.get("author")]
         insts: list[str] = []
         countries: list[str] = []
-        primary_inst = "Institución Boliviana"
+        primary_inst = ""
         for a in authorships:
             for inst in a.get("institutions", []) or []:
+                inst_id_tail = str(inst.get("id") or "").rsplit("/", 1)[-1]
+                if inst_id_tail in HOMONYM_QUARANTINE_IDS:
+                    continue
                 name = inst.get("display_name")
                 if name and name not in insts:
                     insts.append(name)
-                if inst.get("country_code") == "BO" and name and primary_inst == "Institución Boliviana":
+                if inst.get("country_code") == "BO" and name and not primary_inst:
                     primary_inst = name
             for cc in a.get("countries", []) or []:
                 if cc and cc not in countries:
                     countries.append(cc)
+        if not primary_inst:
+            primary_inst = "Institución Boliviana"
         if "BO" not in countries:
             countries.insert(0, "BO")
 
@@ -1179,6 +1276,8 @@ def _transform_live_harvest(raw: dict[str, Any]) -> tuple[
         if "openalex.org/works/" in landing_url:
             landing_url = canonical_oa
 
+        resolved_dept = dept_by_inst_name.get(primary_inst.lower(), "Bolivia")
+
         works_rows.append({
             "id": short_id,
             "openalex_id": canonical_oa,
@@ -1190,7 +1289,7 @@ def _transform_live_harvest(raw: dict[str, Any]) -> tuple[
             "authors": "; ".join(a for a in authors if a),
             "institutions": "; ".join(insts),
             "primary_institution": primary_inst,
-            "department": "Bolivia",
+            "department": resolved_dept,
             "countries": "; ".join(countries),
             "year": int(w.get("publication_year") or 2024),
             "publication_date": str(w.get("publication_date") or ""),
@@ -1208,30 +1307,54 @@ def _transform_live_harvest(raw: dict[str, Any]) -> tuple[
             "sources": "openalex",
         })
 
+    arxiv_cat_topics = {
+        "econ": "Ciencias Sociales y Economía",
+        "q-fin": "Ciencias Sociales y Economía",
+        "q-bio": "Ciencias Agrícolas y Biológicas",
+        "cs": "Ingeniería y Computación",
+        "eess": "Ingeniería y Computación",
+        "math": "Matemáticas y Estadística",
+        "stat": "Matemáticas y Estadística",
+        "astro-ph": "Física y Astronomía",
+        "physics": "Física y Astronomía",
+        "hep-": "Física y Astronomía",
+        "cond-mat": "Física y Astronomía",
+    }
+
     for ax in raw.get("arxiv_entries", []):
-        aid = ax["id"]
-        if aid in seen_ids:
+        aid = re.sub(r"v\d+$", "", str(ax["id"]).strip())
+        if not aid or aid in seen_ids:
             continue
         seen_ids.add(aid)
         yr = int(ax["publication_date"][:4]) if ax["publication_date"][:4].isdigit() else 2024
+        affs = [str(a).strip() for a in (ax.get("affiliations") or []) if str(a).strip()]
+        cats = [str(c).strip() for c in (ax.get("categories") or []) if str(c).strip()]
+        primary_cat = cats[0].lower() if cats else ""
+        inferred_topic = next(
+            (label for prefix, label in arxiv_cat_topics.items() if primary_cat.startswith(prefix)),
+            "Ciencias Interdisciplinarias",
+        )
+        ax_doi = str(ax.get("doi") or "").strip()
+        if not ax_doi and re.match(r"^\d{4}\.\d{4,5}$", aid):
+            ax_doi = f"10.48550/arXiv.{aid}"
         works_rows.append({
             "id": f"arxiv:{aid}",
             "openalex_id": "",
-            "doi": f"10.48550/arXiv.{aid}",
+            "doi": ax_doi,
             "arxiv_id": aid,
             "pmid": "",
             "title": ax["title"],
             "abstract": ax["abstract"],
             "authors": "; ".join(ax["authors"]),
-            "institutions": "Bolivia Research Network",
-            "primary_institution": "Bolivia Research Network",
+            "institutions": "; ".join(affs),
+            "primary_institution": affs[0] if affs else "",
             "department": "Bolivia",
             "countries": "BO",
             "year": yr,
             "publication_date": ax["publication_date"],
             "venue": "arXiv Preprint",
-            "primary_topic": "Física y Astronomía",
-            "topics": "arXiv; Bolivia",
+            "primary_topic": inferred_topic,
+            "topics": "; ".join(cats[:4]) if cats else "arXiv",
             "is_open_access": True,
             "oa_status": "green",
             "oa_url": f"https://arxiv.org/pdf/{aid}.pdf",
@@ -1246,7 +1369,7 @@ def _transform_live_harvest(raw: dict[str, Any]) -> tuple[
     df_works = pd.DataFrame(works_rows) if len(works_rows) >= 20 else b_works
     meta = {
         "data_mode": "live_openalex",
-        "note": "Live harvest from OpenAlex API (+ arXiv enrichment).",
+        "note": "Live harvest from OpenAlex API (homonym-filtered) + clean arXiv enrichment.",
     }
     return df_works, df_inst, df_collab, df_topics, df_annual, meta
 

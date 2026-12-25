@@ -139,6 +139,20 @@ class Work:
     language: str | None = None
     work_type: str | None = None
     raw_ids: dict[str, str] = field(default_factory=dict)
+    oa_status: str = ""
+    primary_institution_id: str = ""
+    primary_ror_id: str = ""
+    codigo_ine_dep: str = ""
+    field_id: str = ""
+    field_name: str = ""
+    is_scielo_bolivia: bool = False
+    pmcid: str = ""
+    funder_names: list[str] = field(default_factory=list)
+    license: str = ""
+    orcid_count: int = 0
+    influential_citations: int = 0
+    publisher: str = ""
+    reference_count: int = 0
 
     def __post_init__(self) -> None:
         if not self.sources and self.source:
@@ -274,15 +288,29 @@ class Work:
             "arxiv_id": self.arxiv_id,
             "openalex_id": self.openalex_id,
             "pmid": self.pmid,
+            "pmcid": self.pmcid or None,
             "year": self.year,
             "publication_date": self.publication_date,
             "venue": self.venue,
+            "publisher": self.publisher or None,
             "authors": list(self.authors),
             "institutions": list(self.institutions),
+            "primary_institution_id": self.primary_institution_id or None,
+            "primary_ror_id": self.primary_ror_id or None,
+            "codigo_ine_dep": self.codigo_ine_dep or None,
             "countries": list(self.countries),
+            "field_id": self.field_id or None,
+            "field_name": self.field_name or None,
             "is_open_access": self.is_open_access,
+            "oa_status": self.oa_status or None,
             "oa_url": self.oa_url if _is_http_url(self.oa_url) else None,
+            "license": self.license or None,
+            "is_scielo_bolivia": True if self.is_scielo_bolivia else None,
+            "funder_names": list(self.funder_names),
+            "orcid_count": self.orcid_count if self.orcid_count > 0 else None,
             "cited_by_count": self.cited_by_count,
+            "influential_citations": self.influential_citations if self.influential_citations > 0 else None,
+            "reference_count": self.reference_count if self.reference_count > 0 else None,
             "topics": list(self.topics),
             "language": self.language,
             "work_type": self.work_type,

@@ -15,7 +15,8 @@ from biblio_okf.models import Work
 
 S2_FIELDS = (
     "paperId,externalIds,url,title,abstract,venue,year,publicationDate,"
-    "citationCount,isOpenAccess,openAccessPdf,fieldsOfStudy,authors,tldr"
+    "citationCount,influentialCitationCount,referenceCount,"
+    "isOpenAccess,openAccessPdf,fieldsOfStudy,authors,tldr"
 )
 
 
@@ -72,6 +73,8 @@ def _parse_s2_paper(item: dict[str, Any]) -> Work:
         language=None,
         work_type="article",
         raw_ids=raw_ids,
+        influential_citations=int(item.get("influentialCitationCount") or 0),
+        reference_count=int(item.get("referenceCount") or 0),
     )
 
 
@@ -82,7 +85,7 @@ class SemanticScholarConnector(BibliographicConnector):
     base_url = "https://api.semanticscholar.org/graph/v1"
 
     def _auth_headers(self) -> dict[str, str] | None:
-        api_key = os.environ.get("SEMANTIC_SCHOLAR_API_KEY")
+        api_key = (os.environ.get("SEMANTIC_SCHOLAR_API_KEY") or "").strip()
         return {"x-api-key": api_key} if api_key else None
 
     def search(
@@ -137,3 +140,45 @@ class SemanticScholarConnector(BibliographicConnector):
             return None
         response.raise_for_status()
         return _parse_s2_paper(response.json())
+
+    def batch_lookup_dois(
+        self,
+        dois: list[str],
+        *,
+        batch_size: int = 500,
+    ) -> dict[str, Work]:
+        """Enrich up to 500 DOIs per single POST /paper/batch call."""
+        norm_dois: list[str] = []
+        seen: set[str] = set()
+        for raw in dois:
+            norm = normalize_doi(raw)
+            if norm and norm not in seen:
+                seen.add(norm)
+                norm_dois.append(norm)
+
+        safe_batch = max(1, min(int(batch_size), 500))
+        headers = {"Content-Type": "application/json"}
+        auth = self._auth_headers()
+        if auth:
+            headers.update(auth)
+
+        matched: dict[str, Work] = {}
+        for idx in range(0, len(norm_dois), safe_batch):
+            chunk = norm_dois[idx : idx + safe_batch]
+            response = self._request(
+                "POST",
+                f"{self.base_url}/paper/batch",
+                params={"fields": S2_FIELDS},
+                headers=headers,
+                json_body={"ids": [f"DOI:{d}" for d in chunk]},
+            )
+            response.raise_for_status()
+            payload = response.json()
+            if not isinstance(payload, list):
+                continue
+            for req_doi, item in zip(chunk, payload):
+                if isinstance(item, dict) and item.get("paperId"):
+                    work = _parse_s2_paper(item)
+                    key = work.doi or req_doi
+                    matched[key] = work
+        return matched

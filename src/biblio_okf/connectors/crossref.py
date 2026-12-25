@@ -9,6 +9,7 @@ from urllib.parse import quote
 from biblio_okf.connectors.base import (
     BibliographicConnector,
     normalize_doi,
+    normalize_license,
     strip_html_tags,
 )
 from biblio_okf.models import Work
@@ -42,6 +43,8 @@ def _parse_crossref_item(item: dict[str, Any]) -> Work:
 
     authors: list[str] = []
     institutions: list[str] = []
+    countries: list[str] = []
+    orcids_seen: set[str] = set()
     for author in item.get("author") or []:
         if not isinstance(author, dict):
             continue
@@ -50,11 +53,16 @@ def _parse_crossref_item(item: dict[str, Any]) -> Work:
         full = " ".join(part for part in (given, family) if part) or (author.get("name") or "").strip()
         if full:
             authors.append(full)
+        raw_orcid = str(author.get("ORCID") or "").strip()
+        if raw_orcid:
+            orcids_seen.add(raw_orcid.lower())
         for aff in author.get("affiliation") or []:
             if isinstance(aff, dict) and aff.get("name"):
                 name = str(aff["name"]).strip()
                 if name and name not in institutions:
                     institutions.append(name)
+                if "bolivia" in name.lower() and "BO" not in countries:
+                    countries.append("BO")
 
     containers = item.get("container-title") or []
     venue = str(containers[0]).strip() if isinstance(containers, list) and containers else None
@@ -62,20 +70,39 @@ def _parse_crossref_item(item: dict[str, Any]) -> Work:
     licenses = item.get("license") or []
     oa_url: str | None = None
     is_oa = False
+    norm_license = ""
     for lic in licenses:
         if isinstance(lic, dict) and lic.get("URL"):
             lic_url = str(lic["URL"])
+            if not norm_license:
+                norm_license = normalize_license(lic_url)
             if "creativecommons.org" in lic_url.lower() or "open" in lic_url.lower():
                 is_oa = True
-                if not oa_url:
-                    oa_url = lic_url
 
     for link in item.get("link") or []:
         if isinstance(link, dict) and link.get("URL"):
+            link_url = str(link["URL"]).strip()
             content_type = str(link.get("content-type", "")).lower()
-            if "pdf" in content_type or link.get("intended-application") == "text-mining":
-                oa_url = str(link["URL"])
+            intended = str(link.get("intended-application", "")).lower()
+            if (
+                "pdf" in content_type
+                or link_url.lower().endswith(".pdf")
+                or intended == "text-mining"
+            ):
+                oa_url = link_url
                 break
+
+    funder_names: list[str] = []
+    seen_funders: set[str] = set()
+    for funder in item.get("funder") or []:
+        if isinstance(funder, dict) and funder.get("name"):
+            fname = str(funder["name"]).strip()
+            if fname and fname.lower() not in seen_funders:
+                seen_funders.add(fname.lower())
+                funder_names.append(fname)
+
+    publisher = str(item.get("publisher") or "").strip()
+    reference_count = int(item.get("reference-count") or 0)
 
     year, pub_date = _extract_date_parts(item)
     subjects = [str(s).strip() for s in (item.get("subject") or []) if str(s).strip()]
@@ -92,7 +119,7 @@ def _parse_crossref_item(item: dict[str, Any]) -> Work:
         abstract=abstract,
         authors=authors,
         institutions=institutions,
-        countries=[],
+        countries=countries,
         year=year,
         publication_date=pub_date,
         venue=venue,
@@ -104,6 +131,11 @@ def _parse_crossref_item(item: dict[str, Any]) -> Work:
         language=item.get("language"),
         work_type=item.get("type"),
         raw_ids=raw_ids,
+        funder_names=funder_names,
+        license=norm_license,
+        orcid_count=len(orcids_seen),
+        publisher=publisher,
+        reference_count=reference_count,
     )
 
 
