@@ -159,7 +159,19 @@ def test_tools_call_offline_search_and_get_work(mcp_server: BiblioMCPServer) -> 
 
 
 def test_bolivia_science_query_presets_and_sql_safety(mcp_server: BiblioMCPServer) -> None:
-    for preset in ["summary", "annual_trends", "institutions", "collaborations", "topics", "search_works"]:
+    for preset in [
+        "summary",
+        "annual_trends",
+        "institutions",
+        "collaborations",
+        "topics",
+        "search_works",
+        "dept_disciplines",
+        "inst_disciplines",
+        "inst_collaborations",
+        "source_coverage",
+        "institution_audit",
+    ]:
         resp = mcp_server.handle_message({
             "jsonrpc": "2.0",
             "id": 20,
@@ -324,17 +336,24 @@ def test_export_to_okf_bundle_direct_list(tmp_path: Path) -> None:
 def test_resources_and_prompts(mcp_server: BiblioMCPServer) -> None:
     res_list = mcp_server.handle_message({"jsonrpc": "2.0", "id": 50, "method": "resources/list"})
     uris = {r["uri"] for r in res_list["result"]["resources"]}
+    assert len(uris) == 66
     assert "odkn://bolivia-science/.odkn/manifest.json" in uris
     assert "odkn://bolivia-science/index.md" in uris
     assert "odkn://bolivia-science/concepts/bolivia.md" in uris
     assert "odkn://bolivia-science/services/openalex.md" in uris
     assert "odkn://bolivia-science/datasets/bolivia-science-works.md" in uris
     assert "odkn://bolivia-science/datasets/bolivia-annual.md" in uris
+    assert "odkn://bolivia-science/datasets/bolivia-dept-disciplines.md" in uris
+    assert "odkn://bolivia-science/datasets/bolivia-source-coverage.md" in uris
     assert "odkn://bolivia-science/classifications/bolivia-departments.md" in uris
+    assert "odkn://bolivia-science/classifications/bibliographic-sources.md" in uris
     assert "odkn://bolivia-science/crosswalks/ciencia-departamentos-a-ine-dpa.md" in uris
+    assert "odkn://bolivia-science/crosswalks/ciencia-instituciones-a-ror.md" in uris
     assert "odkn://bolivia-science/variables/department.md" in uris
     assert "odkn://bolivia-science/rules/cobertura-territorial-nacional.md" in uris
+    assert "odkn://bolivia-science/rules/cuarentena-homonimos-institucionales.md" in uris
     assert "odkn://bolivia-science/computations/annual-production-bo.md" in uris
+    assert "odkn://bolivia-science/computations/dept-discipline-matrix-bo.md" in uris
     assert "odkn://bolivia-science/metrics/bolivia-science-kpis.md" in uris
     assert "odkn://bolivia-science/skills/run-duckdb.md" in uris
     assert "odkn://bolivia-science/attesters/index.md" in uris
@@ -347,7 +366,21 @@ def test_resources_and_prompts(mcp_server: BiblioMCPServer) -> None:
         "params": {"uri": "odkn://bolivia-science/.odkn/manifest.json"},
     })
     manifest_data = json.loads(read_manifest["result"]["contents"][0]["text"])
-    assert len(manifest_data["concepts"]) == 38
+    assert len(manifest_data["concepts"]) == 62
+
+    for uri_suffix, expected_snippet in (
+        ("classifications/bibliographic-sources.md", "Classification"),
+        ("crosswalks/ciencia-instituciones-a-ror.md", "Crosswalk"),
+        ("rules/cuarentena-homonimos-institucionales.md", "Rule"),
+        ("computations/dept-discipline-matrix-bo.md", "dept_disciplines"),
+    ):
+        read_res = mcp_server.handle_message({
+            "jsonrpc": "2.0",
+            "id": 510,
+            "method": "resources/read",
+            "params": {"uri": f"odkn://bolivia-science/{uri_suffix}"},
+        })
+        assert expected_snippet in read_res["result"]["contents"][0]["text"]
 
     read_svc = mcp_server.handle_message({
         "jsonrpc": "2.0",
@@ -444,7 +477,7 @@ def test_streamable_http_endpoints(mcp_server: BiblioMCPServer) -> None:
     assert wk_odkn_json["okf_version"] == "0.3"
     assert wk_odkn_json["bundle_subpath"] == "knowledge"
     assert wk_odkn_json["mcp"]["protocolVersion"] == PROTOCOL_VERSION
-    assert len(wk_odkn_json["concepts"]) == 38
+    assert len(wk_odkn_json["concepts"]) == 62
 
     wk_okf = client.get("/.well-known/okf.json")
     assert wk_okf.status_code == 200

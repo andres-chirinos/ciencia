@@ -36,11 +36,16 @@ EXPECTED_CONCEPT_IDS = {
     "concepts/open-access",
     "concepts/research-institution",
     "concepts/scientific-publication",
-    # datasets (5)
+    # datasets (10)
     "datasets/bolivia-annual",
     "datasets/bolivia-collaborations",
+    "datasets/bolivia-dept-disciplines",
+    "datasets/bolivia-inst-collaborations",
+    "datasets/bolivia-inst-disciplines",
+    "datasets/bolivia-institution-audit",
     "datasets/bolivia-institutions",
     "datasets/bolivia-science-works",
+    "datasets/bolivia-source-coverage",
     "datasets/bolivia-topics",
     # services (8)
     "services/arxiv",
@@ -51,30 +56,49 @@ EXPECTED_CONCEPT_IDS = {
     "services/orcid",
     "services/scielo",
     "services/semantic-scholar",
-    # classifications (4)
+    # classifications (7)
+    "classifications/bibliographic-sources",
     "classifications/bolivia-departments",
     "classifications/institution-type",
     "classifications/oa-status",
+    "classifications/partner-regions",
+    "classifications/scientific-fields",
     "classifications/work-type",
-    # crosswalks (1)
+    # crosswalks (3)
     "crosswalks/ciencia-departamentos-a-ine-dpa",
-    # variables (8)
+    "crosswalks/ciencia-disciplinas-a-openalex",
+    "crosswalks/ciencia-instituciones-a-ror",
+    # variables (14)
+    "variables/bibliographic-source",
     "variables/cited-by-count",
+    "variables/codigo-ine-dep",
+    "variables/corroboration-count",
     "variables/department",
     "variables/h-index-est",
     "variables/institution-type",
     "variables/intl-collab-rate",
     "variables/oa-rate",
     "variables/oa-status",
+    "variables/rca-specialization",
+    "variables/ror-id",
+    "variables/scientific-field",
     "variables/work-type",
-    # rules (3)
+    # rules (7)
+    "rules/afiliacion-institucional-no-mapeada",
+    "rules/clasificacion-disciplinar-abierta",
     "rules/cobertura-territorial-nacional",
+    "rules/corroboracion-multifuente",
     "rules/cuarentena-homonimo-unandes",
+    "rules/cuarentena-homonimos-institucionales",
     "rules/deduplicacion-federada",
-    # computations (3)
+    # computations (7)
     "computations/annual-production-bo",
+    "computations/dept-discipline-matrix-bo",
+    "computations/institution-profile-bo",
     "computations/institution-ranking-bo",
     "computations/international-collab-bo",
+    "computations/source-corroboration-bo",
+    "computations/works-territorial-coverage-bo",
     # metrics (1)
     "metrics/bolivia-science-kpis",
     # skills (1)
@@ -148,7 +172,20 @@ def test_knowledge_root_layout_and_legacy_cleanup() -> None:
     assert x_odkn["tlp_ceiling"] == "TLP:CLEAR"
     assert x_odkn["trust_policy"] == "gradual"
     assert x_odkn["type_map"] == {"Classification": "data", "Crosswalk": "data"}
-    for prefix in ("ciencia", "ine-dpa", "dct", "dcat", "skos", "prov", "wd"):
+    for prefix in (
+        "ciencia",
+        "ine-dpa",
+        "dct",
+        "dcat",
+        "skos",
+        "prov",
+        "wd",
+        "ror",
+        "orcid",
+        "doi",
+        "openalex",
+        "scielo",
+    ):
         assert prefix in x_odkn["prefixes"]
     assert x_odkn["prefixes"]["ine-dpa"] == "https://datos.bo/bundles/ine-dpa/"
     assert "<!--" not in root_body
@@ -219,16 +256,19 @@ def test_layer1_concepts_self_containment_and_trust_boundary() -> None:
                         if "byte_size" in entry:
                             assert entry["byte_size"] == target.stat().st_size
 
+    assert len(EXPECTED_CONCEPT_IDS) == 62
     assert discovered_ids == EXPECTED_CONCEPT_IDS
 
 
 def test_layer2_layer3_drift_manifest_and_reconciliation() -> None:
+    import csv
+
     odkn_dir = KNOWLEDGE_DIR / ".odkn"
 
     access_files = sorted((odkn_dir / "access").rglob("*.access.json"))
     policy_files = sorted((odkn_dir / "policy").rglob("*.policy.json"))
-    assert len(access_files) == 18
-    assert len(policy_files) == 18
+    assert len(access_files) == 28
+    assert len(policy_files) == 28
 
     access_ids: set[str] = set()
     for path in access_files:
@@ -247,28 +287,56 @@ def test_layer2_layer3_drift_manifest_and_reconciliation() -> None:
     assert policy_ids == EXPECTED_SIDECAR_IDS
 
     drift_run = json.loads((odkn_dir / "drift" / "_run.json").read_text(encoding="utf-8"))
-    assert drift_run["concepts_checked"] == len(EXPECTED_TABULAR_IDS)
+    assert len(EXPECTED_TABULAR_IDS) == 20
+    assert drift_run["concepts_checked"] == 20
     assert drift_run["drifted_count"] == 0
     assert drift_run["error_count"] == 0
 
     manifest = json.loads((odkn_dir / "manifest.json").read_text(encoding="utf-8"))
-    assert len(manifest["concepts"]) == len(EXPECTED_CONCEPT_IDS)
+    assert len(manifest["concepts"]) == 62
 
-    # Verify reconciliation report & CSV/Parquet parity
+    # Verify reconciliation report, CSV/Parquet parity, and zero-silent-drop quarantine
     rec = json.loads(
         (REPO_ROOT / "data" / "processed" / "reconciliation_report.json").read_text(encoding="utf-8")
     )
-    assert rec["reconciliation_checks"]["rows_dropped"] == 0
-    assert rec["reconciliation_checks"]["all_csv_parquet_parity"] is True
-    assert rec["reconciliation_checks"]["institutions_departments_zero_count"] == ["Tarija", "Pando"]
-    assert rec["reconciliation_checks"]["works_national_aggregate_quarantine_1_0"]["row_count"] == 168
-    homonyms = rec["reconciliation_checks"]["quarantined_homonyms"]
-    assert len(homonyms) == 1
-    assert homonyms[0]["institution_id"] == "I4210143738"
-    assert homonyms[0]["institutions_quarantined"] == 1
-    assert homonyms[0]["works_quarantined"] == 12
-    for q_rel in homonyms[0]["quarantine_files"]:
+    checks = rec["reconciliation_checks"]
+    assert checks["rows_dropped"] == 0
+    assert checks["all_csv_parquet_parity"] is True
+    assert checks["institutions_departments_zero_count"] == []
+    assert len(checks["institutions_departments_present"]) == 9
+    assert checks["works_department_attributed_count"] == 341
+    assert checks["works_national_aggregate_quarantine_1_0"]["row_count"] == 164
+
+    homonyms = checks["quarantined_homonyms"]
+    assert len(homonyms) == 2
+    by_scope = {entry["scope"]: entry for entry in homonyms}
+
+    inst_hom = by_scope["institutional_homonyms"]
+    assert inst_hom["institutions_quarantined"] == 8
+    assert inst_hom["works_quarantined"] == 16
+    assert len(inst_hom["institution_ids"]) == 8
+    assert "I4210143738" in inst_hom["institution_ids"]
+    for q_rel in inst_hom["quarantine_files"]:
         assert (REPO_ROOT / q_rel).is_file()
+
+    arxiv_fp = by_scope["arxiv_author_name_false_positives"]
+    assert arxiv_fp["works_quarantined"] == 8
+    for q_rel in arxiv_fp["quarantine_files"]:
+        assert (REPO_ROOT / q_rel).is_file()
+
+    q_dir = REPO_ROOT / "data" / "processed" / "quarantine"
+    with (q_dir / "homonym_institutions.csv").open("r", encoding="utf-8", newline="") as fh:
+        assert len(list(csv.DictReader(fh))) == 8
+    with (q_dir / "homonym_works.csv").open("r", encoding="utf-8", newline="") as fh:
+        assert len(list(csv.DictReader(fh))) == 16
+    with (q_dir / "false_positive_arxiv_works.csv").open("r", encoding="utf-8", newline="") as fh:
+        arxiv_fp_rows = list(csv.DictReader(fh))
+        assert len(arxiv_fp_rows) == 8
+        assert all("cuevas-otahola" in str(r.get("authors", "")).lower() for r in arxiv_fp_rows)
+        assert all(
+            "bolivia cuevas-otahola" in str(r.get("quarantine_reason", "")).lower()
+            for r in arxiv_fp_rows
+        )
 
 
 def test_odkn_cli_strict_validation_and_schema_index() -> None:

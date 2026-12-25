@@ -415,12 +415,14 @@ def test_orcid_connector() -> None:
                 "given-names": "Mónica",
                 "family-names": "Moraes",
                 "institution-name": ["Universidad Mayor de San Andrés"],
+                "other-name": ["M. Moraes R."],
             }
         ]
     }
 
     def handler(request: httpx.Request) -> httpx.Response:
-        assert "country:BO" in request.url.params["q"]
+        assert 'affiliation-org-name:"Bolivia"' in request.url.params["q"]
+        assert "country:BO" not in request.url.params["q"]
         return httpx.Response(200, json=orcid_json)
 
     conn = ORCIDConnector(client=httpx.Client(transport=httpx.MockTransport(handler)))
@@ -430,3 +432,122 @@ def test_orcid_connector() -> None:
     assert researchers[0].orcid == "0000-0002-1825-0097"
     assert researchers[0].affiliations == ["Universidad Mayor de San Andrés"]
     assert researchers[0].countries == ["BO"]
+    assert researchers[0].topics == []
+
+
+def test_arxiv_bolivia_query_filters_author_false_positives() -> None:
+    atom_xml = """<?xml version="1.0" encoding="UTF-8"?>
+    <feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+      <entry>
+        <id>http://arxiv.org/abs/2401.00001v1</id>
+        <published>2024-01-10T00:00:00Z</published>
+        <title>Star cluster dynamics in NGC 6397</title>
+        <summary>N-body simulation of globular clusters in the Milky Way.</summary>
+        <author><name>Bolivia Cuevas-Otahola</name></author>
+        <category term="astro-ph.GA"/>
+      </entry>
+      <entry>
+        <id>http://arxiv.org/abs/2402.09145v2</id>
+        <published>2024-02-14T12:00:00Z</published>
+        <title>Cosmic rays at Mount Chacaltaya, Bolivia</title>
+        <summary>High altitude cosmic ray measurements in La Paz, Bolivia.</summary>
+        <author><name>Diego Condori</name></author>
+        <category term="astro-ph.HE"/>
+      </entry>
+    </feed>"""
+
+    seen_queries: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_queries.append(request.url.params.get("search_query", ""))
+        return httpx.Response(200, text=atom_xml)
+
+    conn = ArxivConnector(client=httpx.Client(transport=httpx.MockTransport(handler)))
+    works = conn.search("bolivia", country="BO")
+    assert seen_queries and "ANDNOT au:Bolivia" in seen_queries[0]
+    assert len(works) == 1
+    assert works[0].arxiv_id == "2402.09145"
+    assert "Bolivia Cuevas-Otahola" not in works[0].authors
+
+
+def test_crossref_license_not_in_oa_url_and_rich_metadata() -> None:
+    item = {
+        "DOI": "10.1002/ecy.4100",
+        "title": ["Andean cloud forest dynamics in Bolivia"],
+        "author": [
+            {
+                "given": "Ana",
+                "family": "Quispe",
+                "ORCID": "https://orcid.org/0000-0001-2345-6789",
+                "affiliation": [{"name": "Universidad Mayor de San Andrés, La Paz, Bolivia"}],
+            },
+            {
+                "given": "Luis",
+                "family": "Mamani",
+                "ORCID": "https://orcid.org/0000-0002-3456-7890",
+                "affiliation": [{"name": "Herbario Nacional de Bolivia"}],
+            },
+        ],
+        "container-title": ["Ecology"],
+        "publisher": "Wiley",
+        "reference-count": 48,
+        "license": [{"URL": "https://creativecommons.org/licenses/by/4.0/"}],
+        "link": [
+            {
+                "URL": "https://onlinelibrary.wiley.com/doi/pdf/10.1002/ecy.4100",
+                "content-type": "application/pdf",
+                "intended-application": "text-mining",
+            }
+        ],
+        "funder": [
+            {"name": "Swiss National Science Foundation"},
+            {"name": "IRD France"},
+        ],
+        "is-referenced-by-count": 19,
+        "published-online": {"date-parts": [[2024, 5, 12]]},
+        "type": "journal-article",
+    }
+
+    conn = CrossrefConnector(
+        client=httpx.Client(
+            transport=httpx.MockTransport(lambda req: httpx.Response(200, json={"message": item}))
+        )
+    )
+    work = conn.get_work("10.1002/ecy.4100")
+    assert work is not None
+    assert work.is_open_access is True
+    assert work.license == "cc-by-4.0"
+    assert work.oa_url == "https://onlinelibrary.wiley.com/doi/pdf/10.1002/ecy.4100"
+    assert "creativecommons.org" not in (work.oa_url or "")
+    assert work.funder_names == ["Swiss National Science Foundation", "IRD France"]
+    assert work.orcid_count == 2
+    assert work.publisher == "Wiley"
+    assert work.reference_count == 48
+    assert work.countries == ["BO"]
+
+    # Without a PDF/fulltext link, oa_url must remain None rather than holding the license URL
+    no_link_item = {k: v for k, v in item.items() if k != "link"}
+    conn_no_link = CrossrefConnector(
+        client=httpx.Client(
+            transport=httpx.MockTransport(
+                lambda req: httpx.Response(200, json={"message": no_link_item})
+            )
+        )
+    )
+    work_no_link = conn_no_link.get_work("10.1002/ecy.4100")
+    assert work_no_link is not None
+    assert work_no_link.license == "cc-by-4.0"
+    assert work_no_link.oa_url is None
+
+
+def test_scielo_clean_scielo_text_strips_sgml_markup() -> None:
+    from biblio_okf.connectors.scielo import clean_scielo_text
+
+    raw = (
+        'issn="1683-0789"][ign]ARTÍCULOS CIENTÍFICOS[front][ign] '
+        '[titlegrp][ign] [title language="es"]Biodiversidad <i>andina</i> en Bolivia[/title][ign]'
+    )
+    assert clean_scielo_text(raw) == "Biodiversidad andina en Bolivia"
+    assert clean_scielo_text("[ign]Resumen clínico[/ign]") == "Resumen clínico"
+    assert clean_scielo_text(None) == ""
+

@@ -16,6 +16,26 @@ ROUTES = ("/", "/instituciones/", "/colaboracion/", "/buscador/", "/datos/")
 
 EXPECTED_NAV = ["Resumen", "Instituciones", "Colaboración", "Buscador", "Datos"]
 
+EXPECTED_DATOS_TABS = [
+    "Publicaciones",
+    "Serie",
+    "Instituciones",
+    "Países",
+    "Disciplinas",
+    "Territorio",
+    "Especialidades",
+    "Fuentes",
+]
+
+QUARANTINED_HOMONYM_LABELS = (
+    "UNANDES",
+    "La Salle",
+    "UASB",
+    "Loyola",
+    "UNICEN",
+    "Plan International",
+)
+
 FORBIDDEN_JARGON = (
     r"\bODKN\b",
     r"\bOKF\b",
@@ -38,10 +58,19 @@ FORBIDDEN_JARGON = (
     r"\bROR\b",
     r"\bSnapshot\b",
     r"\bAPI\b",
+    r"\bORCID\b",
+    r"\bPMID\b",
+    r"\bPMCID\b",
+    r"\bRCA\b",
     r"\bworks_count\b",
     r"\boa_status\b",
     r"\bprimary_topic\b",
     r"\binstitution_type\b",
+    r"\bcodigo_ine_dep\b",
+    r"\bprimary_institution_id\b",
+    r"\bsources_count\b",
+    r"\bfield_id\b",
+    r"\baudit_status\b",
 )
 
 
@@ -119,6 +148,10 @@ def run_suite() -> None:
                 for heading in h2s:
                     _assert_single_word(heading, f"h2 on {route}")
 
+                for heading in [el.inner_text().strip() for el in page.locator("main h3").all()]:
+                    if heading:
+                        _assert_single_word(heading, f"h3 on {route}")
+
                 for tab in page.locator("main [role='tab']").all():
                     _assert_single_word(tab.inner_text().strip(), f"tab on {route}")
 
@@ -136,7 +169,7 @@ def run_suite() -> None:
                 page.remove_listener("console", on_console)
                 page.remove_listener("pageerror", on_pageerror)
 
-            # Verify 9-department Bolivia choropleth on Resumen & Instituciones
+            # Verify 9-department Bolivia choropleth on Resumen
             page.goto(f"http://127.0.0.1:{port}/", wait_until="networkidle")
             page.wait_for_timeout(400)
             assert page.locator("#bolivia-map-home path.map-dept").count() == 9, (
@@ -156,18 +189,55 @@ def run_suite() -> None:
             page.wait_for_timeout(150)
             assert page.locator("#global-search-dialog").evaluate("el => el.open") is False
 
-            # Verify accessible sortable table and UNANDES exclusion on /instituciones/
+            # Verify /instituciones/: 9/9 depts, zero homonyms, Tarija (UAJMS) & Pando (UAP) present,
+            # sortable table, and interactive #inst-profile-dialog
             page.goto(f"http://127.0.0.1:{port}/instituciones/", wait_until="networkidle")
-            page.wait_for_timeout(400)
+            page.wait_for_timeout(500)
             assert page.locator("#bolivia-map-inst path.map-dept").count() == 9
-            assert "UNANDES" not in page.locator("#inst-tbody").inner_text()
+            tbody_text = page.locator("#inst-tbody").inner_text()
+            for homonym in QUARANTINED_HOMONYM_LABELS:
+                assert homonym not in tbody_text, f"Quarantined homonym {homonym!r} leaked in #inst-tbody"
+            assert "UAJMS" in tbody_text and "Tarija" in tbody_text, "Tarija (UAJMS) missing from #inst-tbody"
+            assert "UAP" in tbody_text and "Pando" in tbody_text, "Pando (UAP) missing from #inst-tbody"
+
+            # Open institutional profile <dialog> by clicking the first institution button
+            page.locator("#inst-tbody button[data-open-inst]").first.click()
+            page.wait_for_timeout(300)
+            assert page.locator("#inst-profile-dialog").evaluate("el => el.open") is True
+            dialog_text = page.locator("#inst-profile-dialog").inner_text()
+            assert "disciplinas principales" in dialog_text.lower()
+            assert "países socios" in dialog_text.lower()
+            assert page.locator("#inst-profile-dialog .inst-mini-row").count() >= 2
+            for pattern in FORBIDDEN_JARGON:
+                assert not re.search(pattern, dialog_text, re.IGNORECASE), (
+                    f"Jargon {pattern!r} leaked into #inst-profile-dialog"
+                )
+            buscador_link = page.locator('#inst-profile-dialog a[href*="/buscador/?inst="]')
+            assert buscador_link.count() >= 1, "Dialog must link to /buscador/?inst=..."
+            page.locator("#inst-dialog-close").click()
+            page.wait_for_timeout(150)
+            assert page.locator("#inst-profile-dialog").evaluate("el => el.open") is False
+
             sort_btn = page.locator('#inst-table thead th button:has-text("Citaciones")')
             sort_btn.click()
             page.wait_for_timeout(200)
             sorted_th = page.locator("#inst-table thead th[aria-sort]")
             assert sorted_th.count() == 1
 
-            # Verify time range selector on /buscador/
+            # Verify /buscador/ URL deep-link filters (?dept=La%20Paz&source=scielo) and year range
+            page.goto(
+                f"http://127.0.0.1:{port}/buscador/?dept=La%20Paz&source=scielo",
+                wait_until="networkidle",
+            )
+            page.wait_for_timeout(500)
+            assert page.locator("#f-dept").input_value() == "La Paz"
+            assert page.locator("#f-source").input_value() == "scielo"
+            assert page.locator("#search-works-list li").count() >= 1
+            filtered_status = page.locator("#search-status").inner_text()
+            assert "de 505" in filtered_status or "505" in filtered_status
+            assert "SciELO Bolivia" in page.locator("#search-active-chips").inner_text()
+            assert "La Paz" in page.locator("#search-active-chips").inner_text()
+
             page.goto(f"http://127.0.0.1:{port}/buscador/", wait_until="networkidle")
             page.wait_for_timeout(400)
             assert page.locator("#f-year-from option").count() >= 5
@@ -176,9 +246,15 @@ def run_suite() -> None:
             page.wait_for_timeout(200)
             assert "2020–2026" in page.locator("#search-status").inner_text()
 
-            # Verify /datos/ opens on Publicaciones (articles DB) and paginates
+            # Verify /datos/ renders all 8 single-word thematic tabs, opens on Publicaciones, and paginates
             page.goto(f"http://127.0.0.1:{port}/datos/", wait_until="networkidle")
             page.wait_for_timeout(400)
+            tab_labels = [
+                el.inner_text().strip() for el in page.locator('#dataset-tabs [role="tab"]').all()
+            ]
+            assert tab_labels == EXPECTED_DATOS_TABS, f"Unexpected /datos/ tabs: {tab_labels}"
+            for lbl in tab_labels:
+                _assert_single_word(lbl, "tab on /datos/")
             active_tab = page.locator('#dataset-tabs [role="tab"][aria-selected="true"]').inner_text().strip()
             assert active_tab == "Publicaciones"
             assert "Página 1 de" in page.locator("#datos-page-info").inner_text()
