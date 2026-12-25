@@ -31,6 +31,75 @@ function fillForValue(value: number, maxValue: number): string {
   return SCALE_COLORS[3];
 }
 
+type Position = [number, number];
+type Ring = Position[];
+
+interface DeptFeature {
+  type: 'Feature';
+  properties: { codigo_ine: string; departamento: string; sigla: string; centroid?: Position };
+  geometry:
+    | { type: 'Polygon'; coordinates: Ring[] }
+    | { type: 'MultiPolygon'; coordinates: Ring[][] };
+}
+
+interface DeptFeatureCollection {
+  type: 'FeatureCollection';
+  features: DeptFeature[];
+}
+
+function ringSignedArea(ring: Ring): number {
+  let area = 0;
+  for (let i = 0; i < ring.length - 1; i++) {
+    const [x1, y1] = ring[i];
+    const [x2, y2] = ring[i + 1];
+    area += x1 * y2 - x2 * y1;
+  }
+  return area / 2;
+}
+
+/**
+ * d3-geo expects spherical clockwise exterior rings (negative planar shoelace
+ * area in lon/lat) and counter-clockwise holes — the inverse of RFC 7946.
+ */
+function rewindRingsForD3(rings: Ring[]): Ring[] {
+  return rings.map((ring, idx) => {
+    const area = ringSignedArea(ring);
+    const shouldBeClockwise = idx === 0;
+    if ((shouldBeClockwise && area > 0) || (!shouldBeClockwise && area < 0)) {
+      return [...ring].reverse();
+    }
+    return ring;
+  });
+}
+
+function rewindForD3(fc: DeptFeatureCollection): DeptFeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: fc.features.map((feat) => {
+      if (feat.geometry.type === 'Polygon') {
+        return {
+          ...feat,
+          geometry: {
+            type: 'Polygon',
+            coordinates: rewindRingsForD3(feat.geometry.coordinates),
+          },
+        };
+      }
+      return {
+        ...feat,
+        geometry: {
+          type: 'MultiPolygon',
+          coordinates: feat.geometry.coordinates.map((poly) => rewindRingsForD3(poly)),
+        },
+      };
+    }),
+  };
+}
+
+const BOLIVIA_D3_GEOJSON: DeptFeatureCollection = rewindForD3(
+  boliviaDeptos as unknown as DeptFeatureCollection
+);
+
 /**
  * Render an offline 9-department Bolivia choropleth map using bundled GeoJSON
  * and d3.geoMercator(), with accessible interactive buttons for each department.
@@ -55,13 +124,11 @@ export function renderBoliviaMap({
       [14, 14],
       [width - 14, height - 14],
     ],
-    boliviaDeptos as any
+    BOLIVIA_D3_GEOJSON as any
   );
   const pathGen = d3.geoPath(projection);
 
-  const features = (boliviaDeptos as any).features as Array<{
-    properties: { codigo_ine: string; departamento: string; sigla: string };
-  }>;
+  const features = BOLIVIA_D3_GEOJSON.features;
 
   container.innerHTML = '';
   const wrap = document.createElement('div');
